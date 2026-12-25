@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+*.suo
+ipch/
+
+# Build output
+bin/
+obj/
+
+# NuGet
+packages/
