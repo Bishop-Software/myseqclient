@@ -339,7 +339,6 @@
     <None Include="Resources\ShrinkSpaceHS.PNG" />
     <None Include="Resources\ExpandSpaceHS.png" />
     <None Include="Resources\File.ico" />
-    <None Include="Properties\app.manifest" />
     <None Include="Resources\RefreshArrow.png" />
     <None Include="Resources\DF.bmp" />
     <None Include="Resources\ShowGridlines.png" />
