@@ -8,7 +8,7 @@
     <ProjectGuid>{874224EA-A207-4C8A-8BB4-76F473680C8F}</ProjectGuid>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
-    <ApplicationIcon>.\App.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\App.ico</ApplicationIcon>
     <AssemblyName>MySEQ</AssemblyName>
     <DelaySign>false</DelaySign>
     <OutputType>WinExe</OutputType>
@@ -154,7 +154,7 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="speechlib">
-      <HintPath>.\speechlib.dll</HintPath>
+      <HintPath>lib\speechlib.dll</HintPath>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </Reference>
     <Reference Include="System">
@@ -257,80 +257,80 @@
     </Reference>
     <Reference Include="WeifenLuo.WinFormsUI.Docking, Version=2.5.0.15095, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>.\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
+      <HintPath>lib\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AboutDlg.cs">
+    <Compile Include="src\Forms\AboutDlg.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AssemblyInfo.cs">
+    <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Classes.cs">
+    <Compile Include="src\Data\Classes.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="EQCommunications.cs">
+    <Compile Include="src\Network\EQCommunications.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="EQData.cs">
+    <Compile Include="src\Data\EQData.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="EQMap.cs">
+    <Compile Include="src\Data\EQMap.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Filters.cs">
+    <Compile Include="src\Data\Filters.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="frmLogin.cs">
+    <Compile Include="src\Forms\frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmLogin.Designer.cs">
+    <Compile Include="src\Forms\frmLogin.Designer.cs">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmAddMapText.cs">
+    <Compile Include="src\Forms\frmAddMapText.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmAddMapText.Designer.cs">
+    <Compile Include="src\Forms\frmAddMapText.Designer.cs">
       <DependentUpon>frmAddMapText.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmDialogBox.cs">
+    <Compile Include="src\Forms\frmDialogBox.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmDialogBox.Designer.cs">
+    <Compile Include="src\Forms\frmDialogBox.Designer.cs">
       <DependentUpon>frmDialogBox.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmMain.cs">
+    <Compile Include="src\Forms\frmMain.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmOptions.cs">
+    <Compile Include="src\Forms\frmOptions.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ListViewPanel.cs">
+    <Compile Include="src\Panels\ListViewPanel.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="LogLib.cs">
+    <Compile Include="src\Common\LogLib.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="MapCon.cs">
+    <Compile Include="src\Panels\MapCon.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="MapPane.cs">
+    <Compile Include="src\Panels\MapPane.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="MobsTimer.cs" />
+    <Compile Include="src\Data\MobsTimer.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="Settings.cs">
+    <Compile Include="src\Common\Settings.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Structures.cs">
+    <Compile Include="src\Data\Structures.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="UtilSocket.cs">
+    <Compile Include="src\Network\UtilSocket.cs">
       <SubType>Code</SubType>
     </Compile>
     <Content Include="Resources\EnvelopeHS.png" />
@@ -339,7 +339,6 @@
     <None Include="Resources\ShrinkSpaceHS.PNG" />
     <None Include="Resources\ExpandSpaceHS.png" />
     <None Include="Resources\File.ico" />
-    <None Include="Properties\app.manifest" />
     <None Include="Resources\RefreshArrow.png" />
     <None Include="Resources\DF.bmp" />
     <None Include="Resources\ShowGridlines.png" />
@@ -356,43 +355,43 @@
     <None Include="Resources\ZoomIn.png" />
     <None Include="Resources\PlayHS.png" />
     <None Include="Resources\openfolderHS.png" />
-    <EmbeddedResource Include="AboutDlg.resx">
+    <EmbeddedResource Include="src\Forms\AboutDlg.resx">
       <DependentUpon>AboutDlg.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="App.ico" />
-    <EmbeddedResource Include="frmLogin.resx">
+    <EmbeddedResource Include="Resources\App.ico" />
+    <EmbeddedResource Include="src\Forms\frmLogin.resx">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmAddMapText.resx">
+    <EmbeddedResource Include="src\Forms\frmAddMapText.resx">
       <DependentUpon>frmAddMapText.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmDialogBox.resx">
+    <EmbeddedResource Include="src\Forms\frmDialogBox.resx">
       <SubType>Designer</SubType>
       <DependentUpon>frmDialogBox.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmMain.resx">
+    <EmbeddedResource Include="src\Forms\frmMain.resx">
       <DependentUpon>frmMain.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmOptions.resx">
+    <EmbeddedResource Include="src\Forms\frmOptions.resx">
       <DependentUpon>frmOptions.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="ListViewPanel.resx">
+    <EmbeddedResource Include="src\Panels\ListViewPanel.resx">
       <DependentUpon>ListViewPanel.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="MapCon.resx">
+    <EmbeddedResource Include="src\Panels\MapCon.resx">
       <DependentUpon>MapCon.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="MapPane.resx">
+    <EmbeddedResource Include="src\Panels\MapPane.resx">
       <DependentUpon>MapPane.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <Content Include="ClientReleaseNotes.htm">
+    <Content Include="docs\ClientReleaseNotes.htm">
       <SubType>Designer</SubType>
     </Content>
     <EmbeddedResource Include="Properties\Resources.resx">

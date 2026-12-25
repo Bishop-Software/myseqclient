@@ -17,9 +17,9 @@ Set-StrictMode -Version Latest
 $files = [ordered]@{
     'MySEQ.exe'              = Join-Path $BuildDir 'MySEQ.exe'
     'MySEQ.exe.config'       = Join-Path $BuildDir 'MySEQ.exe.config'
-    'ClientReleaseNotes.htm' = Join-Path $PSScriptRoot 'ClientReleaseNotes.htm'
+    'ClientReleaseNotes.htm' = Join-Path $PSScriptRoot 'docs/ClientReleaseNotes.htm'
     'license.txt'            = Join-Path $PSScriptRoot 'license.txt'
-    'mapconvert.vbs'         = Join-Path $PSScriptRoot 'mapconvert.vbs'
+    'mapconvert.vbs'         = Join-Path $PSScriptRoot 'tools/mapconvert.vbs'
     'maps/default.txt'       = Join-Path $PSScriptRoot 'maps/default.txt'
 }
 foreach ($name in 'BodyTypes.txt', 'Classes.txt', 'ConLevels.Ini', 'GroundItems.Ini', 'RGB.txt', 'Races.txt', 'Zones.ini') {
