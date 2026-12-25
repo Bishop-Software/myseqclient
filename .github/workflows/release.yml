@@ -2,7 +2,7 @@ name: Release
 
 # Fires whenever a commit lands on main, which per branch protection only
 # happens via a merged PR from a release/* or hotfix/* branch. Publishes a
-# GitHub Release tagged from AssemblyVersion in AssemblyInfo.cs.
+# GitHub Release tagged from AssemblyVersion in Properties/AssemblyInfo.cs.
 on:
   push:
     branches: [main]
@@ -20,13 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Determine version from AssemblyInfo.cs
+      - name: Determine version from Properties/AssemblyInfo.cs
         id: version
         shell: pwsh
         run: |
-          $match = Select-String -Path AssemblyInfo.cs -Pattern '^\s*\[assembly:\s*AssemblyVersion\("(\d+\.\d+\.\d+)(\.\d+)?"\)\]' | Select-Object -First 1
+          $match = Select-String -Path Properties/AssemblyInfo.cs -Pattern '^\s*\[assembly:\s*AssemblyVersion\("(\d+\.\d+\.\d+)(\.\d+)?"\)\]' | Select-Object -First 1
           if (-not $match) {
-            Write-Error "Could not parse AssemblyVersion from AssemblyInfo.cs"
+            Write-Error "Could not parse AssemblyVersion from Properties/AssemblyInfo.cs"
             exit 1
           }
           "version=$($match.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
@@ -39,7 +39,7 @@ jobs:
           TAG: v${{ steps.version.outputs.version }}
         run: |
           if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
-            echo "::error::Tag $TAG already exists - bump AssemblyVersion in AssemblyInfo.cs before merging to main."
+            echo "::error::Tag $TAG already exists - bump AssemblyVersion in Properties/AssemblyInfo.cs before merging to main."
             exit 1
           fi
 
