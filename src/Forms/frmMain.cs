@@ -3539,14 +3539,7 @@ namespace myseq
 
             if (Settings.Instance.SaveOnExit)
             {
-                String mypath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-                String preFile = Path.Combine(mypath, "prefs.xml");
-                String myseqFile = Path.Combine(mypath, "myseq.xml");
-                String discordFile = Path.Combine(mypath, "discord.xml");
-
-                savePrefs(preFile);
-                SMTPSettings.Instance.Save(myseqFile);
-                DiscordSettings.Instance.Save(discordFile);
+                savePrefs();
             }
 
         }
@@ -4174,7 +4167,7 @@ namespace myseq
 
         }
 
-        public void savePrefs(string filename) 
+        public void savePrefs()
 
         {
             String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
@@ -4265,8 +4258,15 @@ namespace myseq
                 }
             }
 
-            Settings.Instance.Save(filename);
-            dockPanel.SaveAsXml(strPosFile); // positions file
+            Settings.Instance.Save(Path.Combine(myPath, "prefs.xml"));
+            SMTPSettings.Instance.Save(Path.Combine(myPath, "myseq.xml"));
+            DiscordSettings.Instance.Save(Path.Combine(myPath, "discord.xml"));
+
+            using (MemoryStream positions = new MemoryStream())
+            {
+                dockPanel.SaveAsXml(positions, Encoding.Unicode);
+                SettingsFile.Write(strPosFile, positions.ToArray());
+            }
 
             // Old positions file - get rid of it, since we saved new one to application data folder
             if (File.Exists(oldposfile))
@@ -5296,7 +5296,7 @@ namespace myseq
 
         {
 
-            savePrefs("prefs.xml");
+            savePrefs();
 
         }
 
@@ -5672,7 +5672,7 @@ namespace myseq
 
             SetTitle();
 
-            savePrefs("prefs.xml");
+            savePrefs();
 
             if (mapCon != null)
 
