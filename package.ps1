@@ -18,7 +18,9 @@ $files = [ordered]@{
     'MySEQ.exe'              = Join-Path $BuildDir 'MySEQ.exe'
     'MySEQ.exe.config'       = Join-Path $BuildDir 'MySEQ.exe.config'
     'ClientReleaseNotes.htm' = Join-Path $PSScriptRoot 'docs/ClientReleaseNotes.htm'
-    'license.txt'            = Join-Path $PSScriptRoot 'license.txt'
+    'LICENSE.txt'            = Join-Path $PSScriptRoot 'LICENSE'
+    'NOTICE.txt'             = Join-Path $PSScriptRoot 'NOTICE.txt'
+    'licenses/WeifenLuo.WinFormsUI.Docking.txt' = Join-Path $PSScriptRoot 'licenses/WeifenLuo.WinFormsUI.Docking.txt'
     'mapconvert.vbs'         = Join-Path $PSScriptRoot 'tools/mapconvert.vbs'
     'maps/default.txt'       = Join-Path $PSScriptRoot 'maps/default.txt'
 }

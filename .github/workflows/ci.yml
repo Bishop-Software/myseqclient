@@ -82,7 +82,9 @@ jobs:
           MySEQ.exe
           MySEQ.exe.config
           ClientReleaseNotes.htm
-          license.txt
+          LICENSE.txt
+          NOTICE.txt
+          licenses/WeifenLuo.WinFormsUI.Docking.txt
           mapconvert.vbs
           maps/default.txt
           cfg/BodyTypes.txt
