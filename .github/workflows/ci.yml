@@ -39,6 +39,10 @@ jobs:
           -p:Configuration=${{ matrix.build_type }} -p:Platform=x86 -p:RunCodeAnalysis=false
           -p:OutputPath=bin/${{ matrix.build_type }}/
 
+      - name: Test
+        shell: pwsh
+        run: dotnet test tests/bin/${{ matrix.build_type }}/MySEQ.Tests.dll --nologo
+
       - name: Upload Release build artifact
         if: matrix.build_type == 'Release'
         uses: actions/upload-artifact@v4
