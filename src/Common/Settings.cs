@@ -99,6 +99,48 @@ namespace Structures
     };
 
 
+    #region SettingsFile class
+
+    internal static class SettingsFile
+    {
+        private const int MaxAttempts = 20;
+
+        private const int RetryDelayMs = 100;
+
+        public static void Save(string filename, object settings)
+        {
+            Write(filename, Serialize(settings));
+        }
+
+        public static byte[] Serialize(object settings)
+        {
+            using (MemoryStream ms = new MemoryStream())
+            {
+                new SoapFormatter().Serialize(ms, settings);
+                return ms.ToArray();
+            }
+        }
+
+        // All running copies share these files, so wait briefly if another one has the file open.
+        public static void Write(string filename, byte[] contents)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    File.WriteAllBytes(filename, contents);
+                    return;
+                }
+                catch (IOException) when (attempt < MaxAttempts)
+                {
+                    System.Threading.Thread.Sleep(RetryDelayMs);
+                }
+            }
+        }
+    }
+
+    #endregion
+
     #region DiscordSettings class
 
     [Serializable]
@@ -157,15 +199,9 @@ namespace Structures
 
             }
 
-            FileStream fs = new FileStream(filename, FileMode.Create);
+            SettingsFile.Save(filename, DiscordSettings.Instance);
 
-            SoapFormatter sf1 = new SoapFormatter();
-
-            sf1.Serialize(fs, DiscordSettings.Instance);
-
-            fs.Close();
-
-            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "myseq.xml");
+            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "discord.xml");
             if (File.Exists(oldconfigFile))
                 File.Delete(oldconfigFile);
 
@@ -332,18 +368,14 @@ namespace Structures
                 SMTPSettings.Instance.SmtpPassword = "";
             }
 
-            FileStream fs = new FileStream(filename, FileMode.Create);
-
-            SoapFormatter sf1 = new SoapFormatter();
-
-            sf1.Serialize(fs, SMTPSettings.Instance);
+            byte[] contents = SettingsFile.Serialize(SMTPSettings.Instance);
 
             if (SMTPSettings.Instance.SavePassword == false) {
                 SMTPSettings.Instance.SmtpPassword = curpass;
                 curpass = "";
             }
 
-            fs.Close();
+            SettingsFile.Write(filename, contents);
 
             String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "myseq.xml");
             if (File.Exists(oldconfigFile))
@@ -512,7 +544,7 @@ namespace Structures
 
         private bool saveOnExit = true;
 
-        private LogLevel maxLogLevel = 0;
+        private LogLevel maxLogLevel = LogLevel.DefaultMaxLevel;
 
         private Color selectedAddMapText = Color.White;
 
@@ -1149,13 +1181,7 @@ namespace Structures
 
             }
 
-            FileStream fs = new FileStream(filename, FileMode.Create);
-
-            SoapFormatter sf1 = new SoapFormatter();
-
-            sf1.Serialize(fs, Settings.Instance);
-
-            fs.Close();
+            SettingsFile.Save(filename, Settings.Instance);
 
             String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "prefs.xml");
             if (File.Exists(oldconfigFile))

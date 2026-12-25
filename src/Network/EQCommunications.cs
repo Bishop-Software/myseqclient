@@ -444,6 +444,8 @@ namespace myseq
 
                         offset = 4;
 
+                        incompleteCount = 0;
+
                         f1.StartNewPackets();
 
                     } 
@@ -546,7 +548,12 @@ namespace myseq
 
                 {
 
-                    // Copy unprocessed bytes into the incomplete buffer
+                    // Copy unprocessed bytes into the incomplete buffer. A negative offset means this
+                    // read was too small to finish the stored record, so add to what is already there.
+
+                    int storedCount = offset < 0 ? incompleteCount : 0;
+
+                    int sourceOffset = Math.Max(offset, 0);
 
                     incompleteCount = bytes - offset;
 
@@ -556,7 +563,7 @@ namespace myseq
 
                         //if (incompleteCount > 0 && offset > 0 && (offset + incompleteCount) < incompletebuffer.Length)
 
-                        Array.Copy(packet, offset, incompletebuffer, 0, incompleteCount);
+                        Array.Copy(packet, sourceOffset, incompletebuffer, storedCount, bytes - sourceOffset);
 
                     }
 
