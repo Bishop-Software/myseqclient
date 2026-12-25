@@ -9,3 +9,6 @@ obj/
 
 # NuGet
 packages/
+
+# Release packages
+releases/

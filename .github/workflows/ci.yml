@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # The .NET 4.6.1 targeting pack may not be installed on the runner, so
+      # the reference assemblies come from NuGet instead.
+      - name: Restore packages
+        shell: pwsh
+        run: |
+          nuget restore MySEQ.client.sln -NonInteractive
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory packages -NonInteractive
+          exit $LASTEXITCODE
+
+      # OutputPath is overridden because the project's x86 configurations
+      # write to a Program Files folder outside the repo.
+      - name: Build
+        shell: pwsh
+        run: >-
+          msbuild MySEQ.client.sln -m -nologo -v:minimal
+          -p:Configuration=${{ matrix.build_type }} -p:Platform=x86 -p:RunCodeAnalysis=false
+          -p:OutputPath=bin/${{ matrix.build_type }}/
+          "-p:TargetFrameworkRootPath=$env:GITHUB_WORKSPACE/packages/Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3/build/"
+
+      - name: Upload Release build artifact
+        if: matrix.build_type == 'Release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: |
+            bin/Release/MySEQ.exe
+            bin/Release/MySEQ.exe.config
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs the same packaging script the release workflow uses, so a broken
+  # release zip is caught before merging to main.
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Release build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: bin/Release
+
+      - name: Build the release zip
+        shell: pwsh
+        run: ./package.ps1 -Version 0.0.0-ci -BuildDir bin/Release
+
+      - name: Verify release zip contents
+        run: |
+          set -euo pipefail
+          unzip -tq releases/myseq.client.0.0.0-ci.zip
+          diff <(unzip -Z1 releases/myseq.client.0.0.0-ci.zip | LC_ALL=C sort) <(LC_ALL=C sort <<'EOF'
+          MySEQ.exe
+          MySEQ.exe.config
+          ClientReleaseNotes.htm
+          license.txt
+          mapconvert.vbs
+          maps/default.txt
+          cfg/BodyTypes.txt
+          cfg/Classes.txt
+          cfg/ConLevels.Ini
+          cfg/GroundItems.Ini
+          cfg/RGB.txt
+          cfg/Races.txt
+          cfg/Zones.ini
+          EOF
+          )

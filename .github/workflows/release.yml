@@ -1,0 +1,110 @@
+name: Release
+
+# Fires whenever a commit lands on main, which per branch protection only
+# happens via a merged PR from a release/* or hotfix/* branch. Publishes a
+# GitHub Release tagged from AssemblyVersion in AssemblyInfo.cs.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Determine version from AssemblyInfo.cs
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path AssemblyInfo.cs -Pattern '^\s*\[assembly:\s*AssemblyVersion\("(\d+\.\d+\.\d+)(\.\d+)?"\)\]' | Select-Object -First 1
+          if (-not $match) {
+            Write-Error "Could not parse AssemblyVersion from AssemblyInfo.cs"
+            exit 1
+          }
+          "version=$($match.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
+      # Forces a deliberate version bump before every merge to main, rather
+      # than overwriting a prior release.
+      - name: Ensure this version hasn't already been released
+        shell: bash
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::error::Tag $TAG already exists - bump AssemblyVersion in AssemblyInfo.cs before merging to main."
+            exit 1
+          fi
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # The .NET 4.6.1 targeting pack may not be installed on the runner, so
+      # the reference assemblies come from NuGet instead.
+      - name: Restore packages
+        shell: pwsh
+        run: |
+          nuget restore MySEQ.client.sln -NonInteractive
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory packages -NonInteractive
+          exit $LASTEXITCODE
+
+      # OutputPath is overridden because the project's x86 configurations
+      # write to a Program Files folder outside the repo.
+      - name: Build
+        shell: pwsh
+        run: >-
+          msbuild MySEQ.client.sln -m -nologo -v:minimal
+          -p:Configuration=Release -p:Platform=x86 -p:RunCodeAnalysis=false
+          -p:OutputPath=bin/Release/
+          "-p:TargetFrameworkRootPath=$env:GITHUB_WORKSPACE/packages/Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3/build/"
+
+      - name: Upload Release build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: |
+            bin/Release/MySEQ.exe
+            bin/Release/MySEQ.exe.config
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Release build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: bin/Release
+
+      - name: Build the release zip
+        shell: pwsh
+        run: ./package.ps1 -Version $env:VERSION -BuildDir bin/Release
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: releases/myseq.client.${{ env.VERSION }}.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
