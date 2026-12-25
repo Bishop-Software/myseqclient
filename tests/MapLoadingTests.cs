@@ -121,16 +121,26 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        [Ignore("Known bug: 2D lines in .map files fail because linePoints is never created, and logging that error throws.")]
         public void Map_2d_line()
         {
             eq.loadMapInternal(folder.Write("zone.map", Header, "L,path,#00FF00,2,1,2,3,4"));
             Assert.That(Lines, Has.Length.EqualTo(1));
             Assert.That(Points(Lines[0]), Is.EqualTo("(1,2,0) (3,4,0)"));
+            Assert.That(Lines[0].linePoints, Is.EqualTo(new[] { new PointF(1, 2), new PointF(3, 4) }));
+        }
+
+        [TestCase("M,a,#FF0000,1,1,2,0,3,4,0", TestName = "Map_3d_line_with_point_count_too_low")]
+        [TestCase("M,a,#FF0000,5,1,2,0,3,4,0", TestName = "Map_3d_line_with_point_count_too_high")]
+        [TestCase("L,a,#FF0000,1,1,2,3,4", TestName = "Map_2d_line_with_point_count_too_low")]
+        [TestCase("L,a,#FF0000,5,1,2,3,4", TestName = "Map_2d_line_with_point_count_too_high")]
+        public void Map_line_uses_the_points_it_has(string line)
+        {
+            Assert.That(eq.loadMapInternal(folder.Write("zone.map", Header, line)), Is.True);
+            Assert.That(Lines, Has.Length.EqualTo(1));
+            Assert.That(Lines[0].linePoints, Is.EqualTo(new[] { new PointF(1, 2), new PointF(3, 4) }));
         }
 
         [Test]
-        [Ignore("Known bug: the message logged for a bad line has a broken format string, so the whole map fails to load.")]
         public void Map_bad_line_is_skipped_and_the_rest_loads()
         {
             Assert.That(eq.loadMapInternal(folder.Write("zone.map", Header, "M,a,#FF0000,two,1,2,3,4,5,6", "M,b,#FF0000,2,1,2,3,4,5,6")), Is.True);
