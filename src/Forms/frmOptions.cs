@@ -3019,11 +3019,17 @@ namespace myseq
             }
             else
             {
-                using (var client = new DiscordWebhookClient(DiscordSettings.Instance.DiscordWebhookUrl))
+                try
                 {
-
-                    await client.SendMessageAsync(text: "Test Message");
-
+                    using (var client = new DiscordWebhookClient(DiscordSettings.Instance.DiscordWebhookUrl))
+                    {
+                        await client.SendMessageAsync(text: "Test Message");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogLib.WriteLine("Error sending Discord test message: ", ex);
+                    MessageBox.Show("Could not send the test message: " + ex.Message, "Discord Test Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

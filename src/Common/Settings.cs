@@ -165,7 +165,7 @@ namespace Structures
 
             fs.Close();
 
-            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "myseq.xml");
+            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "discord.xml");
             if (File.Exists(oldconfigFile))
                 File.Delete(oldconfigFile);
 
@@ -512,7 +512,7 @@ namespace Structures
 
         private bool saveOnExit = true;
 
-        private LogLevel maxLogLevel = 0;
+        private LogLevel maxLogLevel = LogLevel.DefaultMaxLevel;
 
         private Color selectedAddMapText = Color.White;
 

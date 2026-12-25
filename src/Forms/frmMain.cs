@@ -3494,7 +3494,10 @@ namespace myseq
                 string[] bins = System.IO.Directory.GetFiles(root.BaseDirectory, "*.bin");
                 foreach (string deletefile in bins)
                 {
-                    System.IO.File.Delete(deletefile);
+                    // A copy that is still running can't be deleted, so leave it.
+                    try { System.IO.File.Delete(deletefile); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
                 }
                 Random rnd = new Random();
                 int file_name_len = rnd.Next(4, 16);
@@ -3543,6 +3546,7 @@ namespace myseq
 
                 savePrefs(preFile);
                 SMTPSettings.Instance.Save(myseqFile);
+                DiscordSettings.Instance.Save(discordFile);
             }
 
         }

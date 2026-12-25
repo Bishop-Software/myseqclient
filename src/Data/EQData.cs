@@ -5714,12 +5714,15 @@ namespace myseq
         public string messageContent;
         public void Discord_Message()
         {
-            using (var client = new DiscordWebhookClient(DiscordSettings.Instance.DiscordWebhookUrl))
+            // This runs on its own thread, where an uncaught exception would end the app.
+            try
             {
-
-                var result = client.SendMessageAsync(text: messageContent).Result;
-
+                using (var client = new DiscordWebhookClient(DiscordSettings.Instance.DiscordWebhookUrl))
+                {
+                    client.SendMessageAsync(text: messageContent).GetAwaiter().GetResult();
+                }
             }
+            catch (Exception ex) { LogLib.WriteLine("Error sending Discord alert: ", ex); }
         }
     }
 
