@@ -46,15 +46,11 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      # The .NET 4.6.1 targeting pack may not be installed on the runner, so
-      # the reference assemblies come from NuGet instead.
+      # The .NET Framework 4.8 reference assemblies also come from NuGet, so the
+      # runner doesn't need the targeting pack.
       - name: Restore packages
         shell: pwsh
-        run: |
-          nuget restore MySEQ.client.sln -NonInteractive
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory packages -NonInteractive
-          exit $LASTEXITCODE
+        run: msbuild MySEQ.client.sln -t:Restore -nologo -v:minimal -p:Configuration=Release -p:Platform=x86
 
       # OutputPath is overridden because the project's x86 configurations
       # write to a Program Files folder outside the repo.
@@ -64,7 +60,6 @@ jobs:
           msbuild MySEQ.client.sln -m -nologo -v:minimal
           -p:Configuration=Release -p:Platform=x86 -p:RunCodeAnalysis=false
           -p:OutputPath=bin/Release/
-          "-p:TargetFrameworkRootPath=$env:GITHUB_WORKSPACE/packages/Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3/build/"
 
       - name: Upload Release build artifact
         uses: actions/upload-artifact@v4
