@@ -1241,12 +1241,6 @@ namespace myseq
 
 
 
-                                if (bOK)
-
-                                    work.linePoints = new PointF[numpoints];
-
-                                int pointnum = 0;
-
                                 while (bOK && (tok = getnexttoken(ref line, ',')) != null)
                                 {
 
@@ -1266,10 +1260,6 @@ namespace myseq
 
                                             work.aPoints.Add(temp);
 
-                                            work.linePoints[pointnum] = new PointF(temp.x, temp.y);
-
-                                            pointnum++;
-
                                         }
 
                                     }
@@ -1282,6 +1272,8 @@ namespace myseq
                                     LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invalid point count. Expected - {2}, Actual {3}. Continuing anyway...", curLine, filename, numpoints, work.aPoints.Count), LogLevel.Warning);
 
                                 }
+
+                                work.linePoints = ToLinePoints(work.aPoints);
 
                                 if (bOK && work.aPoints.Count >= 2)
                                 {
@@ -1340,8 +1332,6 @@ namespace myseq
                                 if (bOK)
                                 {
 
-                                    int pointnum = 0;
-
                                     while ((tok = getnexttoken(ref line, ',')) != null)
                                     {
 
@@ -1358,10 +1348,6 @@ namespace myseq
 
                                             work.aPoints.Add(temp);
 
-                                            work.linePoints[pointnum] = new PointF(temp.x, temp.y);
-
-                                            pointnum++;
-
                                         }
 
                                     }
@@ -1374,6 +1360,8 @@ namespace myseq
                                         LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invalid point count. Expected - {2}, Actual {3}. Continuing anyway...", curLine, filename, numpoints, work.aPoints.Count), LogLevel.Warning);
 
                                     }
+
+                                    work.linePoints = ToLinePoints(work.aPoints);
 
                                     if (work.aPoints.Count >= 2)
                                     {
@@ -1466,7 +1454,7 @@ namespace myseq
 
                 }
 
-                catch (Exception ex) { LogLib.WriteLine(string.Format("Error in loadMap() Line: {0) Reading the rest of Map:", curLine), ex); }
+                catch (Exception ex) { LogLib.WriteLine(string.Format("Error in loadMap() Line: {0} Reading the rest of Map:", curLine), ex); }
 
             }
 
@@ -1892,6 +1880,19 @@ namespace myseq
         }
 
 
+
+        private static PointF[] ToLinePoints(ArrayList points)
+        {
+            PointF[] result = new PointF[points.Count];
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                MapPoint p = (MapPoint)points[i];
+                result[i] = new PointF(p.x, p.y);
+            }
+
+            return result;
+        }
 
         public string getnexttoken(ref string s, char seperator)
         {
