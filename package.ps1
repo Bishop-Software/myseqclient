@@ -21,7 +21,6 @@ $files = [ordered]@{
     'LICENSE.txt'            = Join-Path $PSScriptRoot 'LICENSE'
     'NOTICE.txt'             = Join-Path $PSScriptRoot 'NOTICE.txt'
     'licenses/WeifenLuo.WinFormsUI.Docking.txt' = Join-Path $PSScriptRoot 'licenses/WeifenLuo.WinFormsUI.Docking.txt'
-    'mapconvert.vbs'         = Join-Path $PSScriptRoot 'tools/mapconvert.vbs'
     'maps/default.txt'       = Join-Path $PSScriptRoot 'maps/default.txt'
 }
 foreach ($name in 'BodyTypes.txt', 'Classes.txt', 'ConLevels.Ini', 'GroundItems.Ini', 'RGB.txt', 'Races.txt', 'Zones.ini') {
