@@ -102,12 +102,7 @@ namespace myseq
         public string gConBaseName = "";
 
         bool bIsRunning = false;
-        bool bFilter0 = false;
-        bool bFilter1 = false;
-        bool bFilter2 = false;
-        bool bFilter3 = false;
-        bool bFilter4 = false;
-        bool bFilter5 = false;
+        private MobSearchBox[] mobSearchBoxes;
 
         public void StopListening() 
 
@@ -156,6 +151,7 @@ namespace myseq
             map = new EQMap();
 
             InitializeComponent();
+            CreateMobSearchBoxes();
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
@@ -3604,6 +3600,20 @@ namespace myseq
                 mapCon.ReAdjust();
         }
 
+        private void CreateMobSearchBoxes()
+        {
+            Action focusMap = () => mapCon?.Focus();
+            mobSearchBoxes = new[]
+            {
+                new MobSearchBox(0, toolStripLookupBox, toolStripResetLookup, toolStripCheckLookup, eq, focusMap),
+                new MobSearchBox(1, toolStripLookupBox1, toolStripResetLookup1, toolStripCheckLookup1, eq, focusMap),
+                new MobSearchBox(2, toolStripLookupBox2, toolStripResetLookup2, toolStripCheckLookup2, eq, focusMap),
+                new MobSearchBox(3, toolStripLookupBox3, toolStripResetLookup3, toolStripCheckLookup3, eq, focusMap),
+                new MobSearchBox(4, toolStripLookupBox4, toolStripResetLookup4, toolStripCheckLookup4, eq, focusMap),
+                new MobSearchBox(5, toolStripLookupBox5, toolStripResetLookup5, toolStripCheckLookup5, eq, focusMap)
+            };
+        }
+
         public void reloadAlertFiles()
 
         {
@@ -3622,29 +3632,8 @@ namespace myseq
 
             eq.mobsTimers.LoadTimers();
 
-            if (this.toolStripLookupBox.Text.Length > 0 && toolStripLookupBox.Text != "Mob Search")
-
-                eq.MarkLookups("0:" + this.toolStripLookupBox.Text.Replace(" ", "_"), bFilter0);
-
-            if (this.toolStripLookupBox1.Text.Length > 0 && toolStripLookupBox1.Text != "Mob Search")
-
-                eq.MarkLookups("1:" + this.toolStripLookupBox1.Text.Replace(" ", "_"), bFilter1);
-
-            if (this.toolStripLookupBox2.Text.Length > 0 && toolStripLookupBox2.Text != "Mob Search")
-
-                eq.MarkLookups("2:" + this.toolStripLookupBox2.Text.Replace(" ", "_"), bFilter2);
-
-            if (this.toolStripLookupBox3.Text.Length > 0 && toolStripLookupBox3.Text != "Mob Search")
-
-                eq.MarkLookups("3:" + this.toolStripLookupBox3.Text.Replace(" ", "_"), bFilter3);
-
-            if (this.toolStripLookupBox4.Text.Length > 0 && toolStripLookupBox4.Text != "Mob Search")
-
-                eq.MarkLookups("4:" + this.toolStripLookupBox4.Text.Replace(" ", "_"), bFilter4);
-
-            if (this.toolStripLookupBox5.Text.Length > 0 && toolStripLookupBox5.Text != "Mob Search")
-
-                eq.MarkLookups("5:" + this.toolStripLookupBox5.Text.Replace(" ", "_"), bFilter5);
+            foreach (MobSearchBox box in mobSearchBoxes)
+                box.SearchAgain();
         }
 
         public void resetMapPens()
@@ -4844,260 +4833,6 @@ namespace myseq
             this.addMapText(alertAddmobname);
         }
 
-        private void toolStripResetLookup_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox.Text = "";
-            this.toolStripLookupBox.Focus();
-            eq.MarkLookups("0:");
-        }
-        private void toolStripResetLookup1_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox1.Text = "";
-            this.toolStripLookupBox1.Focus();
-            eq.MarkLookups("1:");
-        }
-        private void toolStripResetLookup2_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox2.Text = "";
-            this.toolStripLookupBox2.Focus();
-            eq.MarkLookups("2:");
-        }
-        private void toolStripResetLookup3_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox3.Text = "";
-            this.toolStripLookupBox3.Focus();
-            eq.MarkLookups("3:");
-        }
-        private void toolStripResetLookup4_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox4.Text = "";
-            this.toolStripLookupBox4.Focus();
-            eq.MarkLookups("4:");
-        }
-        private void toolStripResetLookup5_Click(object sender, EventArgs e)
-        {
-            this.toolStripLookupBox5.Text = "";
-            this.toolStripLookupBox5.Focus();
-            eq.MarkLookups("5:");
-        }
-        private void toolStripCheckLookup_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup.Checked)
-            {
-                this.toolStripCheckLookup.Text = "L";
-                bFilter0 = false;
-            }
-            else
-            {
-                this.toolStripCheckLookup.Text = "F";
-                bFilter0 = true;
-            }
-            string new_text = toolStripLookupBox.Text.Replace(" ", "_");
-            eq.MarkLookups("0:" + new_text, bFilter0);
-        }
-        private void toolStripCheckLookup1_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup1.Checked)
-            {
-                this.toolStripCheckLookup1.Text = "L";
-                bFilter1 = false;
-            }
-            else
-            {
-                this.toolStripCheckLookup1.Text = "F";
-                bFilter1 = true;
-            }
-            string new_text = toolStripLookupBox1.Text.Replace(" ", "_");
-            eq.MarkLookups("1:" + new_text, bFilter1);
-        }
-        private void toolStripCheckLookup2_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup2.Checked)
-            {
-                this.toolStripCheckLookup2.Text = "L";
-                bFilter2 = false;
-            }
-            else
-            {
-                this.toolStripCheckLookup2.Text = "F";
-                bFilter2 = true;
-            }
-            string new_text = toolStripLookupBox2.Text.Replace(" ", "_");
-            eq.MarkLookups("2:" + new_text, bFilter2);
-        }
-        private void toolStripCheckLookup3_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup3.Checked)
-            {
-                this.toolStripCheckLookup3.Text = "L";
-                bFilter3 = false;
-            }
-            else
-            {
-                this.toolStripCheckLookup3.Text = "F";
-                bFilter3 = true;
-            }
-            string new_text = toolStripLookupBox3.Text.Replace(" ", "_");
-            eq.MarkLookups("3:" + new_text, bFilter3);
-        }
-        private void toolStripCheckLookup4_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup4.Checked)
-            {
-                this.toolStripCheckLookup4.Text = "L";
-                bFilter4 = false;
-            }
-            else
-            {
-                this.toolStripCheckLookup4.Text = "F";
-                bFilter4 = true;
-            }
-            string new_text = toolStripLookupBox4.Text.Replace(" ", "_");
-            eq.MarkLookups("4:" + new_text, bFilter4);
-        }
-        private void toolStripCheckLookup5_CheckChanged(object sender, EventArgs e)
-        {
-            if (this.toolStripCheckLookup5.Checked)
-            {
-                this.toolStripCheckLookup5.Text = "L";
-                bFilter5 = false;
-            }
-            else
-            { this.toolStripCheckLookup5.Text = "F";
-                bFilter5 = true;
-            }
-            string new_text = toolStripLookupBox5.Text.Replace(" ", "_");
-            eq.MarkLookups("5:" + new_text, bFilter5);
-        }
-
-        private void toolStripTextBox_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox.Text.Replace(" ", "_");
-                    eq.MarkLookups("0:" + new_text, bFilter0);
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("0:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-        private void toolStripTextBox1_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox1.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox1.Text.Replace(" ", "_");
-                    eq.MarkLookups("1:" + new_text, bFilter1);
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("1:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-        private void toolStripTextBox2_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox2.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox2.Text.Replace(" ", "_");
-                    eq.MarkLookups("2:" + new_text, bFilter2);
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("2:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-        private void toolStripTextBox3_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox3.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox3.Text.Replace(" ", "_");
-                    eq.MarkLookups("3:" + new_text, bFilter3);
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("3:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-        private void toolStripTextBox4_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox4.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox4.Text.Replace(" ", "_");
-                    eq.MarkLookups("4:" + new_text, bFilter4);
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("4:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-        private void toolStripTextBox5_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                if (toolStripLookupBox5.Text.Length > 0)
-                {
-                    string new_text = toolStripLookupBox5.Text.Replace(" ", "_");
-                    eq.MarkLookups("5:" + new_text, bFilter5
-                        );
-                    if (mapCon != null)
-                        mapCon.Focus();
-                }
-                else
-                {
-                    // text is blank, enter was pressed, but leave focus here
-                    eq.MarkLookups("5:");
-                }
-
-                e.Handled = true;
-
-            }
-        }
-
         private void toolStripScale_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (e.KeyChar == (char)Keys.Enter)
@@ -5357,206 +5092,6 @@ namespace myseq
         }
 
 
-        private void toolStripLookupBox_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox.Text == "Mob Search")
-            {
-                toolStripLookupBox.Text = "";
-                this.toolStripLookupBox.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-            
-        }
-        private void toolStripLookupBox1_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox1.Text == "Mob Search")
-            {
-                toolStripLookupBox1.Text = "";
-                this.toolStripLookupBox1.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-
-        }
-        private void toolStripLookupBox2_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox2.Text == "Mob Search")
-            {
-                toolStripLookupBox2.Text = "";
-                this.toolStripLookupBox2.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-
-        }
-        private void toolStripLookupBox3_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox3.Text == "Mob Search")
-            {
-                toolStripLookupBox3.Text = "";
-                this.toolStripLookupBox3.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-
-        }
-        private void toolStripLookupBox4_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox4.Text == "Mob Search")
-            {
-                toolStripLookupBox4.Text = "";
-                this.toolStripLookupBox4.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-
-        }
-        private void toolStripLookupBox5_Click(object sender, EventArgs e)
-        {
-            if (toolStripLookupBox5.Text == "Mob Search")
-            {
-                toolStripLookupBox5.Text = "";
-                this.toolStripLookupBox5.ForeColor = System.Drawing.SystemColors.WindowText;
-            }
-
-        }
-        private void toolStripLookupBox_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox.Text.Length > 0)
-            {
-                if (toolStripLookupBox.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("0:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox.Text.Replace(" ", "_");
-                    eq.MarkLookups("0:" + new_text, bFilter0);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox.Text = "Mob Search";
-                eq.MarkLookups("0:");
-            }
-        }
-
-        private void toolStripLookupBox1_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox1.Text.Length > 0)
-            {
-                if (toolStripLookupBox1.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox1.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("1:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox1.Text.Replace(" ", "_");
-                    eq.MarkLookups("1:" + new_text, bFilter1);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox1.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox1.Text = "Mob Search";
-                eq.MarkLookups("1:");
-            }
-        }
-
-        private void toolStripLookupBox2_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox2.Text.Length > 0)
-            {
-                if (toolStripLookupBox2.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox2.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("2:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox2.Text.Replace(" ", "_");
-                    eq.MarkLookups("2:" + new_text, bFilter2);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox2.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox2.Text = "Mob Search";
-                eq.MarkLookups("2:");
-            }
-        }
-
-        private void toolStripLookupBox3_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox3.Text.Length > 0)
-            {
-                if (toolStripLookupBox3.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox3.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("3:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox3.Text.Replace(" ", "_");
-                    eq.MarkLookups("3:" + new_text, bFilter3);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox3.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox3.Text = "Mob Search";
-                eq.MarkLookups("3:");
-            }
-        }
-
-        private void toolStripLookupBox4_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox4.Text.Length > 0)
-            {
-                if (toolStripLookupBox4.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox4.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("4:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox4.Text.Replace(" ", "_");
-                    eq.MarkLookups("4:" + new_text, bFilter4);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox4.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox4.Text = "Mob Search";
-                eq.MarkLookups("4:");
-            }
-        }
-
-        private void toolStripLookupBox5_Leave(object sender, EventArgs e)
-        {
-
-            if (toolStripLookupBox5.Text.Length > 0)
-            {
-                if (toolStripLookupBox5.Text == "Mob Search")
-                {
-                    this.toolStripLookupBox5.ForeColor = System.Drawing.SystemColors.GrayText;
-                    eq.MarkLookups("5:");
-                }
-                else
-                {
-                    string new_text = toolStripLookupBox5.Text.Replace(" ", "_");
-                    eq.MarkLookups("5:" + new_text, bFilter5);
-                }
-            }
-            else
-            {
-                this.toolStripLookupBox5.ForeColor = System.Drawing.SystemColors.GrayText;
-                toolStripLookupBox5.Text = "Mob Search";
-                eq.MarkLookups("5:");
-            }
-        }
-
-      
-        
         private void mnuFileMain_DropDownOpening(object sender, EventArgs e)
         {
             // Update the Character Selection list
