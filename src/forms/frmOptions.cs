@@ -460,7 +460,7 @@ namespace myseq
             MaximizeBox = MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
             TopMost = true;
-            Icon = (Icon)new ComponentResourceManager(typeof(frmOptions)).GetObject("$Icon");
+            Icon = (Icon)new ComponentResourceManager(typeof(frmOptions)).GetObject("$this.Icon");
 
             ArrangeWindow();
             ResumeLayout(true);

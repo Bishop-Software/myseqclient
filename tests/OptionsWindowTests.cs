@@ -215,6 +215,13 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Window_has_its_own_icon()
+        {
+            using (var plain = new Form())
+                Assert.That(window.Icon, Is.Not.SameAs(plain.Icon));
+        }
+
+        [Test]
         public void No_option_is_missing_from_the_window()
         {
             Control[] shown = AllControls(window).ToArray();
