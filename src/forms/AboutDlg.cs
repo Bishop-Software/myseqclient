@@ -34,6 +34,8 @@ namespace myseq {
 
         private LinkLabel linkLabel2;
         private Label label2;
+        private Label lblProject;
+        private LinkLabel lnkProject;
         private System.ComponentModel.Container components = null;
 
 
@@ -83,6 +85,8 @@ namespace myseq {
             this.linkLabel1 = new System.Windows.Forms.LinkLabel();
             this.linkLabel2 = new System.Windows.Forms.LinkLabel();
             this.label2 = new System.Windows.Forms.Label();
+            this.lblProject = new System.Windows.Forms.Label();
+            this.lnkProject = new System.Windows.Forms.LinkLabel();
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.SuspendLayout();
             // 
@@ -92,7 +96,7 @@ namespace myseq {
             this.lblInfo1.Name = "lblInfo1";
             this.lblInfo1.Size = new System.Drawing.Size(168, 18);
             this.lblInfo1.TabIndex = 0;
-            this.lblInfo1.Text = "MySEQ Open (2022)";
+            this.lblInfo1.Text = "MySEQ Open";
             this.lblInfo1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblInfo1.Click += new System.EventHandler(this.lblInfo1_Click);
             // 
@@ -117,7 +121,7 @@ namespace myseq {
             // 
             // cmdControl
             // 
-            this.cmdControl.Location = new System.Drawing.Point(144, 189);
+            this.cmdControl.Location = new System.Drawing.Point(144, 222);
             this.cmdControl.Name = "cmdControl";
             this.cmdControl.Size = new System.Drawing.Size(90, 27);
             this.cmdControl.TabIndex = 4;
@@ -151,19 +155,18 @@ namespace myseq {
             this.linkLabel1.Size = new System.Drawing.Size(147, 17);
             this.linkLabel1.TabIndex = 8;
             this.linkLabel1.TabStop = true;
-            this.linkLabel1.Text = "http://www.showeq.net";
+            this.linkLabel1.Text = "https://www.showeq.net";
             this.linkLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.linkLabel1.Click += new System.EventHandler(this.linkLabel1_Click);
             // 
             // linkLabel2
             // 
-            this.linkLabel2.AutoSize = true;
-            this.linkLabel2.Location = new System.Drawing.Point(81, 114);
+            this.linkLabel2.Location = new System.Drawing.Point(17, 114);
             this.linkLabel2.Name = "linkLabel2";
-            this.linkLabel2.Size = new System.Drawing.Size(243, 17);
+            this.linkLabel2.Size = new System.Drawing.Size(334, 18);
             this.linkLabel2.TabIndex = 9;
             this.linkLabel2.TabStop = true;
-            this.linkLabel2.Text = "http://dockpanelsuite.sourceforge.net";
+            this.linkLabel2.Text = "https://dockpanelsuite.com";
             this.linkLabel2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
             // 
@@ -178,10 +181,32 @@ namespace myseq {
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.label2.Click += new System.EventHandler(this.label2_Click);
             // 
+            // lblProject
+            // 
+            this.lblProject.Location = new System.Drawing.Point(17, 170);
+            this.lblProject.Name = "lblProject";
+            this.lblProject.Size = new System.Drawing.Size(334, 18);
+            this.lblProject.TabIndex = 11;
+            this.lblProject.Text = "Releases and problem reports:";
+            this.lblProject.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lnkProject
+            // 
+            this.lnkProject.Location = new System.Drawing.Point(17, 188);
+            this.lnkProject.Name = "lnkProject";
+            this.lnkProject.Size = new System.Drawing.Size(334, 18);
+            this.lnkProject.TabIndex = 12;
+            this.lnkProject.TabStop = true;
+            this.lnkProject.Text = "https://github.com/Bishop-Software/myseqclient";
+            this.lnkProject.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lnkProject.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkProject_LinkClicked);
+            // 
             // AboutDlg
             // 
             this.AutoScaleBaseSize = new System.Drawing.Size(6, 15);
-            this.ClientSize = new System.Drawing.Size(363, 237);
+            this.ClientSize = new System.Drawing.Size(363, 270);
+            this.Controls.Add(this.lnkProject);
+            this.Controls.Add(this.lblProject);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.linkLabel2);
             this.Controls.Add(this.linkLabel1);
@@ -221,7 +246,7 @@ namespace myseq {
 
         {
 
-            WebLink.Open("http://www.showeq.net/forums/forum.php");
+            WebLink.Open("https://www.showeq.net/forums/forum.php");
 
         }
 
@@ -231,11 +256,13 @@ namespace myseq {
 
         {
 
-            WebLink.Open("http://dockpanelsuite.sourceforge.net");
+            WebLink.Open(linkLabel2.Text);
 
         }
 
 
+
+        private void lnkProject_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) => WebLink.Open(lnkProject.Text);
 
         private void lblInfo1_Click(object sender, EventArgs e)
 
