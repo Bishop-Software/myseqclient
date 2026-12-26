@@ -154,6 +154,7 @@
     <Compile Include="properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="src\data\Alerts.cs" />
     <Compile Include="src\data\Classes.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -216,6 +217,7 @@
     <Compile Include="src\common\Settings.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="src\data\SpawnProcessor.cs" />
     <Compile Include="src\data\Structures.cs">
       <SubType>Code</SubType>
     </Compile>

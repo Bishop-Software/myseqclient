@@ -406,7 +406,7 @@ namespace myseq
 
             timPackets.Stop();
             timDelayAlerts.Stop();
-            eq.DisablePlayAlerts();
+            eq.alerts.DisablePlayAlerts();
 
             comm.StopListening();
 
@@ -4061,7 +4061,7 @@ namespace myseq
 
             this.mnuAutoConnect.Checked = Settings.Instance.AutoConnect;
             
-            eq.LoadSpawnInfo();
+            eq.alerts.LoadSpawnInfo();
 
             // SpawnList
 
@@ -4411,7 +4411,7 @@ namespace myseq
         private void timDelayPlay_Tick(object sender, System.EventArgs e)
         {
             // our alert sound/email delay interval has passed.
-            eq.EnablePlayAlerts();
+            eq.alerts.EnablePlayAlerts();
             timDelayAlerts.Stop();
         }
 
@@ -4870,7 +4870,7 @@ namespace myseq
           
                 // Start Delay for doing spawn alerts.  This stops sounds and emails.
                 timDelayAlerts.Start();
-                eq.DisablePlayAlerts();
+                eq.alerts.DisablePlayAlerts();
 
                 try 
 
@@ -5670,7 +5670,7 @@ namespace myseq
 
             if (eq != null)
 
-                eq.LoadSpawnInfo();
+                eq.alerts.LoadSpawnInfo();
 
             SetTitle();
 
@@ -5710,7 +5710,7 @@ namespace myseq
         private void mnuRefreshSpawnList_Click(object sender, System.EventArgs e) 
 
         {
-            eq.DisablePlayAlerts();
+            eq.alerts.DisablePlayAlerts();
 
             eq.mobsTimers.ResetTimers();
 
@@ -6011,7 +6011,7 @@ namespace myseq
 
             timDelayAlerts.Start();
 
-            eq.DisablePlayAlerts();
+            eq.alerts.DisablePlayAlerts();
 
             eq.mobsTimers.ResetTimers();
             if (map != null)
@@ -6651,7 +6651,7 @@ namespace myseq
 
             timDelayAlerts.Start();
 
-            eq.DisablePlayAlerts();
+            eq.alerts.DisablePlayAlerts();
 
             eq.mobsTimers.ResetTimers();
 
@@ -6752,7 +6752,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Spawn:
 
-                    eq.ProcessSpawns(si,this,SpawnList,filters,mapPane,reHelper, update_hidden);
+                    eq.spawnProcessor.ProcessSpawns(si,this,SpawnList,filters,mapPane,reHelper, update_hidden);
 
                     break;
 
