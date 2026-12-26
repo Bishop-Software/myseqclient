@@ -29,6 +29,7 @@ namespace MySEQ.Tests
             var main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
             Set(main, "eq", eq);
+            Set(main, "characterMenu", new CharacterMenu(null));
             Set(main, "mapCon", mapCon);
             Set(main, "filters", new Filters());
 
