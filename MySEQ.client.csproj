@@ -193,6 +193,7 @@
     <Compile Include="src\common\DataFolders.cs" />
     <Compile Include="src\forms\MapLabels.cs" />
     <Compile Include="src\forms\ServerMenu.cs" />
+    <Compile Include="src\forms\SettingMenu.cs" />
     <Compile Include="src\forms\WindowLayout.cs" />
     <Compile Include="src\forms\CharacterMenu.cs" />
     <Compile Include="src\forms\MobSearchBox.cs" />

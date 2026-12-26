@@ -105,6 +105,7 @@ namespace myseq
         private MobSearchBox[] mobSearchBoxes;
         private CharacterMenu characterMenu;
         private ServerMenu serverMenu;
+        private SettingMenu settingMenu;
 
         public void StopListening() 
 
@@ -185,6 +186,7 @@ namespace myseq
             CreateCharacterMenu();
             serverMenu = new ServerMenu(Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
+            CreateSettingMenu();
             layout = new WindowLayout(this, dockPanel);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
@@ -383,197 +385,14 @@ namespace myseq
 
                 BaseTitle = Settings.Instance.TitleBar;
 
-            this.mnuShowSpawnList.Checked = Settings.Instance.ShowMobList;
-
-            this.mnuShowSpawnListTimer.Checked = Settings.Instance.ShowMobListTimer;
-
-            this.mnuShowGroundItemList.Checked = Settings.Instance.ShowGroundItemList;
-
-            this.mnuShowGridLines.Checked = (Settings.Instance.DrawOptions & DrawOptions.GridLines) != DrawOptions.DrawNone;
-
-            this.mnuShowZoneText.Checked = (Settings.Instance.DrawOptions & DrawOptions.ZoneText) != DrawOptions.DrawNone;
-            this.mnuShowZoneText2.Checked = (Settings.Instance.DrawOptions & DrawOptions.ZoneText) != DrawOptions.DrawNone;
-            this.mnuShowLayer1.Checked = Settings.Instance.ShowLayer1;
-            this.mnuShowLayer21.Checked = Settings.Instance.ShowLayer1;
-            this.mnuShowLayer2.Checked = Settings.Instance.ShowLayer2;
-            this.mnuShowLayer22.Checked = Settings.Instance.ShowLayer2;
-            this.mnuShowLayer3.Checked = Settings.Instance.ShowLayer3;
-            this.mnuShowLayer23.Checked = Settings.Instance.ShowLayer3;
-            this.mnuShowListGridLines.Checked = Settings.Instance.ShowListGridLines;
-            this.SpawnList.listView.GridLines = Settings.Instance.ShowListGridLines;
-            this.SpawnTimerList.listView.GridLines = Settings.Instance.ShowListGridLines;
-            this.GroundItemList.listView.GridLines = Settings.Instance.ShowListGridLines;
-
-            this.mnuShowListSearchBox.Checked = Settings.Instance.ShowListSearchBox;
-            if (!Settings.Instance.ShowListSearchBox)
-            {
-                this.SpawnList.HideSearchBox();
-                this.SpawnTimerList.HideSearchBox();
-                this.GroundItemList.HideSearchBox();
-            }
-
+            settingMenu.Update();
+            UpdateConMenu();
+            ShowDepthFilter();
             SetFollowOption(Settings.Instance.FollowOption);
-
-            this.mnuKeepCentered.Checked = Settings.Instance.KeepCentered;
-            this.mnuKeepCentered2.Checked = Settings.Instance.KeepCentered;
-
-            this.mnuShowTargetInfo.Checked = Settings.Instance.ShowTargetInfo;
-            this.mnuShowTargetInfo2.Checked = Settings.Instance.ShowTargetInfo;
-
-            this.mnuSmallTargetInfo.Checked = Settings.Instance.SmallTargetInfo;
-            this.mnuSmallTargetInfo2.Checked = Settings.Instance.SmallTargetInfo;
-
-            this.mnuAutoSelectEQTarget.Checked = Settings.Instance.AutoSelectEQTarget;
-            this.mnuAutoSelectEQTarget2.Checked = Settings.Instance.AutoSelectEQTarget;
-
-            this.mnuAutoExpand.Checked = Settings.Instance.AutoExpand;
-            this.mnuAutoExpand2.Checked = Settings.Instance.AutoExpand;
-
-            // new filter stuff
-
-            this.mnuShowNPCs.Checked = Settings.Instance.ShowNPCs;
-
-            this.mnuShowCorpses.Checked = Settings.Instance.ShowCorpses;
-
-            this.mnuShowPCCorpses.Checked = Settings.Instance.ShowPCCorpses;
-
-            this.mnuShowMyCorpse.Checked = Settings.Instance.ShowMyCorpse;
-
-            this.mnuShowPlayers.Checked = Settings.Instance.ShowPlayers;
-
-            this.mnuShowInvis.Checked = Settings.Instance.ShowInvis;
-
-            this.mnuShowMounts.Checked = Settings.Instance.ShowMounts;
-
-            this.mnuShowFamiliars.Checked = Settings.Instance.ShowFamiliars;
-
-            this.mnuShowPets.Checked = Settings.Instance.ShowPets;
-
-            this.mnuShowLookupText.Checked = Settings.Instance.ShowLookupText;
-
-            this.mnuAlwaysOnTop.Checked = Settings.Instance.AlwaysOnTop;
-
-            this.mnuShowLookupNumber.Checked = Settings.Instance.ShowLookupNumber;
-
-            this.mnuShowSpawnPoints.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTimers) != DrawOptions.DrawNone;
-            this.mnuShowSpawnPoints2.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTimers) != DrawOptions.DrawNone;
-
-            this.mnuDepthFilter.Checked = Settings.Instance.DepthFilter;
-            this.mnuDepthFilter2.Checked = Settings.Instance.DepthFilter;
-
-            // update the toolbar settings
-            this.toolStripDepthFilterButton.Checked = Settings.Instance.DepthFilter;
-            this.toolStripZNegUp.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZNeg.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZNegDown.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosDown.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZOffsetLabel.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosUp.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPos.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosLabel.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripResetDepthFilter.Enabled = Settings.Instance.DepthFilter;
-
-            if (Settings.Instance.DepthFilter)
-                this.toolStripDepthFilterButton.Image = global::myseq.Properties.Resources.ExpandSpaceHS;
-            
-
-            this.mnuDynamicAlpha.Checked = Settings.Instance.UseDynamicAlpha;
-            this.mnuDynamicAlpha2.Checked = Settings.Instance.UseDynamicAlpha;
-
-            this.mnuForceDistinct.Checked = Settings.Instance.ForceDistinct;
-            this.mnuForceDistinct2.Checked = Settings.Instance.ForceDistinct;
-
-            this.mnuForceDistinctText.Checked = Settings.Instance.ForceDistinctText;
-            this.mnuForceDistinctText2.Checked = Settings.Instance.ForceDistinctText;
-
-            this.mnuCollectMobTrails.Checked = Settings.Instance.CollectMobTrails;
-
-            this.mnuShowMobTrails.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTrails) != DrawOptions.DrawNone;
-
-            this.mnuConSoD.Checked = Settings.Instance.SoDCon;
-
-            this.mnuConDefault.Checked = Settings.Instance.DefaultCon;
-
-            this.mnuConSoF.Checked = Settings.Instance.SoFCon;
-
-            this.mnuShowPCNames.Checked = Settings.Instance.ShowPCNames;
-            this.mnuShowPCNames2.Checked = Settings.Instance.ShowPCNames;
-
-            this.mnuShowNPCNames.Checked = Settings.Instance.ShowNPCNames;
-            this.mnuShowNPCNames2.Checked = Settings.Instance.ShowNPCNames;
-
-            this.mnuSaveSpawnLog.Checked = Settings.Instance.SaveSpawnLogs;
-
-            this.mnuShowNPCCorpseNames.Checked = Settings.Instance.ShowNPCCorpseNames;
-            this.mnuShowNPCCorpseNames2.Checked = Settings.Instance.ShowNPCCorpseNames;
-
-            this.mnuShowPlayerCorpseNames.Checked = Settings.Instance.ShowPlayerCorpseNames;
-            this.mnuShowPlayerCorpseNames2.Checked = Settings.Instance.ShowPlayerCorpseNames;
-
-            this.mnuShowPVP.Checked = Settings.Instance.ShowPVP;
-            this.mnuShowPVP2.Checked = Settings.Instance.ShowPVP;
-
-            this.mnuShowPVPLevel.Checked = Settings.Instance.ShowPVPLevel;
-            this.mnuShowPVPLevel2.Checked = Settings.Instance.ShowPVPLevel;
-
-            this.mnuShowNPCLevels.Checked = Settings.Instance.ShowNPCLevels;
-            this.mnuShowNPCLevels2.Checked = Settings.Instance.ShowNPCLevels;
-
-            this.mnuShowLookupText.Checked = Settings.Instance.ShowLookupText;
-
-            this.mnuAlwaysOnTop.Checked = Settings.Instance.AlwaysOnTop;
-            
-            this.mnuShowLookupNumber.Checked = Settings.Instance.ShowLookupNumber;
-
-            this.mnuFilterMapLines.Checked = Settings.Instance.FilterMapLines;
-            this.mnuFilterMapLines2.Checked = Settings.Instance.FilterMapLines;
-
-            this.mnuFilterMapText.Checked = Settings.Instance.FilterMapText;
-            this.mnuFilterMapText2.Checked = Settings.Instance.FilterMapText;
-
-            this.mnuFilterNPCs.Checked = Settings.Instance.FilterNPCs;
-            this.mnuFilterNPCs2.Checked = Settings.Instance.FilterNPCs;
-
-            this.mnuFilterPlayers.Checked = Settings.Instance.FilterPlayers;
-            this.mnuFilterPlayers2.Checked = Settings.Instance.FilterPlayers;
-
-            this.mnuFilterSpawnPoints.Checked = Settings.Instance.FilterSpawnPoints;
-            this.mnuFilterSpawnPoints2.Checked = Settings.Instance.FilterSpawnPoints;
-
-            this.mnuFilterPlayerCorpses.Checked = Settings.Instance.FilterPlayerCorpses;
-            this.mnuFilterPlayerCorpses2.Checked = Settings.Instance.FilterPlayerCorpses;
-
-            this.mnuFilterGroundItems.Checked = Settings.Instance.FilterGroundItems;
-            this.mnuFilterGroundItems2.Checked = Settings.Instance.FilterGroundItems;
-
-            this.mnuFilterNPCCorpses.Checked = Settings.Instance.FilterNPCCorpses;
-            this.mnuFilterNPCCorpses2.Checked = Settings.Instance.FilterNPCCorpses;
-
-            this.mnuSpawnCountdown.Checked = Settings.Instance.SpawnCountdown;
-            this.mnuSpawnCountdown2.Checked = Settings.Instance.SpawnCountdown;
-
-            this.mnuShowMenuBar.Checked = Settings.Instance.ShowMenuBar;
-
-            this.mnuViewStatusBar.Checked = Settings.Instance.ShowStatusBar;
-
-            this.mnuViewDepthFilterBar.Checked = Settings.Instance.ShowToolBar;
-
-            if (!Settings.Instance.ShowStatusBar)
-                this.statusBarStrip.Hide();
-
-            if (!Settings.Instance.ShowToolBar)
-                this.toolBarStrip.Hide();
-            
-            this.mnuViewMenuBar.Checked = Settings.Instance.ShowMenuBar;
-            
-            if (Settings.Instance.ShowMenuBar)
-            {
-                this.mnuMainMenu.Show();
-            }
-            else
-            {
-                this.mnuMainMenu.Hide();
-            }
+            ShowListGridLines();
+            if (!Settings.Instance.ShowListSearchBox)
+                ShowListSearchBoxes();
+            ShowBars();
 
             if (Settings.Instance.CurrentIPAddress == 0 && Settings.Instance.IPAddress1.Length > 0)
 
@@ -581,7 +400,6 @@ namespace myseq
 
             serverMenu.Update();
 
-            this.mnuAutoConnect.Checked = Settings.Instance.AutoConnect;
             
             eq.alerts.LoadSpawnInfo();
 
@@ -592,12 +410,6 @@ namespace myseq
             SpawnTimerList.listView.BackColor = Settings.Instance.ListBackColor;
 
             GroundItemList.listView.BackColor = Settings.Instance.ListBackColor;
-
-            SpawnList.listView.GridLines = Settings.Instance.ShowListGridLines;
-
-            SpawnTimerList.listView.GridLines = Settings.Instance.ShowListGridLines;
-
-            GroundItemList.listView.GridLines = Settings.Instance.ShowListGridLines;
 
             LogLib.maxLogLevel = Settings.Instance.MaxLogLevel;
 
@@ -716,6 +528,118 @@ namespace myseq
             // Old positions file - get rid of it, since we saved new one to application data folder
             File.Delete(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "positions.xml"));
         }
+
+        /// <summary>Connects the menu items that turn a setting on or off.</summary>
+        private void CreateSettingMenu()
+        {
+            settingMenu = new SettingMenu();
+
+            // Panels and toolbars
+            settingMenu.Add(nameof(Settings.ShowMobList), () => ShowPanel(SpawnList, Settings.Instance.ShowMobList), mnuShowSpawnList);
+            settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, Settings.Instance.ShowMobListTimer), mnuShowSpawnListTimer);
+            settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, Settings.Instance.ShowGroundItemList), mnuShowGroundItemList);
+            settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
+            settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
+            settingMenu.Add(nameof(Settings.ShowMenuBar), ShowBars, mnuViewMenuBar, mnuShowMenuBar);
+            settingMenu.Add(nameof(Settings.ShowStatusBar), ShowBars, mnuViewStatusBar);
+            settingMenu.Add(nameof(Settings.ShowToolBar), ShowBars, mnuViewDepthFilterBar);
+            settingMenu.Add(nameof(Settings.AlwaysOnTop), () => TopMost = Settings.Instance.AlwaysOnTop, mnuAlwaysOnTop);
+
+            // Which spawns are listed and drawn
+            settingMenu.Add(nameof(Settings.ShowNPCs), comm.UpdateHidden, mnuShowNPCs);
+            settingMenu.Add(nameof(Settings.ShowCorpses), comm.UpdateHidden, mnuShowCorpses);
+            settingMenu.Add(nameof(Settings.ShowPCCorpses), comm.UpdateHidden, mnuShowPCCorpses);
+            settingMenu.Add(nameof(Settings.ShowMyCorpse), comm.UpdateHidden, mnuShowMyCorpse);
+            settingMenu.Add(nameof(Settings.ShowPlayers), comm.UpdateHidden, mnuShowPlayers);
+            settingMenu.Add(nameof(Settings.ShowInvis), comm.UpdateHidden, mnuShowInvis);
+            settingMenu.Add(nameof(Settings.ShowMounts), comm.UpdateHidden, mnuShowMounts);
+            settingMenu.Add(nameof(Settings.ShowFamiliars), comm.UpdateHidden, mnuShowFamiliars);
+            settingMenu.Add(nameof(Settings.ShowPets), comm.UpdateHidden, mnuShowPets);
+            settingMenu.Add(nameof(Settings.ShowLookupText), comm.UpdateHidden, mnuShowLookupText);
+            settingMenu.Add(nameof(Settings.ShowLookupNumber), comm.UpdateHidden, mnuShowLookupNumber);
+
+            // The map
+            settingMenu.Add(DrawOptions.GridLines, UpdateDrawOptions, mnuShowGridLines);
+            settingMenu.Add(DrawOptions.SpawnTrails, UpdateDrawOptions, mnuShowMobTrails);
+            settingMenu.Add(DrawOptions.ZoneText, UpdateDrawOptions, mnuShowZoneText, mnuShowZoneText2);
+            settingMenu.Add(DrawOptions.SpawnTimers, UpdateDrawOptions, mnuShowSpawnPoints, mnuShowSpawnPoints2);
+            settingMenu.Add(nameof(Settings.ShowLayer1), ReloadMap, mnuShowLayer1, mnuShowLayer21);
+            settingMenu.Add(nameof(Settings.ShowLayer2), ReloadMap, mnuShowLayer2, mnuShowLayer22);
+            settingMenu.Add(nameof(Settings.ShowLayer3), ReloadMap, mnuShowLayer3, mnuShowLayer23);
+            settingMenu.Add(nameof(Settings.ForceDistinct), resetMapPens, mnuForceDistinct, mnuForceDistinct2);
+            settingMenu.Add(nameof(Settings.ForceDistinctText), resetMapPens, mnuForceDistinctText, mnuForceDistinctText2);
+            settingMenu.Add(nameof(Settings.UseDynamicAlpha), null, mnuDynamicAlpha, mnuDynamicAlpha2);
+            settingMenu.Add(nameof(Settings.CollectMobTrails), RedrawMap, mnuCollectMobTrails);
+            settingMenu.Add(nameof(Settings.ShowTargetInfo), RedrawMap, mnuShowTargetInfo, mnuShowTargetInfo2);
+            settingMenu.Add(nameof(Settings.SmallTargetInfo), null, mnuSmallTargetInfo, mnuSmallTargetInfo2);
+            settingMenu.Add(nameof(Settings.AutoSelectEQTarget), null, mnuAutoSelectEQTarget, mnuAutoSelectEQTarget2);
+            settingMenu.Add(nameof(Settings.AutoExpand), null, mnuAutoExpand, mnuAutoExpand2);
+            settingMenu.Add(nameof(Settings.KeepCentered), null, mnuKeepCentered, mnuKeepCentered2);
+            settingMenu.Add(nameof(Settings.SpawnCountdown), null, mnuSpawnCountdown, mnuSpawnCountdown2);
+
+            // Labels on the map
+            settingMenu.Add(nameof(Settings.ShowPCNames), null, mnuShowPCNames, mnuShowPCNames2);
+            settingMenu.Add(nameof(Settings.ShowNPCNames), null, mnuShowNPCNames, mnuShowNPCNames2);
+            settingMenu.Add(nameof(Settings.ShowNPCCorpseNames), null, mnuShowNPCCorpseNames, mnuShowNPCCorpseNames2);
+            settingMenu.Add(nameof(Settings.ShowPlayerCorpseNames), null, mnuShowPlayerCorpseNames, mnuShowPlayerCorpseNames2);
+            settingMenu.Add(nameof(Settings.ShowPVP), null, mnuShowPVP, mnuShowPVP2);
+            settingMenu.Add(nameof(Settings.ShowPVPLevel), null, mnuShowPVPLevel, mnuShowPVPLevel2);
+            settingMenu.Add(nameof(Settings.ShowNPCLevels), null, mnuShowNPCLevels, mnuShowNPCLevels2);
+
+            // What the depth filter applies to
+            settingMenu.Add(nameof(Settings.FilterMapLines), null, mnuFilterMapLines, mnuFilterMapLines2);
+            settingMenu.Add(nameof(Settings.FilterMapText), null, mnuFilterMapText, mnuFilterMapText2);
+            settingMenu.Add(nameof(Settings.FilterNPCs), null, mnuFilterNPCs, mnuFilterNPCs2);
+            settingMenu.Add(nameof(Settings.FilterPlayers), null, mnuFilterPlayers, mnuFilterPlayers2);
+            settingMenu.Add(nameof(Settings.FilterSpawnPoints), null, mnuFilterSpawnPoints, mnuFilterSpawnPoints2);
+            settingMenu.Add(nameof(Settings.FilterPlayerCorpses), null, mnuFilterPlayerCorpses, mnuFilterPlayerCorpses2);
+            settingMenu.Add(nameof(Settings.FilterGroundItems), null, mnuFilterGroundItems, mnuFilterGroundItems2);
+            settingMenu.Add(nameof(Settings.FilterNPCCorpses), null, mnuFilterNPCCorpses, mnuFilterNPCCorpses2);
+
+            // Other
+            settingMenu.Add(nameof(Settings.SaveSpawnLogs), null, mnuSaveSpawnLog);
+            settingMenu.Add(nameof(Settings.AutoConnect), null, mnuAutoConnect);
+        }
+
+        private void ShowPanel(ListViewPanel panel, bool show)
+        {
+            if (show)
+                panel.Show(dockPanel);
+            else
+                panel.Hide();
+        }
+
+        private void ShowListGridLines()
+        {
+            foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
+                list.listView.GridLines = Settings.Instance.ShowListGridLines;
+        }
+
+        private void ShowListSearchBoxes()
+        {
+            foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
+            {
+                if (Settings.Instance.ShowListSearchBox)
+                    list.ShowSearchBox();
+                else
+                    list.HideSearchBox();
+            }
+        }
+
+        private void ShowBars()
+        {
+            mnuMainMenu.Visible = Settings.Instance.ShowMenuBar;
+            statusBarStrip.Visible = Settings.Instance.ShowStatusBar;
+            toolBarStrip.Visible = Settings.Instance.ShowToolBar;
+        }
+
+        private void UpdateDrawOptions()
+        {
+            DrawOpts = Settings.Instance.DrawOptions;
+            RedrawMap();
+        }
+
+        private void RedrawMap() => mapCon?.Invalidate();
 
         private void CreateMapLoader()
         {
@@ -1210,12 +1134,7 @@ namespace myseq
                 BaseTitle = Settings.Instance.TitleBar;
 
             DrawOpts = Settings.Instance.DrawOptions;
-            mnuShowGridLines.Checked = (Settings.Instance.DrawOptions & DrawOptions.GridLines) != DrawOptions.DrawNone;
-            mnuShowZoneText.Checked = (Settings.Instance.DrawOptions & DrawOptions.ZoneText) != DrawOptions.DrawNone;
-            mnuShowLayer1.Checked = Settings.Instance.ShowLayer1;
-            mnuShowLayer2.Checked = Settings.Instance.ShowLayer2;
-            mnuShowLayer3.Checked = Settings.Instance.ShowLayer3;
-            mnuShowSpawnPoints.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTimers) != DrawOptions.DrawNone;
+            settingMenu.Update();
             serverMenu.Update();
             if (eq != null)
                 eq.alerts.LoadSpawnInfo();
@@ -1259,99 +1178,23 @@ namespace myseq
 
         private void ToggleDepthFilter()
         {
-            mnuDepthFilter.Checked = !mnuDepthFilter.Checked;
-            mnuDepthFilter2.Checked = mnuDepthFilter.Checked;
-
-            Settings.Instance.DepthFilter = mnuDepthFilter.Checked;
-
-            // update the toolbar settings
-            this.toolStripDepthFilterButton.Checked = Settings.Instance.DepthFilter;
-            this.toolStripZNegUp.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZNeg.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZNegDown.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosDown.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZOffsetLabel.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosUp.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPos.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripZPosLabel.Enabled = Settings.Instance.DepthFilter;
-            this.toolStripResetDepthFilter.Enabled = Settings.Instance.DepthFilter;
-
-            if (Settings.Instance.DepthFilter)
-                this.toolStripDepthFilterButton.Image = global::myseq.Properties.Resources.ExpandSpaceHS;
-            else
-                this.toolStripDepthFilterButton.Image = global::myseq.Properties.Resources.ShrinkSpaceHS;
-
+            Settings.Instance.DepthFilter = !Settings.Instance.DepthFilter;
+            ShowDepthFilter();
         }
 
-        private void mnuDynamicAlpha_Click(object sender, System.EventArgs e)
-
+        private void ShowDepthFilter()
         {
+            bool on = Settings.Instance.DepthFilter;
 
-            mnuDynamicAlpha.Checked = !mnuDynamicAlpha.Checked;
-            mnuDynamicAlpha2.Checked = mnuDynamicAlpha.Checked;
+            mnuDepthFilter.Checked = mnuDepthFilter2.Checked = toolStripDepthFilterButton.Checked = on;
+            toolStripDepthFilterButton.Image = on ? Properties.Resources.ExpandSpaceHS : Properties.Resources.ShrinkSpaceHS;
 
-
-            Settings.Instance.UseDynamicAlpha = mnuDynamicAlpha.Checked;
-
-        }
-
-        private void mnuForceDistinct_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuForceDistinct.Checked = !mnuForceDistinct.Checked;
-            mnuForceDistinct2.Checked = mnuForceDistinct.Checked;
-
-            Settings.Instance.ForceDistinct = mnuForceDistinct.Checked;
-
-            resetMapPens();
-
-        }
-
-        private void mnuShowGridLines_Click(object sender, System.EventArgs e) 
-
-        {
-
-            mnuShowGridLines.Checked = !mnuShowGridLines.Checked;
-
-            if (mnuShowGridLines.Checked)
-
+            foreach (ToolStripItem item in new ToolStripItem[]
             {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions | DrawOptions.GridLines;
-
-            }
-
-            else
-
-            {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions & (DrawOptions.DrawAll ^ DrawOptions.GridLines);
-
-            }
-
-            DrawOpts = Settings.Instance.DrawOptions;
-
-            if (mapCon != null)
-
-                mapCon.Invalidate();
-
-        }
-
-        private void mnuShowListGridLines_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowListGridLines.Checked = !mnuShowListGridLines.Checked;
-
-            Settings.Instance.ShowListGridLines = mnuShowListGridLines.Checked;
-
-            SpawnList.listView.GridLines = mnuShowListGridLines.Checked;
-
-            SpawnTimerList.listView.GridLines = mnuShowListGridLines.Checked;
-
-            GroundItemList.listView.GridLines = mnuShowListGridLines.Checked;
-
+                toolStripZNegUp, toolStripZNeg, toolStripZNegDown, toolStripZOffsetLabel, toolStripZPosDown,
+                toolStripZPosUp, toolStripZPos, toolStripZPosLabel, toolStripResetDepthFilter
+            })
+                item.Enabled = on;
         }
 
         private void mnuGridInterval_Click(object sender, System.EventArgs e) 
@@ -1541,119 +1384,25 @@ namespace myseq
 
         }
 
-        private void mnuSpawnListFont_Click(object sender, System.EventArgs e) 
-
+        /// <summary>Asks for a font. Returns null when it was cancelled.</summary>
+        private Font ChooseFont(Font current)
         {
-
-            fontDialog1.Font = SpawnList.listView.Font;
-
+            fontDialog1.Font = current;
             fontDialog1.ShowApply = true;
-
-            if(fontDialog1.ShowDialog() != DialogResult.Cancel) 
-
-            {
-
-                SpawnList.listView.Font = fontDialog1.Font;
-
-                SpawnTimerList.listView.Font = fontDialog1.Font;
-
-                Settings.Instance.ListFontSize = fontDialog1.Font.Size;
-
-                Settings.Instance.ListFontName = fontDialog1.Font.FontFamily.Name;
-
-                Settings.Instance.ListFontStyle = fontDialog1.Font.Style;
-
-                reloadAlertFiles();
-
-            }
-
+            return fontDialog1.ShowDialog() == DialogResult.Cancel ? null : fontDialog1.Font;
         }
 
-        private void mnuCollectMobTrails_Click(object sender, System.EventArgs e) 
-
+        private void mnuSpawnListFont_Click(object sender, EventArgs e)
         {
+            Font font = ChooseFont(SpawnList.listView.Font);
+            if (font == null)
+                return;
 
-            mnuCollectMobTrails.Checked = !mnuCollectMobTrails.Checked;   
-
-            Settings.Instance.CollectMobTrails = mnuCollectMobTrails.Checked;
-
-            if (mapCon != null)
-
-                mapCon.Invalidate();
-
-        }
-
-        private void mnuShowSpawnList_Click(object sender, System.EventArgs e) 
-
-        {
-
-            mnuShowSpawnList.Checked = !mnuShowSpawnList.Checked;
-
-            Settings.Instance.ShowMobList = mnuShowSpawnList.Checked;
-
-            if (Settings.Instance.ShowMobList)
-
-                SpawnList.Show(dockPanel);
-
-            else
-
-                SpawnList.Hide();
-
-        }
-
-        private void mnuShowSpawnListTimer_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowSpawnListTimer.Checked = !mnuShowSpawnListTimer.Checked;
-
-            Settings.Instance.ShowMobListTimer = mnuShowSpawnListTimer.Checked;
-
-            if (Settings.Instance.ShowMobListTimer)
-
-                SpawnTimerList.Show(dockPanel);
-
-            else
-
-                SpawnTimerList.Hide();
-
-        }
-
-        private void mnuShowGroundItemList_Click(object sender, System.EventArgs e)
-        {
-
-            mnuShowGroundItemList.Checked = !mnuShowGroundItemList.Checked;
-
-            Settings.Instance.ShowGroundItemList = mnuShowGroundItemList.Checked;
-
-            if (Settings.Instance.ShowGroundItemList)
-
-                GroundItemList.Show(dockPanel);
-
-            else
-
-                GroundItemList.Hide();
-
-        }
-
-        private void mnuShowMobTrails_Click(object sender, System.EventArgs e) 
-
-        {
-
-            mnuShowMobTrails.Checked = !mnuShowMobTrails.Checked;
-
-            if (mnuShowMobTrails.Checked)
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions | DrawOptions.SpawnTrails;
-
-            else
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions & (DrawOptions.DrawAll ^ DrawOptions.SpawnTrails);
-
-            if (mapCon != null)
-
-                mapCon.Invalidate();
-
+            Settings.Instance.ListFontName = font.FontFamily.Name;
+            Settings.Instance.ListFontSize = font.Size;
+            Settings.Instance.ListFontStyle = font.Style;
+            SetFonts();
+            reloadAlertFiles();
         }
 
         private void mnuAbout_Click(object sender, System.EventArgs e) 
@@ -1664,20 +1413,6 @@ namespace myseq
             this.TopMost = false;
             ab.ShowDialog();
             this.TopMost = mnuAlwaysOnTop.Checked;
-
-        }
-
-        private void mnuShowTargetInfo_Click(object sender, System.EventArgs e) 
-
-        {
-            Settings.Instance.ShowTargetInfo = !Settings.Instance.ShowTargetInfo;
-
-            mnuShowTargetInfo.Checked = Settings.Instance.ShowTargetInfo;
-            mnuShowTargetInfo2.Checked = Settings.Instance.ShowTargetInfo;
-
-            if (mapCon != null)
-
-                mapCon.Invalidate();
 
         }
 
@@ -1701,16 +1436,6 @@ namespace myseq
 
         }
 
-        private void mnuAutoSelectEQTarget_Click(object sender, System.EventArgs e) 
-
-        {
-            Settings.Instance.AutoSelectEQTarget = !Settings.Instance.AutoSelectEQTarget;
-            
-            mnuAutoSelectEQTarget.Checked = Settings.Instance.AutoSelectEQTarget;
-            mnuAutoSelectEQTarget2.Checked = Settings.Instance.AutoSelectEQTarget;
-
-        }
-
         private void mnuGlobalAlerts_Click(object sender, System.EventArgs e) 
 
         {
@@ -1719,187 +1444,16 @@ namespace myseq
 
         }
 
-        private void mnuShowNPCs_Click(object sender, System.EventArgs e)
-
+        private void mnuTargetInfoFont_Click(object sender, EventArgs e)
         {
-
-            mnuShowNPCs.Checked = !mnuShowNPCs.Checked;
-
-            Settings.Instance.ShowNPCs = mnuShowNPCs.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuShowLookupText_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowLookupText.Checked = !mnuShowLookupText.Checked;
-
-            Settings.Instance.ShowLookupText = mnuShowLookupText.Checked;
-
-            comm.UpdateHidden();
-
-        }
-        private void mnuAlwaysOnTop_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuAlwaysOnTop.Checked = !mnuAlwaysOnTop.Checked;
-
-            Settings.Instance.AlwaysOnTop = mnuAlwaysOnTop.Checked;
-
-            if (mnuAlwaysOnTop.Checked)
-            {
-                this.TopMost = true;
-                this.TopLevel = true;
-            } else
-            {
-                this.TopMost = false;
-            }
-
-
-        }
-
-        private void mnuShowLookupNumber_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowLookupNumber.Checked = !mnuShowLookupNumber.Checked;
-
-            Settings.Instance.ShowLookupNumber = mnuShowLookupNumber.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuShowCorpses_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowCorpses.Checked = !mnuShowCorpses.Checked;
-
-            Settings.Instance.ShowCorpses = mnuShowCorpses.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuShowPlayers_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowPlayers.Checked = !mnuShowPlayers.Checked;
-
-            Settings.Instance.ShowPlayers = mnuShowPlayers.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuShowInvis_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowInvis.Checked = !mnuShowInvis.Checked;
-
-            Settings.Instance.ShowInvis = mnuShowInvis.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuShowMounts_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowMounts.Checked = !mnuShowMounts.Checked;
-
-            Settings.Instance.ShowMounts = mnuShowMounts.Checked;
-
-            comm.UpdateHidden();
-        }
-
-        private void mnuShowFamiliars_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowFamiliars.Checked = !mnuShowFamiliars.Checked;
-
-            Settings.Instance.ShowFamiliars = mnuShowFamiliars.Checked;
-
-            comm.UpdateHidden();
-        }
-
-        private void mnuShowPets_Click(object sender, System.EventArgs e)
-
-        {
-
-            mnuShowPets.Checked = !mnuShowPets.Checked;
-
-            Settings.Instance.ShowPets = mnuShowPets.Checked;
-
-            comm.UpdateHidden();
-
-        }     
-
-        private void mnuTargetInfoFont_Click(object sender, System.EventArgs e) 
-
-        {
-
-            fontDialog1.Font = mapCon.lblMobInfo.Font;
-
-            fontDialog1.ShowApply = true;
-
-            if(fontDialog1.ShowDialog() != DialogResult.Cancel) 
-
-            {
-
-                mapCon.lblMobInfo.Font = fontDialog1.Font;
-
-                mapCon.lblGameClock.Font = new System.Drawing.Font(fontDialog1.Font.FontFamily.Name,fontDialog1.Font.Size, FontStyle.Bold);
-
-                Settings.Instance.TargetInfoFontSize = fontDialog1.Font.Size;
-
-                Settings.Instance.TargetInfoFontName = fontDialog1.Font.FontFamily.Name;
-
-                Settings.Instance.TargetInfoFontStyle = fontDialog1.Font.Style;
-
-            }
-
-        }
-
-        private void mnuShowSpawnPoints_Click(object sender, System.EventArgs e) 
-
-        {
-            if (sender.Equals(mnuShowSpawnPoints))
-            {
-                mnuShowSpawnPoints.Checked = !mnuShowSpawnPoints.Checked;
-                mnuShowSpawnPoints2.Checked = mnuShowSpawnPoints.Checked;
-            }
-            else
-            {
-                mnuShowSpawnPoints2.Checked = !mnuShowSpawnPoints2.Checked;
-                mnuShowSpawnPoints.Checked = mnuShowSpawnPoints2.Checked;
-            }
-
-            if (mnuShowSpawnPoints.Checked)
-
-            {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions | DrawOptions.SpawnTimers;
-
-            }
-
-            else
-
-            {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions & (DrawOptions.DrawAll ^ DrawOptions.SpawnTimers);
-
-            }
-
+            Font font = ChooseFont(mapCon.lblMobInfo.Font);
+            if (font == null)
+                return;
+
+            Settings.Instance.TargetInfoFontName = font.FontFamily.Name;
+            Settings.Instance.TargetInfoFontSize = font.Size;
+            Settings.Instance.TargetInfoFontStyle = font.Style;
+            SetFonts();
         }
 
         private void Restart() 
@@ -1920,17 +1474,6 @@ namespace myseq
             characterMenu.Clear();
             characterMenu.HideAll();
             comm.CharRefresh();
-        }
-
-        private void mnuKeepCentered_Click(object sender, System.EventArgs e)
-
-        {
-
-            Settings.Instance.KeepCentered = !Settings.Instance.KeepCentered;
-
-            mnuKeepCentered.Checked = Settings.Instance.KeepCentered;
-            mnuKeepCentered2.Checked = Settings.Instance.KeepCentered;
-
         }
 
         public void ReAdjust()
@@ -2081,32 +1624,15 @@ namespace myseq
 
 
         private void mnuMapLabelsFont_Click(object sender, EventArgs e)
-
         {
+            Font font = ChooseFont(mapCon.drawFont);
+            if (font == null)
+                return;
 
-            fontDialog1.Font = mapCon.drawFont;
-
-            fontDialog1.ShowApply = true;
-
-            if(fontDialog1.ShowDialog() != DialogResult.Cancel) 
-
-            {
-
-                mapCon.drawFont = fontDialog1.Font;
-
-                Settings.Instance.MapLabelFontSize = fontDialog1.Font.Size;
-
-                Settings.Instance.MapLabelFontName = fontDialog1.Font.FontFamily.Name;
-
-                Settings.Instance.MapLabelFontStyle = fontDialog1.Font.Style;
-
-                mapCon.drawFont1 = new Font(Settings.Instance.MapLabelFontName, Settings.Instance.MapLabelFontSize * 0.9f, Settings.Instance.MapLabelFontStyle);
-                mapCon.drawFont3 = new Font(Settings.Instance.MapLabelFontName, Settings.Instance.MapLabelFontSize * 1.1f, Settings.Instance.MapLabelFontStyle);
-
-                //map.ClearMap();      
-
-            }
-
+            Settings.Instance.MapLabelFontName = font.FontFamily.Name;
+            Settings.Instance.MapLabelFontSize = font.Size;
+            Settings.Instance.MapLabelFontStyle = font.Style;
+            SetFonts();
         }
 
         private void mnuClearSavedTimers_Click(object sender, EventArgs e)
@@ -2212,46 +1738,6 @@ namespace myseq
 
 
 
-        private void mnuShowZoneText_Click(object sender, EventArgs e)
-
-        {
-            if (sender.Equals(mnuShowZoneText))
-            {
-                mnuShowZoneText.Checked = !mnuShowZoneText.Checked;
-                mnuShowZoneText2.Checked = mnuShowZoneText.Checked;
-            }
-            else
-            {
-                mnuShowZoneText2.Checked = !mnuShowZoneText2.Checked;
-                mnuShowZoneText.Checked = mnuShowZoneText2.Checked;
-            }
-            
-
-            if (mnuShowZoneText.Checked)
-
-            {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions | DrawOptions.ZoneText;
-
-            }
-
-            else
-
-            {
-
-                Settings.Instance.DrawOptions = Settings.Instance.DrawOptions & (DrawOptions.DrawAll ^ DrawOptions.ZoneText);
-
-            }
-
-            DrawOpts = Settings.Instance.DrawOptions;
-
-            if (mapCon != null)
-
-                mapCon.Invalidate();
-
-        }
-
-
         private void mnuMapReset_Click(object sender, EventArgs e)
 
         {
@@ -2260,28 +1746,6 @@ namespace myseq
 
         }
 
-
-        private void mnuShowLayer1_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowLayer1 = ToggleBoth(mnuShowLayer1, mnuShowLayer21);
-            ReloadMap();
-        }
-
-        private void mnuShowLayer2_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowLayer2 = ToggleBoth(mnuShowLayer2, mnuShowLayer22);
-            ReloadMap();
-        }
-
-        private void mnuShowLayer3_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowLayer3 = ToggleBoth(mnuShowLayer3, mnuShowLayer23);
-            ReloadMap();
-        }
-
-        /// <summary>Changes the same choice in the main menu and the right-click menu.</summary>
-        private static bool ToggleBoth(ToolStripMenuItem menu, ToolStripMenuItem contextMenu) =>
-            menu.Checked = contextMenu.Checked = !menu.Checked;
 
         private void ReloadMap()
         {
@@ -2295,329 +1759,22 @@ namespace myseq
             SetTitle();
         }
 
-        private void mnuSodTitanium_Click(object sender, EventArgs e)
-
+        private void mnuCon_Click(object sender, EventArgs e)
         {
-
-            mnuConSoD.Checked = true;
-
-            mnuConSoF.Checked = false;
-
-            mnuConDefault.Checked = false;
-
-            Settings.Instance.SoDCon = true;
-
-            Settings.Instance.SoFCon = false;
-
-            Settings.Instance.DefaultCon = false;
+            Settings.Instance.SoDCon = sender == mnuConSoD;
+            Settings.Instance.SoFCon = sender == mnuConSoF;
+            Settings.Instance.DefaultCon = sender == mnuConDefault;
+            UpdateConMenu();
 
             eq.fillConColors(this);
-
             eq.UpdateMobListColors();
-
-            
-
         }
 
-
-
-        private void mnuConDefault_Click(object sender, EventArgs e)
-
+        private void UpdateConMenu()
         {
-
-            mnuConSoD.Checked = false;
-
-            mnuConSoF.Checked = false;
-
-            mnuConDefault.Checked = true;
-
-            Settings.Instance.SoDCon = false;
-
-            Settings.Instance.SoFCon = false;
-
-            Settings.Instance.DefaultCon = true;
-
-            eq.fillConColors(this);
-
-            eq.UpdateMobListColors();
-
-        }
-
-
-
-        private void mnuConSoF_Click(object sender, EventArgs e)
-
-        {
-
-            mnuConSoD.Checked = false;
-
-            mnuConSoF.Checked = true;
-
-            mnuConDefault.Checked = false;
-
-            Settings.Instance.SoDCon = false;
-
-            Settings.Instance.SoFCon = true;
-
-            Settings.Instance.DefaultCon = false;
-
-            eq.fillConColors(this);
-
-            eq.UpdateMobListColors();
-
-        }
-
-
-
-        private void mnuShowPCNames_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowPCNames = !Settings.Instance.ShowPCNames;
-
-            mnuShowPCNames.Checked = Settings.Instance.ShowPCNames;
-            mnuShowPCNames2.Checked = Settings.Instance.ShowPCNames;
-
-        }
-
-
-
-        private void mnuShowNPCNames_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowNPCNames = !Settings.Instance.ShowNPCNames;
-
-            mnuShowNPCNames.Checked = Settings.Instance.ShowNPCNames;
-            mnuShowNPCNames2.Checked = Settings.Instance.ShowNPCNames;
-
-        }
-
-
-
-        private void mnuShowNPCCorpseNames_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowNPCCorpseNames = !Settings.Instance.ShowNPCCorpseNames;
-
-            mnuShowNPCCorpseNames.Checked = Settings.Instance.ShowNPCCorpseNames;
-            mnuShowNPCCorpseNames2.Checked = Settings.Instance.ShowNPCCorpseNames;
-
-        }
-
-
-
-        private void mnuShowPlayerCorpseNames_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowPlayerCorpseNames = !Settings.Instance.ShowPlayerCorpseNames;
-
-            mnuShowPlayerCorpseNames.Checked = Settings.Instance.ShowPlayerCorpseNames;
-            mnuShowPlayerCorpseNames2.Checked = Settings.Instance.ShowPlayerCorpseNames;
-
-        }
-
-        private void mnuFilterMapLines_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterMapLines = !Settings.Instance.FilterMapLines;
-
-            mnuFilterMapLines.Checked = Settings.Instance.FilterMapLines;
-            mnuFilterMapLines2.Checked = Settings.Instance.FilterMapLines;
-
-        }
-
-        private void mnuFilterMapText_Click(object sender, EventArgs e)
-        {
-
-            Settings.Instance.FilterMapText = !Settings.Instance.FilterMapText;
-
-            mnuFilterMapText.Checked = Settings.Instance.FilterMapText;
-            mnuFilterMapText2.Checked = Settings.Instance.FilterMapText;
-
-        }
-
-        private void mnuFilterNPCs_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterNPCs = !Settings.Instance.FilterNPCs;
-
-            mnuFilterNPCs.Checked = Settings.Instance.FilterNPCs;
-            mnuFilterNPCs2.Checked = Settings.Instance.FilterNPCs;
-
-        }
-
-
-
-        private void mnuFilterPlayers_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterPlayers = !Settings.Instance.FilterPlayers;
-
-            mnuFilterPlayers.Checked = Settings.Instance.FilterPlayers;
-            mnuFilterPlayers2.Checked = Settings.Instance.FilterPlayers;
-
-        }
-
-
-
-        private void mnuFilterSpawnPoints_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterSpawnPoints = !Settings.Instance.FilterSpawnPoints;
-
-            mnuFilterSpawnPoints.Checked = Settings.Instance.FilterSpawnPoints;
-            mnuFilterSpawnPoints2.Checked = Settings.Instance.FilterSpawnPoints;
-
-        }
-
-        private void mnuFilterPlayerCorpses_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterPlayerCorpses = !Settings.Instance.FilterPlayerCorpses;
-
-            mnuFilterPlayerCorpses.Checked = Settings.Instance.FilterPlayerCorpses;
-            mnuFilterPlayerCorpses2.Checked = Settings.Instance.FilterPlayerCorpses;
-
-        }
-
-        private void mnuFilterGroundItems_Click(object sender, EventArgs e)
-        {
-
-            Settings.Instance.FilterGroundItems = !Settings.Instance.FilterGroundItems;
-
-            mnuFilterGroundItems.Checked = Settings.Instance.FilterGroundItems;
-            mnuFilterGroundItems2.Checked = Settings.Instance.FilterGroundItems;
-
-        }
-
-        private void mnuFilterNPCCorpses_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.FilterNPCCorpses = !Settings.Instance.FilterNPCCorpses;
-
-            mnuFilterNPCCorpses.Checked = Settings.Instance.FilterNPCCorpses;
-            mnuFilterNPCCorpses2.Checked = Settings.Instance.FilterNPCCorpses;
-
-        }
-
-        private void mnuShowPVP_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowPVP = !Settings.Instance.ShowPVP;
-
-            mnuShowPVP.Checked = Settings.Instance.ShowPVP;
-            mnuShowPVP2.Checked = Settings.Instance.ShowPVP;
-
-        }
-
-        private void mnuShowPVPLevel_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowPVPLevel = !Settings.Instance.ShowPVPLevel;
-
-            mnuShowPVPLevel.Checked = Settings.Instance.ShowPVPLevel;
-            mnuShowPVPLevel2.Checked = Settings.Instance.ShowPVPLevel;
-
-        }
-
-
-
-        private void mnuShowNPCLevels_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.ShowNPCLevels = !Settings.Instance.ShowNPCLevels;
-
-            mnuShowNPCLevels.Checked = Settings.Instance.ShowNPCLevels;
-            mnuShowNPCLevels2.Checked = Settings.Instance.ShowNPCLevels;
-
-        }
-
-
-
-        private void mnuAutoExpand_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.AutoExpand = !Settings.Instance.AutoExpand;
-
-            mnuAutoExpand.Checked = Settings.Instance.AutoExpand;
-            mnuAutoExpand2.Checked = Settings.Instance.AutoExpand;
-
-        }
-
-
-
-        private void mnuSaveSpawnLog_Click(object sender, EventArgs e)
-
-        {
-
-            mnuSaveSpawnLog.Checked = !mnuSaveSpawnLog.Checked;
-
-            Settings.Instance.SaveSpawnLogs = mnuSaveSpawnLog.Checked;
-
-        }
-
-
-
-        private void mnuSpawnCountdown_Click(object sender, EventArgs e)
-
-        {
-
-            Settings.Instance.SpawnCountdown = !Settings.Instance.SpawnCountdown;
-            
-            mnuSpawnCountdown.Checked = Settings.Instance.SpawnCountdown;
-            mnuSpawnCountdown2.Checked = Settings.Instance.SpawnCountdown;
-
-        }
-
-
-
-        private void mnuShowPCCorpses_Click(object sender, EventArgs e)
-
-        {
-
-            mnuShowPCCorpses.Checked = !mnuShowPCCorpses.Checked;
-
-            Settings.Instance.ShowPCCorpses = mnuShowPCCorpses.Checked;
-
-            comm.UpdateHidden();
-        }
-
-
-
-        private void mnuShowMyCorpse_Click(object sender, EventArgs e)
-
-        {
-
-            mnuShowMyCorpse.Checked = !mnuShowMyCorpse.Checked;
-
-            Settings.Instance.ShowMyCorpse = mnuShowMyCorpse.Checked;
-
-            comm.UpdateHidden();
-
-        }
-
-        private void mnuForceDistinctText_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ForceDistinctText = !Settings.Instance.ForceDistinctText;
-
-            mnuForceDistinctText.Checked = Settings.Instance.ForceDistinctText;
-            mnuForceDistinctText2.Checked = Settings.Instance.ForceDistinctText;
-
-            resetMapPens();
-
+            mnuConSoD.Checked = Settings.Instance.SoDCon;
+            mnuConSoF.Checked = Settings.Instance.SoFCon;
+            mnuConDefault.Checked = Settings.Instance.DefaultCon;
         }
 
         private void mnuAddHuntFilter_Click(object sender, EventArgs e)
@@ -2690,52 +1847,9 @@ namespace myseq
             }
         }
 
-        private void mnuShowMenuBar_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowMenuBar = !Settings.Instance.ShowMenuBar;
-
-            mnuShowMenuBar.Checked = Settings.Instance.ShowMenuBar;
-            this.mnuViewMenuBar.Checked = Settings.Instance.ShowMenuBar;
-
-            if (Settings.Instance.ShowMenuBar)
-            {
-                this.mnuMainMenu.Show();
-            }
-            else
-            {
-                this.mnuMainMenu.Hide();
-            }
-        }
-
         private void menuItem5_Click(object sender, EventArgs e)
         {
             this.addMapText("Testing");
-        }
-
-        private void mnuViewStatusBar_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowStatusBar = !Settings.Instance.ShowStatusBar;
-
-            this.mnuViewStatusBar.Checked = Settings.Instance.ShowStatusBar;
-            if (Settings.Instance.ShowStatusBar)
-                this.statusBarStrip.Show();
-            else
-                this.statusBarStrip.Hide();
-        }
-
-        private void mnuViewDepthFilterToolBar_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowToolBar = !Settings.Instance.ShowToolBar;
-
-            this.mnuViewDepthFilterBar.Checked = Settings.Instance.ShowToolBar;
-            if (Settings.Instance.ShowToolBar)
-            {
-                this.toolBarStrip.Show();
-            }
-            else
-            {
-                this.toolBarStrip.Hide();
-            }
         }
 
         private void toolStripScale_TextUpdate(object sender, EventArgs e)
@@ -3080,43 +2194,6 @@ namespace myseq
                 }
             }
         }
-        private void mnuShowListSearchBox_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.ShowListSearchBox = !Settings.Instance.ShowListSearchBox;
-
-            this.mnuShowListSearchBox.Checked = Settings.Instance.ShowListSearchBox;
-
-            if (Settings.Instance.ShowListSearchBox)
-            {
-                this.SpawnList.ShowSearchBox();
-                this.SpawnTimerList.ShowSearchBox();
-                this.GroundItemList.ShowSearchBox();
-            }
-            else
-            {
-                this.SpawnList.HideSearchBox();
-                this.SpawnTimerList.HideSearchBox();
-                this.GroundItemList.HideSearchBox();
-            }
-        }
-
-        private void mnuSmallTargetInfo_Click(object sender, EventArgs e)
-        {        
-            Settings.Instance.SmallTargetInfo = !Settings.Instance.SmallTargetInfo;
-
-            mnuSmallTargetInfo.Checked = Settings.Instance.SmallTargetInfo;
-            mnuSmallTargetInfo2.Checked = Settings.Instance.SmallTargetInfo;
-
-        }
-        private void mnuSmallTargetInfo2_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.SmallTargetInfo = !Settings.Instance.SmallTargetInfo;
-
-            mnuSmallTargetInfo.Checked = Settings.Instance.SmallTargetInfo;
-            mnuSmallTargetInfo2.Checked = Settings.Instance.SmallTargetInfo;
-
-        }
-
         private void toolStripScale_DropDownClosed(object sender, EventArgs e)
         {
             string Str = this.toolStripScale.SelectedItem.ToString();
@@ -3242,12 +2319,6 @@ namespace myseq
             {
                 toolStripDiscordAlerts.ToolTipText = "Enable Discord Alerts";
             }
-        }
-
-        private void mnuAutoConnect_Click(object sender, EventArgs e)
-        {
-            Settings.Instance.AutoConnect = !Settings.Instance.AutoConnect;
-            this.mnuAutoConnect.Checked = Settings.Instance.AutoConnect;
         }
 
         private void toolStripZPos_KeyPress(object sender, KeyPressEventArgs e)
