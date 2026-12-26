@@ -1744,18 +1744,6 @@ namespace myseq
 
 
 
-        private void mnuSaveAlerts_Click(object sender, EventArgs e)
-
-        {
-
-            filters.writeAlertFile(curZone);
-
-            filters.writeAlertFile("global");
-
-        }
-
-
-
         private void mnuMapReset_Click(object sender, EventArgs e)
 
         {
@@ -1863,11 +1851,6 @@ namespace myseq
                 System.Diagnostics.Process.Start(searchURL);
 
             }
-        }
-
-        private void menuItem5_Click(object sender, EventArgs e)
-        {
-            this.addMapText("Testing");
         }
 
         private void toolStripScale_TextUpdate(object sender, EventArgs e)

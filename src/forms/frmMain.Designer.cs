@@ -72,7 +72,6 @@ namespace myseq
             this.mnuCharRefresh = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuExit = new System.Windows.Forms.ToolStripMenuItem();
-            this.menuItem5 = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuEditMain = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuChangeColor = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuGridColor = new System.Windows.Forms.ToolStripMenuItem();
@@ -234,13 +233,6 @@ namespace myseq
             this.timDelayAlerts = new System.Timers.Timer();
             this.timProcessTimers = new System.Timers.Timer();
             this.colorPicker = new System.Windows.Forms.ColorDialog();
-            this.mnuShowListNPCs = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListCorpses = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListPlayers = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListInvis = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListMounts = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListFamiliars = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuShowListPets = new System.Windows.Forms.ToolStripMenuItem();
             this.statusBarStrip = new System.Windows.Forms.StatusStrip();
             this.toolStripMouseLocation = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripDistance = new System.Windows.Forms.ToolStripStatusLabel();
@@ -329,8 +321,7 @@ namespace myseq
             this.mnuServerSelection,
             this.mnuCharacterSelection,
             this.toolStripSeparator3,
-            this.mnuExit,
-            this.menuItem5});
+            this.mnuExit});
             this.mnuFileMain.Name = "mnuFileMain";
             this.mnuFileMain.Size = new System.Drawing.Size(37, 20);
             this.mnuFileMain.Text = "&File";
@@ -596,15 +587,6 @@ namespace myseq
             this.mnuExit.Size = new System.Drawing.Size(177, 22);
             this.mnuExit.Text = "E&xit";
             this.mnuExit.Click += new System.EventHandler(this.mnuExit_Click);
-            //
-            // menuItem5
-            //
-            this.menuItem5.Enabled = false;
-            this.menuItem5.Name = "menuItem5";
-            this.menuItem5.Size = new System.Drawing.Size(177, 22);
-            this.menuItem5.Text = "Add Test";
-            this.menuItem5.Visible = false;
-            this.menuItem5.Click += new System.EventHandler(this.menuItem5_Click);
             //
             // mnuEditMain
             //
@@ -1780,41 +1762,6 @@ namespace myseq
             this.timProcessTimers.SynchronizingObject = this;
             this.timProcessTimers.Elapsed += new System.Timers.ElapsedEventHandler(this.timProcessTimers_Tick);
             //
-            // mnuShowListNPCs
-            //
-            this.mnuShowListNPCs.Name = "mnuShowListNPCs";
-            this.mnuShowListNPCs.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListCorpses
-            //
-            this.mnuShowListCorpses.Name = "mnuShowListCorpses";
-            this.mnuShowListCorpses.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListPlayers
-            //
-            this.mnuShowListPlayers.Name = "mnuShowListPlayers";
-            this.mnuShowListPlayers.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListInvis
-            //
-            this.mnuShowListInvis.Name = "mnuShowListInvis";
-            this.mnuShowListInvis.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListMounts
-            //
-            this.mnuShowListMounts.Name = "mnuShowListMounts";
-            this.mnuShowListMounts.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListFamiliars
-            //
-            this.mnuShowListFamiliars.Name = "mnuShowListFamiliars";
-            this.mnuShowListFamiliars.Size = new System.Drawing.Size(32, 19);
-            //
-            // mnuShowListPets
-            //
-            this.mnuShowListPets.Name = "mnuShowListPets";
-            this.mnuShowListPets.Size = new System.Drawing.Size(32, 19);
-            //
             // statusBarStrip
             //
             this.statusBarStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -2618,13 +2565,6 @@ namespace myseq
         private System.Windows.Forms.ToolStripMenuItem mnuAddAlertFilter;
         private System.Windows.Forms.ToolStripMenuItem mnuAddMapLabel;
         private System.Windows.Forms.ToolStripMenuItem mnuSearchAllakhazam;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListNPCs;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListCorpses;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListPlayers;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListInvis;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListMounts;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListFamiliars;
-        private System.Windows.Forms.ToolStripMenuItem mnuShowListPets;
         private ToolStripMenuItem mnuFileMain;
         private ToolStripMenuItem mnuConnect;
         private ToolStripSeparator toolStripSeparator1;
@@ -2634,7 +2574,6 @@ namespace myseq
         private ToolStripMenuItem mnuSavePrefs;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripMenuItem mnuExit;
-        private ToolStripMenuItem menuItem5;
         private ToolStripMenuItem mnuEditMain;
         private ToolStripMenuItem mnuReloadAlerts;
         private ToolStripSeparator toolStripSeparator4;
