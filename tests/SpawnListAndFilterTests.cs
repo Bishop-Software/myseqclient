@@ -148,8 +148,7 @@ namespace MySEQ.Tests
                 Set("eq", new EQData());
                 Set("map", new EQMap());
                 Set("timDelayAlerts", delay);
-                foreach (FieldInfo box in typeof(frmMain).GetFields().Where(f => f.Name.StartsWith("toolStripLookupBox")))
-                    box.SetValue(main, new ToolStripTextBox());
+                Set("mobSearchBoxes", new MobSearchBox[0]);
 
                 typing.Tick += (s, e) =>
                 {

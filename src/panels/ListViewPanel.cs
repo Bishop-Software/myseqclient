@@ -720,7 +720,7 @@ namespace myseq
 
         private void listView_MouseEnter(object sender, System.EventArgs e) {
 
-            try  { if (!f1.toolStripScale.Focused && !f1.toolStripZPos.Focused && !f1.toolStripZNeg.Focused && !f1.toolStripLookupBox.Focused)
+            try  { if (!f1.IsTypingOnToolbar())
                 listView.Focus();}
 
             catch (Exception ex) {LogLib.WriteLine("Error in ListViewPanel.listView_MouseEnter: ", ex);}

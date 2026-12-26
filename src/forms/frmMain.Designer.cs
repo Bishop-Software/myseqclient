@@ -2390,9 +2390,6 @@ namespace myseq
             this.toolStripLookupBox.Size = new System.Drawing.Size(100, 25);
             this.toolStripLookupBox.Text = "Mob Search";
             this.toolStripLookupBox.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox.Leave += new System.EventHandler(this.toolStripLookupBox_Leave);
-            this.toolStripLookupBox.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox_KeyPress);
-            this.toolStripLookupBox.Click += new System.EventHandler(this.toolStripLookupBox_Click);
             //
             // toolStripResetLookup
             //
@@ -2402,7 +2399,6 @@ namespace myseq
             this.toolStripResetLookup.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup.Text = "Reset";
             this.toolStripResetLookup.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup.Click += new System.EventHandler(this.toolStripResetLookup_Click);
             //
             // toolStripLookupBox1
             //
@@ -2411,9 +2407,6 @@ namespace myseq
             this.toolStripLookupBox1.Size = new System.Drawing.Size(100, 23);
             this.toolStripLookupBox1.Text = "Mob Search";
             this.toolStripLookupBox1.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox1.Leave += new System.EventHandler(this.toolStripLookupBox1_Leave);
-            this.toolStripLookupBox1.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox1_KeyPress);
-            this.toolStripLookupBox1.Click += new System.EventHandler(this.toolStripLookupBox1_Click);
             //
             // toolStripResetLookup1
             //
@@ -2423,7 +2416,6 @@ namespace myseq
             this.toolStripResetLookup1.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup1.Text = "Reset";
             this.toolStripResetLookup1.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup1.Click += new System.EventHandler(this.toolStripResetLookup1_Click);
             //
             // toolStripLookupBox2
             //
@@ -2432,9 +2424,6 @@ namespace myseq
             this.toolStripLookupBox2.Size = new System.Drawing.Size(132, 23);
             this.toolStripLookupBox2.Text = "Mob Search";
             this.toolStripLookupBox2.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox2.Leave += new System.EventHandler(this.toolStripLookupBox2_Leave);
-            this.toolStripLookupBox2.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox2_KeyPress);
-            this.toolStripLookupBox2.Click += new System.EventHandler(this.toolStripLookupBox2_Click);
             //
             // toolStripResetLookup2
             //
@@ -2444,7 +2433,6 @@ namespace myseq
             this.toolStripResetLookup2.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup2.Text = "Reset";
             this.toolStripResetLookup2.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup2.Click += new System.EventHandler(this.toolStripResetLookup2_Click);
             //
             // toolStripLookupBox3
             //
@@ -2453,9 +2441,6 @@ namespace myseq
             this.toolStripLookupBox3.Size = new System.Drawing.Size(132, 23);
             this.toolStripLookupBox3.Text = "Mob Search";
             this.toolStripLookupBox3.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox3.Leave += new System.EventHandler(this.toolStripLookupBox3_Leave);
-            this.toolStripLookupBox3.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox3_KeyPress);
-            this.toolStripLookupBox3.Click += new System.EventHandler(this.toolStripLookupBox3_Click);
             //
             // toolStripResetLookup3
             //
@@ -2465,7 +2450,6 @@ namespace myseq
             this.toolStripResetLookup3.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup3.Text = "Reset";
             this.toolStripResetLookup3.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup3.Click += new System.EventHandler(this.toolStripResetLookup3_Click);
             //
             // toolStripLookupBox4
             //
@@ -2474,9 +2458,6 @@ namespace myseq
             this.toolStripLookupBox4.Size = new System.Drawing.Size(132, 23);
             this.toolStripLookupBox4.Text = "Mob Search";
             this.toolStripLookupBox4.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox4.Leave += new System.EventHandler(this.toolStripLookupBox4_Leave);
-            this.toolStripLookupBox4.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox4_KeyPress);
-            this.toolStripLookupBox4.Click += new System.EventHandler(this.toolStripLookupBox4_Click);
             //
             // toolStripResetLookup4
             //
@@ -2486,7 +2467,6 @@ namespace myseq
             this.toolStripResetLookup4.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup4.Text = "Reset";
             this.toolStripResetLookup4.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup4.Click += new System.EventHandler(this.toolStripResetLookup4_Click);
             //
             // toolStripLookupBox5
             //
@@ -2495,9 +2475,6 @@ namespace myseq
             this.toolStripLookupBox5.Size = new System.Drawing.Size(132, 23);
             this.toolStripLookupBox5.Text = "Mob Search";
             this.toolStripLookupBox5.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox5.Leave += new System.EventHandler(this.toolStripLookupBox5_Leave);
-            this.toolStripLookupBox5.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox5_KeyPress);
-            this.toolStripLookupBox5.Click += new System.EventHandler(this.toolStripLookupBox5_Click);
             //
             // toolStripCheckLookup
             //
@@ -2508,7 +2485,6 @@ namespace myseq
             this.toolStripCheckLookup.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup.Text = "L";
             this.toolStripCheckLookup.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup_CheckChanged);
             this.toolStripCheckLookup.Checked = true;
             this.toolStripCheckLookup.BackColor = Color.Gray;
             //
@@ -2521,7 +2497,6 @@ namespace myseq
             this.toolStripCheckLookup1.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup1.Text = "L";
             this.toolStripCheckLookup1.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup1.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup1_CheckChanged);
             this.toolStripCheckLookup1.Checked = true;
             this.toolStripCheckLookup1.BackColor = Color.Gray;
             //
@@ -2534,7 +2509,6 @@ namespace myseq
             this.toolStripCheckLookup2.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup2.Text = "L";
             this.toolStripCheckLookup2.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup2.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup2_CheckChanged);
             this.toolStripCheckLookup2.Checked = true;
             this.toolStripCheckLookup2.BackColor = Color.Gray;
             //
@@ -2547,7 +2521,6 @@ namespace myseq
             this.toolStripCheckLookup3.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup3.Text = "L";
             this.toolStripCheckLookup3.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup3.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup3_CheckChanged);
             this.toolStripCheckLookup3.Checked = true;
             this.toolStripCheckLookup3.BackColor = Color.Gray;
             //
@@ -2560,7 +2533,6 @@ namespace myseq
             this.toolStripCheckLookup4.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup4.Text = "L";
             this.toolStripCheckLookup4.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup4.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup4_CheckChanged);
             this.toolStripCheckLookup4.Checked = true;
             this.toolStripCheckLookup4.BackColor = Color.Gray;
             //
@@ -2573,7 +2545,6 @@ namespace myseq
             this.toolStripCheckLookup5.Size = new System.Drawing.Size(51, 19);
             this.toolStripCheckLookup5.Text = "L";
             this.toolStripCheckLookup5.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup5.CheckedChanged += new System.EventHandler(this.toolStripCheckLookup5_CheckChanged);
             this.toolStripCheckLookup5.Checked = true;
             this.toolStripCheckLookup5.BackColor = Color.Gray;
             //
@@ -2585,7 +2556,6 @@ namespace myseq
             this.toolStripResetLookup5.Size = new System.Drawing.Size(39, 19);
             this.toolStripResetLookup5.Text = "Reset";
             this.toolStripResetLookup5.ToolTipText = "Reset Find Mob Search String";
-            this.toolStripResetLookup5.Click += new System.EventHandler(this.toolStripResetLookup5_Click);
             //
             // toolStripOptions
             //
