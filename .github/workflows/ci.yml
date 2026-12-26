@@ -84,7 +84,6 @@ jobs:
           LICENSE.txt
           NOTICE.txt
           licenses/WeifenLuo.WinFormsUI.Docking.txt
-          mapconvert.vbs
           maps/default.txt
           cfg/BodyTypes.txt
           cfg/Classes.txt
