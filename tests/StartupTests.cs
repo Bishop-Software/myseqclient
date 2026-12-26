@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
+using System.Xml.Linq;
 using myseq;
 using NUnit.Framework;
 using Structures;
@@ -108,7 +109,7 @@ namespace MySEQ.Tests
             }
 
             Assert.That(Directory.GetFiles(prefs.Path).Select(Path.GetFileName),
-                Is.EquivalentTo(new[] { "prefs.xml", "myseq.xml", "discord.xml", "positions.xml", "config.ini" }));
+                Is.EquivalentTo(new[] { "settings.json", "email.json", "discord.json", "positions.xml", "config.ini" }));
             Settings.Instance.RangeCircle = 1;
             Settings.Instance.WindowsLocation = new Point(1, 1);
             SMTPSettings.Instance = null;
@@ -123,6 +124,40 @@ namespace MySEQ.Tests
                 Assert.That(Settings.Instance.RangeCircle, Is.EqualTo(321));
                 Assert.That(SMTPSettings.Instance.SmtpServer, Is.EqualTo("mail.example"));
                 Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Is.EqualTo("https://discord.example/"));
+            }
+        }
+
+        [Test]
+        public void Settings_from_an_older_version_are_used_and_the_old_files_are_kept()
+        {
+            string[] names = { "prefs.xml", "myseq.xml", "discord.xml" };
+            foreach (string name in names)
+            {
+                XDocument old = XDocument.Load(Path.Combine(TestContext.CurrentContext.TestDirectory, "OldSettings", name), LoadOptions.PreserveWhitespace);
+                foreach (XElement dir in old.Descendants().Where(e => new[] { "mapDir", "filterDir", "cfgDir", "logDir", "timerDir" }.Contains(e.Name.LocalName)))
+                {
+                    dir.RemoveAttributes();
+                    dir.Value = folder.Path;
+                }
+                old.Descendants("listBackColor").Remove(); // the made-up color is transparent, which lists do not support
+                old.Save(prefs.File(name), SaveOptions.DisableFormatting);
+            }
+            string[] before = names.Select(n => File.ReadAllText(prefs.File(n))).ToArray();
+
+            for (int start = 1; start <= 2; start++)
+            {
+                using (frmMain main = Start())
+                {
+                    Assert.That(Settings.Instance.RangeCircle, Is.EqualTo(1011));
+                    Assert.That(SMTPSettings.Instance.SmtpPort, Is.EqualTo(1008));
+                    Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Does.Contain("discordWebhookUrl"));
+                    main.savePrefs();
+                }
+                Assert.That(File.Exists(prefs.File("settings.json")), Is.True);
+                Assert.That(names.Select(n => File.ReadAllText(prefs.File(n))), Is.EqualTo(before));
+                Settings.Instance = null;
+                SMTPSettings.Instance = null;
+                DiscordSettings.Instance = null;
             }
         }
 

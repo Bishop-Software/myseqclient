@@ -20,6 +20,7 @@
     <ProjectReference Include="..\MySEQ.client.csproj" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
     <Reference Include="WeifenLuo.WinFormsUI.Docking">
       <HintPath>..\lib\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
     </Reference>
@@ -27,6 +28,7 @@
 
   <ItemGroup>
     <None Include="..\maps\default.txt" Link="maps\default.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="OldSettings\*.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
