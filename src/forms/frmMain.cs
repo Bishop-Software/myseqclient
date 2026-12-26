@@ -43,8 +43,6 @@ namespace myseq
 
 {
 
-    [Serializable]
-
     public partial class frmMain : System.Windows.Forms.Form
 
     {
@@ -90,7 +88,7 @@ namespace myseq
 
         private MapLabels mapLabels;
 
-        /// <summary>Settings that are not in prefs.xml, such as the depth filter of each zone.</summary>
+        /// <summary>Settings that are not in settings.json, such as the depth filter of each zone.</summary>
         private readonly string configIni;
 
         /// <summary>The folder with the settings files.</summary>
@@ -204,14 +202,14 @@ namespace myseq
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
-            LoadPrefs(PrefsFile("prefs.xml"));
+            LoadPrefs();
 
             LogLib.WriteLine("MySEQ Open Version: " + Version, LogLevel.Info);
             
-            LogLib.WriteLine("Loaded Prefs.Xml", LogLevel.Info);
+            LogLib.WriteLine("Loaded settings", LogLevel.Info);
 
-            SMTPSettings.Instance.Load(PrefsFile("myseq.xml"));
-            DiscordSettings.Instance.Load(PrefsFile("discord.xml"));
+            SMTPSettings.Instance.Load(Path.Combine(prefsFolder, "email.json"), OldPrefsFile("myseq.xml"));
+            DiscordSettings.Instance.Load(Path.Combine(prefsFolder, "discord.json"), OldPrefsFile("discord.xml"));
             if (string.IsNullOrEmpty(DiscordSettings.Instance.DiscordWebhookUrl))
                 Settings.Instance.DiscordAlerts = false;
             ShowDiscordAlerts();
@@ -308,8 +306,8 @@ namespace myseq
 
         }
 
-        /// <summary>The path of a settings file. Older versions kept these next to the program.</summary>
-        private string PrefsFile(string name)
+        /// <summary>The path of a settings file from before 3.0.0. Even older versions kept these next to the program.</summary>
+        private string OldPrefsFile(string name)
         {
             string file = Path.Combine(prefsFolder, name);
             return File.Exists(file) ? file : name;
@@ -375,13 +373,13 @@ namespace myseq
 
         }
 
-        public void LoadPrefs(string filename) 
+        private void LoadPrefs()
 
         {
 
             //SetGridInterval();
 
-            Settings.Instance.Load(filename);
+            Settings.Instance.Load(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
 
             // Always want these off on starting up.
 
@@ -510,7 +508,6 @@ namespace myseq
             catch (Exception ex) { LogLib.WriteLine("Error setting Target Info font: ", ex); }
         }
 
-        // Kept in config.ini: adding a field to Settings stops existing prefs.xml files from loading.
         private void LoadSpawnListWidths(string configFile)
         {
             string saved = new IniFile(configFile).ReadValue("SpawnList", "ColumnWidths", "");
@@ -534,9 +531,9 @@ namespace myseq
 
             layout.RememberWindow();
 
-            Settings.Instance.Save(Path.Combine(prefsFolder, "prefs.xml"));
-            SMTPSettings.Instance.Save(Path.Combine(prefsFolder, "myseq.xml"));
-            DiscordSettings.Instance.Save(Path.Combine(prefsFolder, "discord.xml"));
+            Settings.Instance.Save(Path.Combine(prefsFolder, "settings.json"));
+            SMTPSettings.Instance.Save(Path.Combine(prefsFolder, "email.json"));
+            DiscordSettings.Instance.Save(Path.Combine(prefsFolder, "discord.json"));
             layout.SavePanels(Path.Combine(prefsFolder, "positions.xml"));
 
             // Old positions file - get rid of it, since we saved new one to application data folder

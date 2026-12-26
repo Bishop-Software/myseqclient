@@ -2,8 +2,6 @@ using System;
 
 using System.IO;
 
-using System.Xml;
-
 using System.Text;
 
 using System.Text.RegularExpressions;
@@ -21,8 +19,6 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 using System.Runtime.InteropServices;
-
-using System.Runtime.Serialization.Formatters.Soap;
 
 
 
@@ -99,51 +95,7 @@ namespace Structures
     };
 
 
-    #region SettingsFile class
-
-    internal static class SettingsFile
-    {
-        private const int MaxAttempts = 20;
-
-        private const int RetryDelayMs = 100;
-
-        public static void Save(string filename, object settings)
-        {
-            Write(filename, Serialize(settings));
-        }
-
-        public static byte[] Serialize(object settings)
-        {
-            using (MemoryStream ms = new MemoryStream())
-            {
-                new SoapFormatter().Serialize(ms, settings);
-                return ms.ToArray();
-            }
-        }
-
-        // All running copies share these files, so wait briefly if another one has the file open.
-        public static void Write(string filename, byte[] contents)
-        {
-            for (int attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    File.WriteAllBytes(filename, contents);
-                    return;
-                }
-                catch (IOException) when (attempt < MaxAttempts)
-                {
-                    System.Threading.Thread.Sleep(RetryDelayMs);
-                }
-            }
-        }
-    }
-
-    #endregion
-
     #region DiscordSettings class
-
-    [Serializable]
 
     public sealed class DiscordSettings
 
@@ -154,8 +106,6 @@ namespace Structures
 
         private string discordWebhookUrl = "";
 
-
-        private String prefsDir = "";
 
         public string DiscordWebhookUrl { get { return discordWebhookUrl; } set { discordWebhookUrl = value; } }
 
@@ -191,56 +141,23 @@ namespace Structures
 
         public void Save(string filename)
         {
-
-            if (prefsDir == string.Empty)
-            {
-
-                prefsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-            }
-
-            SettingsFile.Save(filename, DiscordSettings.Instance);
-
-            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "discord.xml");
-            if (File.Exists(oldconfigFile))
-                File.Delete(oldconfigFile);
-
+            SettingsFile.Save(filename, Instance);
         }
 
-        public void Load(string filename)
+        /// <param name="oldFilename">The file older versions used, for when there is no new one yet.</param>
+        public void Load(string filename, string oldFilename)
         {
+            var loaded = new DiscordSettings();
+            if (!SettingsFile.Load(filename, oldFilename, loaded))
+                return;
 
-            FileStream fs = null;
-
-            try
-            {
-
-                fs = new FileStream(filename, FileMode.Open);
-
-                SoapFormatter sf1 = new SoapFormatter();
-
-
-                DiscordSettings.Instance = (DiscordSettings)sf1.Deserialize(fs);
-
-                String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-                DiscordSettings.Instance.prefsDir = myPath;
-
-            }
-
-            catch (Exception ex) { LogLib.WriteLine("Error in DiscordSettings.Load(): ", ex); }
-
-            if (fs != null) fs.Close();
-
+            Instance = loaded;
         }
-
     }
 
     #endregion
 
     #region SMTPSettings class
-
-    [Serializable]
 
     public sealed class SMTPSettings 
     
@@ -272,8 +189,6 @@ namespace Structures
         private bool useSSL = false;
 
         private bool savePassword = false;
-
-        private String prefsDir = "";
 
         /// <summary>A copy that later changes do not affect, with the password still encrypted.</summary>
         public SMTPSettings Copy() => (SMTPSettings)MemberwiseClone();
@@ -362,65 +277,22 @@ namespace Structures
 
         public void Save(string filename)
         {
-
-            if (prefsDir == string.Empty)
-            {
-                
-                prefsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-            }
-
-
-            // Dont save password if we are not selecting to save it
-            string curpass = "";
-            if (SMTPSettings.Instance.SavePassword == false) {
-                curpass = SMTPSettings.Instance.SmtpPassword;
-                SMTPSettings.Instance.SmtpPassword = "";
-            }
-
-            byte[] contents = SettingsFile.Serialize(SMTPSettings.Instance);
-
-            if (SMTPSettings.Instance.SavePassword == false) {
-                SMTPSettings.Instance.SmtpPassword = curpass;
-                curpass = "";
-            }
-
-            SettingsFile.Write(filename, contents);
-
-            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "myseq.xml");
-            if (File.Exists(oldconfigFile))
-                File.Delete(oldconfigFile);
-
+            SMTPSettings saved = Instance.Copy();
+            if (!saved.SavePassword)
+                saved.SmtpPassword = "";
+            SettingsFile.Save(filename, saved);
         }
 
+        /// <param name="oldFilename">The file older versions used, for when there is no new one yet.</param>
+        public void Load(string filename, string oldFilename)
+        {
+            var loaded = new SMTPSettings();
+            if (!SettingsFile.Load(filename, oldFilename, loaded))
+                return;
 
-
-        public void Load(string filename) {
-
-            FileStream fs = null;
-
-            try {
-
-                fs = new FileStream(filename, FileMode.Open);
-
-                SoapFormatter sf1 = new SoapFormatter();
-
-
-                SMTPSettings.Instance = (SMTPSettings)sf1.Deserialize(fs);
-
-                String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-                SMTPSettings.Instance.prefsDir = myPath;
-
-                // Encrypt a password from an older version the new way, for the next save.
-                SMTPSettings.Instance.SmtpPassword = SMTPSettings.Instance.SmtpPassword;
-
-            }
-
-            catch (Exception ex) { LogLib.WriteLine("Error in SMTPSettings.Load(): ", ex); }
-
-            if (fs != null) fs.Close();
-
+            // Encrypt a password from an older version the new way, for the next save.
+            loaded.SmtpPassword = loaded.SmtpPassword;
+            Instance = loaded;
         }
 
         private static string DecryptOldPassword(string message)
@@ -448,8 +320,6 @@ namespace Structures
     #region Settings class
 
     // Settings singleton
-
-    [Serializable]
 
     public sealed class Settings  
 
@@ -814,12 +684,6 @@ namespace Structures
 
 
 
-        // need to remember where prefs file was opened
-
-        private String prefsDir = "";
-
-
-
         public bool KeepCentered{get{return keepCentered;} set{keepCentered = value;}}
 
         public bool AutoExpand { get { return autoExpand; } set { autoExpand = value; } }
@@ -1134,272 +998,20 @@ namespace Structures
 
 
 
-        public void Save(string filename) {
-
-
-            if (prefsDir == string.Empty)
-            {
-
-                prefsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-            }
-
-            SettingsFile.Save(filename, Settings.Instance);
-
-            String oldconfigFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "prefs.xml");
-            if (File.Exists(oldconfigFile))
-                File.Delete(oldconfigFile);
+        public void Save(string filename)
+        {
+            SettingsFile.Save(filename, Instance);
         }
 
+        /// <param name="oldFilename">The file older versions used, for when there is no new one yet.</param>
+        public void Load(string filename, string oldFilename)
+        {
+            var loaded = new Settings();
+            if (!SettingsFile.Load(filename, oldFilename, loaded))
+                return;
 
-
-        public void Load(string filename) {
-
-            FileStream fs = null;
-            bool otherLoad = false;
-            try {
-
-                fs = new FileStream(filename, FileMode.Open);
-
-                SoapFormatter sf1 = new SoapFormatter();
-
-                Settings.Instance = (Settings)sf1.Deserialize(fs);
-
-            }
-
-            catch (Exception ex) {
-                LogLib.WriteLine("Error in Settings.Load(): ", ex);
-                otherLoad = true;
-            }
-
-            String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-            Settings.Instance.prefsDir = myPath;
-
-            if (fs != null) fs.Close();
-
-            if (otherLoad)
-            {
-                // Try manually loading directly
-                try {
-                    XmlTextReader reader = new XmlTextReader(filename);
-                    while (reader.Read())
-                    {
-                        if (reader.NodeType == XmlNodeType.Element)
-                        {
-                            switch (reader.Name)
-                            {
-                                case "ipAddress1":
-                                    IPAddress1 = reader.ReadElementContentAsString();
-                                    break;
-                                case "ipAddress2":
-                                    IPAddress2 = reader.ReadElementContentAsString();
-                                    break;
-                                case "ipAddress3":
-                                    IPAddress3 = reader.ReadElementContentAsString();
-                                    break;
-                                case "ipAddress4":
-                                    IPAddress4 = reader.ReadElementContentAsString();
-                                    break;
-                                case "ipAddress5":
-                                    IPAddress5 = reader.ReadElementContentAsString();
-                                    break;
-                                case "currentIPAddress":
-                                    CurrentIPAddress = reader.ReadElementContentAsInt();
-                                    break;
-                                case "port":
-                                    Port = reader.ReadElementContentAsInt();
-                                    break;
-                                case "autoConnect":
-                                    AutoConnect = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "rangeCircle":
-                                    RangeCircle = reader.ReadElementContentAsInt();
-                                    break;
-                                case "updateDelay":
-                                    UpdateDelay = reader.ReadElementContentAsInt();
-                                    break;
-                                case "showPCNames":
-                                    ShowPCNames = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showNPCNames":
-                                    ShowNPCNames = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showNPCCorpseNames":
-                                     ShowNPCCorpseNames = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showPlayerCorpseNames":
-                                    ShowPlayerCorpseNames = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showLayer1":
-                                    ShowLayer1 = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showLayer2":
-                                    ShowLayer2 = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showLayer3":
-                                    ShowLayer3 = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "gridInterval":
-                                    GridInterval = reader.ReadElementContentAsInt();
-                                    break;
-                                case "SpawnSize":
-                                    SpawnDrawSize = reader.ReadElementContentAsInt();
-                                    break;
-                                case "colorRangeCircle":
-                                    ColorRangeCircle = reader.ReadElementContentAsBoolean();
-                                    break;
-                                 case "drawFoV":
-                                    DrawFoV = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showZoneName":
-                                    ShowZoneName = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showCharName":
-                                    ShowCharName = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "sodCon":
-                                    SoDCon = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "sofCon":
-                                    SoFCon = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "defaultCon":
-                                    DefaultCon = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showTargetInfo":
-                                    ShowTargetInfo = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "smallTargetInfo":
-                                    SmallTargetInfo = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "autoSelectEQTarget":
-                                    AutoSelectEQTarget = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "mapDir":
-                                    MapDir = reader.ReadElementContentAsString();
-                                    break;
-                                case "FilterDir":
-                                    FilterDir = reader.ReadElementContentAsString();
-                                    break;
-                                case "cfgDir":
-                                    CfgDir = reader.ReadElementContentAsString();
-                                    break;
-                                case "logDir":
-                                    LogDir = reader.ReadElementContentAsString();
-                                    break;
-                                case "timerDir":
-                                    TimerDir = reader.ReadElementContentAsString();
-                                    break;
-                                case "showPlayers":
-                                    ShowPlayers = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showNPCs":
-                                    ShowNPCs = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showCorpses":
-                                    ShowCorpses = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showPCCorpses":
-                                    ShowPCCorpses = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showMyCorpse":
-                                    ShowMyCorpse = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showInvis":
-                                    ShowInvis = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showMounts":
-                                    ShowMounts = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showFamiliars":
-                                    ShowFamiliars = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showPets":
-                                    ShowPets = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showPVP":
-                                    ShowPVP = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showPVPLevel":
-                                    ShowPVPLevel = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showNPCLevels":
-                                    ShowNPCLevels = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showLookupText":
-                                    ShowLookupText = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "showLookupNumber":
-                                    ShowLookupNumber = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "autoSelectSpawnList":
-                                    AutoSelectSpawnList = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "keepCentered":
-                                    KeepCentered = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "autoExpand":
-                                    AutoExpand = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "saveSpawnLogs":
-                                    SaveSpawnLogs = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "spawnCountdown":
-                                    SpawnCountdown = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "forceDistinct":
-                                    ForceDistinct = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "forceDistinctText":
-                                    ForceDistinctText = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "useDynamicAlpha":
-                                    UseDynamicAlpha = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "fadedLines":
-                                    FadedLines = reader.ReadElementContentAsInt();
-                                    break;
-                                case "filterGroundItems":
-                                    FilterGroundItems = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterNPCs":
-                                    FilterNPCs = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterPlayers":
-                                    FilterPlayers = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterMapLines":
-                                    FilterMapLines = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterMapText":
-                                    FilterMapText = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterSpawnPoints":
-                                    FilterSpawnPoints = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterNPCCorpses":
-                                    FilterNPCCorpses = reader.ReadElementContentAsBoolean();
-                                    break;
-                                case "filterPlayerCorpses":
-                                    FilterPlayerCorpses = reader.ReadElementContentAsBoolean();
-                                    break;
-                            }
-                        }
-                    }
-                    reader.Close();
-                }
-
-                catch (Exception ex)
-                {
-                    LogLib.WriteLine("Error in Settings.Load(): ", ex);
-                    otherLoad = true;
-                }
-
-            }
-
+            Instance = loaded;
         }
-
     }
 
     #endregion

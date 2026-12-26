@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Xml.Linq;
 using NUnit.Framework;
 using Structures;
 
@@ -21,7 +23,7 @@ namespace MySEQ.Tests
         public void SetUp()
         {
             folder = new TempFolder();
-            file = folder.File("myseq.xml");
+            file = folder.File("email.json");
             original = SMTPSettings.Instance;
             SMTPSettings.Instance = null; // the next use creates a new one
         }
@@ -39,7 +41,7 @@ namespace MySEQ.Tests
         {
             SMTPSettings.Instance.Save(file);
             SMTPSettings.Instance = null; // the next use creates a new one
-            SMTPSettings.Instance.Load(file);
+            SMTPSettings.Instance.Load(file, folder.File("none.xml"));
         }
 
         /// <summary>Encrypts a password the way versions before 3.0.0 did.</summary>
@@ -110,18 +112,22 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void Settings_saved_by_another_version_still_load()
+        public void A_password_in_the_old_file_is_read([Values] bool encryptedByWindows)
         {
-            SMTPSettings.Instance.SmtpServer = "mail.example.invalid";
-            SMTPSettings.Instance.Save(file);
-            string contents = File.ReadAllText(file);
-            string version = typeof(SMTPSettings).Assembly.GetName().Version.ToString();
-            Assert.That(contents, Does.Contain(version));
-            File.WriteAllText(file, contents.Replace(version, "2.5.0.0"));
+            SMTPSettings.Instance.SmtpPassword = Password;
+            string stored = encryptedByWindows ? (string)Stored.GetValue(SMTPSettings.Instance) : OldEncrypt(Password);
+            string old = Path.Combine(TestContext.CurrentContext.TestDirectory, "OldSettings", "myseq.xml");
+            XDocument xml = XDocument.Load(old, LoadOptions.PreserveWhitespace);
+            XElement password = xml.Descendants("smtpPassword").Single();
+            password.RemoveAttributes();
+            password.Value = stored;
+            xml.Save(folder.File("myseq.xml"), SaveOptions.DisableFormatting);
 
             SMTPSettings.Instance = null; // the next use creates a new one
-            SMTPSettings.Instance.Load(file);
-            Assert.That(SMTPSettings.Instance.SmtpServer, Is.EqualTo("mail.example.invalid"));
+            SMTPSettings.Instance.Load(file, folder.File("myseq.xml"));
+
+            Assert.That(SMTPSettings.Instance.SmtpPassword, Is.EqualTo(Password));
+            Assert.That((string)Stored.GetValue(SMTPSettings.Instance), Does.StartWith("dpapi:"));
         }
     }
 }
