@@ -201,6 +201,29 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Every_option_can_be_seen()
+        {
+            window.LoadSettings();
+            foreach (TabPage page in AllControls(window).OfType<TabPage>())
+            {
+                ((TabControl)page.Parent).SelectedTab = page;
+                window.PerformLayout();
+                foreach (Control control in AllControls(page))
+                    for (Control inside = control; inside != page; inside = inside.Parent)
+                        Assert.That(inside.Parent.ClientRectangle.Contains(inside.Bounds), Is.True, $"{control.Name} '{control.Text}' on {page.Text}");
+            }
+        }
+
+        [Test]
+        public void No_option_is_missing_from_the_window()
+        {
+            Control[] shown = AllControls(window).ToArray();
+            foreach (FieldInfo field in typeof(frmOptions).GetFields(Any | BindingFlags.DeclaredOnly))
+                if (field.GetValue(window) is Control control)
+                    Assert.That(shown, Does.Contain(control), field.Name);
+        }
+
+        [Test]
         public void Only_the_cancel_button_cancels()
         {
             Button[] cancelling = AllControls(window).OfType<Button>().Where(b => b.DialogResult == DialogResult.Cancel).ToArray();

@@ -1255,7 +1255,6 @@ namespace myseq
             //
             // mnuFollowPlayer
             //
-            this.mnuFollowPlayer.Image = ((System.Drawing.Image)(resources.GetObject("mnuFollowPlayer.Image")));
             this.mnuFollowPlayer.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.mnuFollowPlayer.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.mnuFollowPlayer.Name = "mnuFollowPlayer";
@@ -1578,7 +1577,6 @@ namespace myseq
             //
             // mnuFollowPlayer2
             //
-            this.mnuFollowPlayer2.Image = ((System.Drawing.Image)(resources.GetObject("mnuFollowPlayer2.Image")));
             this.mnuFollowPlayer2.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
             this.mnuFollowPlayer2.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.mnuFollowPlayer2.Name = "mnuFollowPlayer2";
@@ -1700,8 +1698,6 @@ namespace myseq
             //
             this.toolStripBasecon.CheckOnClick = true;
             this.toolStripBasecon.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.toolStripBasecon.Image = global::myseq.Properties.Resources.BlackX;
-            this.toolStripBasecon.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.toolStripBasecon.Name = "toolStripBasecon";
             this.toolStripBasecon.Size = new System.Drawing.Size(228, 22);
             this.toolStripBasecon.Text = "Base Con on this Spawn";
@@ -1843,7 +1839,6 @@ namespace myseq
             //
             this.toolBarStrip.AutoSize = false;
             this.toolBarStrip.BackColor = System.Drawing.SystemColors.ControlLight;
-            this.toolBarStrip.BackgroundImage = global::myseq.Properties.Resources.toolbar;
             this.toolBarStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripStartStop,
             this.toolStripLevel,

@@ -170,8 +170,8 @@ namespace myseq
             mnuConnect.Text = canStop ? "&Disconnect" : "&Connect";
             toolStripStartStop.Text = canStop ? "Stop" : "Go";
             toolStripStartStop.ToolTipText = canStop ? "Disconnect from Server" : "Connect to Server";
-            mnuConnect.Image = toolStripStartStop.Image =
-                canStop ? Properties.Resources.RedDelete : Properties.Resources.PlayHS;
+            Icons.Set(mnuConnect, canStop ? Icons.Disconnect : Icons.Connect);
+            Icons.Set(toolStripStartStop, canStop ? Icons.Disconnect : Icons.Connect);
         }
 
         public frmMain() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ"))
@@ -210,6 +210,7 @@ namespace myseq
             CreateMapLoader();
             CreateSettingMenu();
             CreateThemeMenu();
+            SetIcons();
             ScaleToolStrips();
             layout = new WindowLayout(this, dockPanel, settings);
 
@@ -581,6 +582,29 @@ namespace myseq
         }
 
         /// <summary>Makes the toolbar and menu images and the boxes in the status bar larger. Windows Forms does the rest.</summary>
+        private void SetIcons()
+        {
+            Icons.Set(mnuConnect, Icons.Connect);
+            Icons.Set(toolStripStartStop, Icons.Connect);
+            Icons.Set(mnuOpenMap, Icons.OpenFolder);
+            Icons.Set(mnuSavePrefs, Icons.Save);
+            Icons.Set(mnuOptions, Icons.Options);
+            Icons.Set(mnuReloadAlerts, Icons.Refresh);
+            Icons.Set(mnuShowGridLines, Icons.Grid);
+            Icons.Set(mnuSearchAllakhazam, Icons.Search);
+            Icons.Set(toolStripZoomIn, Icons.ZoomIn);
+            Icons.Set(toolStripZoomOut, Icons.ZoomOut);
+            Icons.Set(toolStripDepthFilterButton, Icons.DepthFilter);
+            Icons.Set(toolStripZPosUp, Icons.Up);
+            Icons.Set(toolStripZPosDown, Icons.Down);
+            Icons.Set(toolStripZNegUp, Icons.Up);
+            Icons.Set(toolStripZNegDown, Icons.Down);
+            Icons.Set(toolStripResetDepthFilter, Icons.Undo);
+            Icons.Set(toolStripEmailAlerts, Icons.Email);
+            Icons.Set(toolStripDiscordAlerts, Icons.Chat);
+            Icons.Set(toolStripOptions, Icons.Options);
+        }
+
         private void ScaleToolStrips()
         {
             if (Dpi.Scale == 1)
@@ -1302,7 +1326,6 @@ namespace myseq
             bool on = settings.DepthFilter;
 
             mnuDepthFilter.Checked = mnuDepthFilter2.Checked = toolStripDepthFilterButton.Checked = on;
-            toolStripDepthFilterButton.Image = on ? Properties.Resources.ExpandSpaceHS : Properties.Resources.ShrinkSpaceHS;
 
             foreach (ToolStripItem item in new ToolStripItem[]
             {
@@ -1380,36 +1403,10 @@ namespace myseq
 
             settings.FollowOption = NewFollowOption;
 
-            if (NewFollowOption == FollowOption.None)
-            {
-                this.mnuFollowNone.Image = global::myseq.Properties.Resources.BlackX;
-                this.mnuFollowNone2.Image = global::myseq.Properties.Resources.BlackX;
-            }
-            else
-            {
-                this.mnuFollowNone.Image = null;
-                this.mnuFollowNone2.Image = null;
-            }
-            if (NewFollowOption == FollowOption.Player)
-            {
-                this.mnuFollowPlayer.Image = global::myseq.Properties.Resources.BlackX;
-                this.mnuFollowPlayer2.Image = global::myseq.Properties.Resources.BlackX;
-            }
-            else
-            {
-                this.mnuFollowPlayer.Image = null;
-                this.mnuFollowPlayer2.Image = null;
-            }
-            if (NewFollowOption == FollowOption.Target)
-            {
-                this.mnuFollowTarget.Image = global::myseq.Properties.Resources.BlackX;
-                this.mnuFollowTarget2.Image = global::myseq.Properties.Resources.BlackX;
-            }
-            else
-            {
-                this.mnuFollowTarget.Image = null;
-                this.mnuFollowTarget2.Image = null;
-            }
+            mnuFollowNone.Checked = mnuFollowNone2.Checked = NewFollowOption == FollowOption.None;
+            mnuFollowPlayer.Checked = mnuFollowPlayer2.Checked = NewFollowOption == FollowOption.Player;
+            mnuFollowTarget.Checked = mnuFollowTarget2.Checked = NewFollowOption == FollowOption.Target;
+
             switch (NewFollowOption)
 
             {
