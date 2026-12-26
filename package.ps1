@@ -15,12 +15,11 @@ Set-StrictMode -Version Latest
 # MySEQ.exe is published as a single file with its DLLs in it, so no DLLs ship.
 # cfg/ and maps/ are loaded from the folder the exe runs in.
 $files = [ordered]@{
-    'MySEQ.exe'              = Join-Path $BuildDir 'MySEQ.exe'
-    'ClientReleaseNotes.htm' = Join-Path $PSScriptRoot 'docs/ClientReleaseNotes.htm'
-    'LICENSE.txt'            = Join-Path $PSScriptRoot 'LICENSE'
-    'NOTICE.txt'             = Join-Path $PSScriptRoot 'NOTICE.txt'
+    'MySEQ.exe'        = Join-Path $BuildDir 'MySEQ.exe'
+    'LICENSE.txt'      = Join-Path $PSScriptRoot 'LICENSE'
+    'NOTICE.txt'       = Join-Path $PSScriptRoot 'NOTICE.txt'
     'licenses/WeifenLuo.WinFormsUI.Docking.txt' = Join-Path $PSScriptRoot 'licenses/WeifenLuo.WinFormsUI.Docking.txt'
-    'maps/default.txt'       = Join-Path $PSScriptRoot 'maps/default.txt'
+    'maps/default.txt' = Join-Path $PSScriptRoot 'maps/default.txt'
 }
 foreach ($name in 'BodyTypes.txt', 'Classes.txt', 'ConLevels.Ini', 'GroundItems.Ini', 'RGB.txt', 'Races.txt', 'Zones.ini') {
     $files["cfg/$name"] = Join-Path $PSScriptRoot "cfg/$name"

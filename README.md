@@ -25,7 +25,7 @@ Settings are in `%APPDATA%\MySEQ`.
 
 When you upgrade from an older version, the client copies your settings from `prefs.xml`, `myseq.xml` and `discord.xml` to new `.json` files. It leaves the old files alone, so you can go back to the older version. Changes you make after upgrading are not in the old files. Once you no longer need the older version, you can delete them. `myseq.xml` may contain your email password, which older versions encrypted only weakly.
 
-These folders are next to `MySEQ.exe` by default. You can change all of them except `timers` under **File > Options**, on the **Folders** tab.
+These folders are next to `MySEQ.exe` by default. You can change them under **File > Options**, on the **Folders** tab.
 
 | Folder | Contents |
 | --- | --- |
