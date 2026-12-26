@@ -3,6 +3,7 @@ using System;
 using SpeechLib;
 
 using System.IO;
+using System.Linq;
 
 using System.Net;
 
@@ -607,43 +608,9 @@ namespace myseq
                 this.TopLevel = true;
             }
 
-            // Add the Columns to the Spawn List Window
+            AddSpawnListColumns();
+            LoadSpawnListWidths(Path.Combine(myPath, "config.ini"));
 
-            SpawnList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Level", Settings.Instance.c2w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Class", Settings.Instance.c3w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Primary", Settings.Instance.c3w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Offhand", Settings.Instance.c3w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Race", Settings.Instance.c4w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Owner", Settings.Instance.c4w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Last Name", Settings.Instance.c5w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Type", Settings.Instance.c6w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Invis", Settings.Instance.c7w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Run Speed", Settings.Instance.c8w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("SpawnID", Settings.Instance.c9w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("X", Settings.Instance.c11w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Y", Settings.Instance.c12w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
-
-            SpawnList.ColumnsAdd("Distance", Settings.Instance.c14w, HorizontalAlignment.Left);
-
- 
             // Set the Font, Size, Style for the Spawn List Window
 
             try {SpawnList.listView.Font = new Font(Settings.Instance.ListFontName, Settings.Instance.ListFontSize, Settings.Instance.ListFontStyle);}
@@ -4167,6 +4134,43 @@ namespace myseq
 
         }
 
+        private void AddSpawnListColumns()
+        {
+            SpawnList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Level", Settings.Instance.c2w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Class", Settings.Instance.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Primary", Settings.Instance.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Offhand", Settings.Instance.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Race", Settings.Instance.c4w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Owner", Settings.Instance.c4w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Last Name", Settings.Instance.c5w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Type", Settings.Instance.c6w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Invis", Settings.Instance.c7w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Run Speed", Settings.Instance.c8w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("SpawnID", Settings.Instance.c9w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("X", Settings.Instance.c11w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Y", Settings.Instance.c12w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Distance", Settings.Instance.c14w, HorizontalAlignment.Left);
+        }
+
+        // Kept in config.ini: adding a field to Settings stops existing prefs.xml files from loading.
+        private void LoadSpawnListWidths(string configFile)
+        {
+            string saved = new IniFile(configFile).ReadValue("SpawnList", "ColumnWidths", "");
+            string[] widths = saved.Split(',');
+            for (int i = 0; i < widths.Length && i < SpawnList.listView.Columns.Count; i++)
+                if (int.TryParse(widths[i], out int width) && width >= 0)
+                    SpawnList.listView.Columns[i].Width = width;
+        }
+
+        private void SaveSpawnListWidths(string configFile)
+        {
+            var widths = SpawnList.listView.Columns.Cast<ColumnHeader>().Select(c => c.Width);
+            new IniFile(configFile).WriteValue("SpawnList", "ColumnWidths", string.Join(",", widths));
+        }
+
         public void savePrefs()
 
         {
@@ -4181,33 +4185,7 @@ namespace myseq
 
             String strPosFile = Path.Combine(myPath, "positions.xml");
 
-            Settings.Instance.c1w = SpawnList.listView.Columns[0].Width;
-
-            Settings.Instance.c2w = SpawnList.listView.Columns[1].Width;
-
-            Settings.Instance.c3w = SpawnList.listView.Columns[2].Width;
-
-            Settings.Instance.c4w = SpawnList.listView.Columns[3].Width;
-
-            Settings.Instance.c5w = SpawnList.listView.Columns[4].Width;
-
-            Settings.Instance.c6w = SpawnList.listView.Columns[5].Width;
-
-            Settings.Instance.c7w = SpawnList.listView.Columns[6].Width;
-
-            Settings.Instance.c8w = SpawnList.listView.Columns[7].Width;
-
-            Settings.Instance.c9w = SpawnList.listView.Columns[8].Width;
-
-            Settings.Instance.c10w = SpawnList.listView.Columns[9].Width;
-
-            Settings.Instance.c11w = SpawnList.listView.Columns[10].Width;
-
-            Settings.Instance.c12w = SpawnList.listView.Columns[11].Width;
-
-            Settings.Instance.c13w = SpawnList.listView.Columns[12].Width;
-
-            Settings.Instance.c14w = SpawnList.listView.Columns[13].Width;
+            SaveSpawnListWidths(Path.Combine(myPath, "config.ini"));
 
             if (this.WindowState == FormWindowState.Minimized)
                 this.WindowState = FormWindowState.Normal;
@@ -6944,7 +6922,8 @@ namespace myseq
             }
         }
 
-        public bool dialogBox(string titleText, string labelText, string dialogText)
+        /// <summary>Asks for a name. Returns true and changes the name when one is entered.</summary>
+        public bool dialogBox(string titleText, string labelText, ref string name)
 
         {
 
@@ -6954,7 +6933,7 @@ namespace myseq
 
             dlgBox.dlgLabel = labelText;
 
-            dlgBox.dlgTextBox = dialogText;
+            dlgBox.dlgTextBox = name;
 
             dlgBox.TopMost = true;
 
@@ -6966,9 +6945,7 @@ namespace myseq
 
                 {
 
-                    SpawnList.mobname = dlgBox.dlgTextBox;
-
-                    SpawnTimerList.mobname = dlgBox.dlgTextBox;
+                    name = dlgBox.dlgTextBox;
 
                     return true;
 
@@ -7481,7 +7458,7 @@ namespace myseq
 
         private void mnuAddHuntFilter_Click(object sender, EventArgs e)
         {
-            if (dialogBox("Add to Zone Hunt Filters", "Add name to Hunt list:", alertAddmobname))
+            if (dialogBox("Add to Zone Hunt Filters", "Add name to Hunt list:", ref alertAddmobname))
             {
 
                 filters.AddToAlerts(filters.hunt, alertAddmobname);
@@ -7495,7 +7472,7 @@ namespace myseq
 
         private void mnuAddCautionFilter_Click(object sender, EventArgs e)
         {
-            if (dialogBox("Add to Zone Caution Filters", "Add name to Caution list:", alertAddmobname))
+            if (dialogBox("Add to Zone Caution Filters", "Add name to Caution list:", ref alertAddmobname))
             {
 
                 filters.AddToAlerts(filters.caution, alertAddmobname);
@@ -7509,7 +7486,7 @@ namespace myseq
 
         private void mnuAddDangerFilter_Click(object sender, EventArgs e)
         {
-            if (dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", alertAddmobname))
+            if (dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", ref alertAddmobname))
             {
 
                 filters.AddToAlerts(filters.danger, alertAddmobname);
@@ -7523,7 +7500,7 @@ namespace myseq
 
         private void mnuAddAlertFilter_Click(object sender, EventArgs e)
         {
-            if (dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", alertAddmobname))
+            if (dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", ref alertAddmobname))
             {
 
                 filters.AddToAlerts(filters.alert, alertAddmobname);
@@ -8266,7 +8243,7 @@ namespace myseq
         private void addZoneEmailAlertFilterToolStripMenuItem_Click(object sender, EventArgs e)
         {
 
-            if (dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", alertAddmobname))
+            if (dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", ref alertAddmobname))
             {
 
                 filters.AddToAlerts(filters.emailAlert, alertAddmobname);
