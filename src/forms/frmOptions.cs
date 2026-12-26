@@ -406,9 +406,14 @@ namespace myseq
 
 
 
+        /// <summary>Puts back the settings that change while the window is open.</summary>
+        private Action undoChanges;
+
         /// <summary>Shows the saved settings in the window.</summary>
         public void LoadSettings()
         {
+            undoChanges = RememberSettings();
+
             if (Settings.Instance.OptionsWindowsLocation.X != 0 && Settings.Instance.OptionsWindowsLocation.Y != 0)
             {
                 StartPosition = FormStartPosition.Manual;
@@ -483,6 +488,41 @@ namespace myseq
             spnLogLevel.Value = (int)Settings.Instance.MaxLogLevel;
             chkSelectSpawnList.Checked = Settings.Instance.AutoSelectSpawnList;
             SetFgDrawOptions(Settings.Instance.DrawOptions);
+        }
+
+        /// <summary>Drops every change made in the window. Call this when it was cancelled.</summary>
+        public void UndoChanges() => undoChanges?.Invoke();
+
+        /// <summary>
+        /// Some options are set as soon as they are changed, so that the map shows them straight away,
+        /// and the test buttons use the email and Discord settings.
+        /// </summary>
+        private static Action RememberSettings()
+        {
+            var listColor = Settings.Instance.ListBackColor;
+            var gridColor = Settings.Instance.GridColor;
+            var gridLabelColor = Settings.Instance.GridLabelColor;
+            var rangeCircleColor = Settings.Instance.RangeCircleColor;
+            string alertSound = Settings.Instance.AlertSound;
+            string hatch = Settings.Instance.HatchIndex;
+            int spawnSize = Settings.Instance.SpawnDrawSize;
+            int pvpLevels = Settings.Instance.PVPLevels;
+            string discordUrl = DiscordSettings.Instance.DiscordWebhookUrl;
+            SMTPSettings email = SMTPSettings.Instance.Copy();
+
+            return () =>
+            {
+                Settings.Instance.ListBackColor = listColor;
+                Settings.Instance.GridColor = gridColor;
+                Settings.Instance.GridLabelColor = gridLabelColor;
+                Settings.Instance.RangeCircleColor = rangeCircleColor;
+                Settings.Instance.AlertSound = alertSound;
+                Settings.Instance.HatchIndex = hatch;
+                Settings.Instance.SpawnDrawSize = spawnSize;
+                Settings.Instance.PVPLevels = pvpLevels;
+                DiscordSettings.Instance.DiscordWebhookUrl = discordUrl;
+                SMTPSettings.Instance = email;
+            };
         }
 
         /// <summary>Copies what the window shows to the settings.</summary>
@@ -2379,7 +2419,7 @@ namespace myseq
             this.AutoScaleBaseSize = new System.Drawing.Size(6, 15);
             this.AutoSize = true;
             this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.CancelButton = this.cmdCommand;
+            this.CancelButton = this.cmdCancel;
             this.ClientSize = new System.Drawing.Size(347, 519);
             this.Controls.Add(this.cmdCancel);
             this.Controls.Add(this.tabOptions);

@@ -1885,7 +1885,14 @@ namespace myseq
                 options.LoadSettings();
 
                 if (options.ShowDialog() != DialogResult.Cancel)
+                {
                     ApplyOptions(options);
+                }
+                else
+                {
+                    options.UndoChanges();
+                    mapCon?.Invalidate();
+                }
             }
         }
 

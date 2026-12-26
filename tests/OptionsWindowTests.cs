@@ -208,6 +208,65 @@ namespace MySEQ.Tests
             Assert.That(cancelling.Select(b => b.Name), Is.EqualTo(new[] { "cmdCancel" }));
         }
 
+        [Test]
+        public void Escape_presses_the_cancel_button()
+        {
+            Assert.That(((Button)window.CancelButton).Name, Is.EqualTo("cmdCancel"));
+        }
+
+        [Test]
+        public void Cancelling_puts_back_everything_changed_while_the_window_was_open()
+        {
+            SMTPSettings email = SMTPSettings.Instance;
+            string discord = DiscordSettings.Instance.DiscordWebhookUrl;
+            try
+            {
+                SMTPSettings.Instance = null; // the next use creates a new one
+                SMTPSettings.Instance.SmtpPassword = "secret";
+                SMTPSettings.Instance.SmtpPort = 2525;
+                DiscordSettings.Instance.DiscordWebhookUrl = "https://old.example/";
+                Settings.Instance.SpawnDrawSize = 5;
+                Settings.Instance.PVPLevels = 12;
+                Settings.Instance.AlertSound = "Beep";
+                Settings.Instance.HatchIndex = "Percent05";
+                using (var options = new frmOptions())
+                {
+                    Dictionary<string, object> before = AllSettings();
+                    Dictionary<string, object> emailBefore = EmailSettings();
+                    options.LoadSettings();
+
+                    // These controls and buttons change the settings before OK is pressed.
+                    options.spnSpawnSize.Value = 9;
+                    options.pvpLevels.Value = 3;
+                    options.cmbHatch.SelectedItem = "Cross";
+                    Run(options, "cmbHatch_SelectionChangeCommitted");
+                    Settings.Instance.AlertSound = "Hand"; // the real event also plays the sound
+                    Settings.Instance.ListBackColor = Settings.Instance.GridColor =
+                        Settings.Instance.GridLabelColor = Settings.Instance.RangeCircleColor = Color.Olive;
+                    Run(options, "checkBoxSMTPUseNetworkCredentials_Click");
+                    Run(options, "checkBoxSavePassword_Click");
+                    Run(options, "checkBoxSMTPUseSecureAuthentication_Click");
+                    ((TextBox)Field("textSMTPPassword").GetValue(options)).Text = "other";
+                    ((TextBox)Field("textDiscordWebhookUrl").GetValue(options)).Text = "https://new.example/";
+                    typeof(frmOptions).GetMethod("UpdateSMTPSettings", Any).Invoke(options, null);
+                    typeof(frmOptions).GetMethod("UpdateDiscordSettings", Any).Invoke(options, null);
+                    Assert.That(Settings.Instance.SpawnDrawSize, Is.EqualTo(9), "shown on the map straight away");
+                    Assert.That(SMTPSettings.Instance.SmtpPassword, Is.EqualTo("other"));
+
+                    options.UndoChanges();
+
+                    Assert.That(AllSettings(), Is.EqualTo(before));
+                    Assert.That(EmailSettings(), Is.EqualTo(emailBefore));
+                    Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Is.EqualTo("https://old.example/"));
+                }
+            }
+            finally
+            {
+                SMTPSettings.Instance = email;
+                DiscordSettings.Instance.DiscordWebhookUrl = discord;
+            }
+        }
+
         [TestCase(false, DialogResult.None)]
         [TestCase(true, DialogResult.OK)]
         public void Window_stays_open_when_a_missing_folder_is_not_created(bool create, DialogResult expected)
@@ -263,7 +322,14 @@ namespace MySEQ.Tests
         private static Dictionary<string, object> AllSettings() => typeof(Settings).GetFields(Any)
             .ToDictionary(f => f.Name, f => f.GetValue(Settings.Instance));
 
-        private Control Control(string name) => (Control)typeof(frmOptions).GetField(name, Any).GetValue(window);
+        private static Dictionary<string, object> EmailSettings() => typeof(SMTPSettings).GetFields(Any)
+            .ToDictionary(f => f.Name, f => f.GetValue(SMTPSettings.Instance));
+
+        private static FieldInfo Field(string name) => typeof(frmOptions).GetField(name, Any);
+        private static void Run(frmOptions options, string handler) =>
+            typeof(frmOptions).GetMethod(handler, Any).Invoke(options, new object[] { options, EventArgs.Empty });
+
+        private Control Control(string name) => (Control)Field(name).GetValue(window);
 
         private static IEnumerable<Control> AllControls(Control parent) =>
             parent.Controls.Cast<Control>().SelectMany(c => new[] { c }.Concat(AllControls(c)));

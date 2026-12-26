@@ -275,6 +275,9 @@ namespace Structures
 
         private String prefsDir = "";
 
+        /// <summary>A copy that later changes do not affect, with the password still encrypted.</summary>
+        public SMTPSettings Copy() => (SMTPSettings)MemberwiseClone();
+
         public string SmtpServer { get { return smtpServer; } set { smtpServer = value; } }
 
         public string SmtpDomain { get { return smtpDomain; } set { smtpDomain = value; } }
