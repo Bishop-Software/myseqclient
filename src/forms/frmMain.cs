@@ -183,6 +183,9 @@ namespace myseq
         {
             this.prefsFolder = prefsFolder;
             settings = Settings.Instance;
+            // The colors have to be chosen before any window exists. LoadPrefs loads the settings again when the windows can use them.
+            settings.Load(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
+            Theme.Use(settings.ColorTheme);
             filters = new Filters(settings);
             mapPane = new MapPane(settings);
             SpawnList = new ListViewPanel(0, settings);
@@ -206,6 +209,7 @@ namespace myseq
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             CreateSettingMenu();
+            CreateThemeMenu();
             ScaleToolStrips();
             layout = new WindowLayout(this, dockPanel, settings);
 
@@ -227,7 +231,7 @@ namespace myseq
             
             // Set Map Window Options
             mapPane.DockAreas = ((DockAreas)(DockAreas.Document));
-            mapPane.CloseButtonVisible = false;
+            mapPane.CloseButton = mapPane.CloseButtonVisible = false;
             mapPane.TabText = "map_pane";
             
             LogLib.WriteLine("Creating SpawnList Window", LogLevel.Info);
@@ -426,11 +430,11 @@ namespace myseq
 
             // SpawnList
 
-            SpawnList.listView.BackColor = settings.ListBackColor;
+            SpawnList.listView.BackColor = Theme.ListBackground(settings);
 
-            SpawnTimerList.listView.BackColor = settings.ListBackColor;
+            SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
-            GroundItemList.listView.BackColor = settings.ListBackColor;
+            GroundItemList.listView.BackColor = Theme.ListBackground(settings);
 
             LogLib.maxLogLevel = settings.MaxLogLevel;
 
@@ -515,6 +519,38 @@ namespace myseq
                 mapCon.lblGameClock.Font = new Font(s.TargetInfoFontName, s.TargetInfoFontSize, FontStyle.Bold);
             }
             catch (Exception ex) { LogLib.WriteLine("Error setting Target Info font: ", ex); }
+        }
+
+        private void CreateThemeMenu()
+        {
+            // The borders of the boxes are white in the dark theme
+            if (Theme.IsDark)
+                foreach (ToolStripStatusLabel box in statusBarStrip.Items.OfType<ToolStripStatusLabel>())
+                    box.BorderSides = ToolStripStatusLabelBorderSides.None;
+
+            var themes = new ToolStripMenuItem("Color Theme") { Name = "mnuColorTheme" };
+            foreach (ColorTheme theme in new[] { ColorTheme.Light, ColorTheme.Dark, ColorTheme.Windows })
+            {
+                var item = new ToolStripMenuItem(theme == ColorTheme.Windows ? "Same as Windows" : theme.ToString()) { Tag = theme };
+                item.Click += (sender, e) => ChooseTheme(theme);
+                themes.DropDownItems.Add(item);
+            }
+            themes.DropDownOpening += (sender, e) =>
+            {
+                foreach (ToolStripMenuItem item in themes.DropDownItems)
+                    item.Checked = (ColorTheme)item.Tag == settings.ColorTheme;
+            };
+            mnuViewMain.DropDownItems.Insert(mnuViewMain.DropDownItems.IndexOf(toolbarsToolStripMenuItem) + 1, themes);
+        }
+
+        private void ChooseTheme(ColorTheme theme)
+        {
+            if (theme == settings.ColorTheme)
+                return;
+
+            settings.ColorTheme = theme;
+            settings.SaveColorTheme(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
+            MessageBox.Show(this, "The new colors are used the next time you start MySEQ.", "Color Theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         /// <summary>Makes the toolbar and menu images and the boxes in the status bar larger. Windows Forms does the rest.</summary>
@@ -1178,9 +1214,9 @@ namespace myseq
             if (settings.PCBorderColor != borderColor && mapCon != null)
                 mapCon.UpdatePCBorder();
 
-            SpawnList.listView.BackColor = settings.ListBackColor;
-            SpawnTimerList.listView.BackColor = settings.ListBackColor;
-            GroundItemList.listView.BackColor = settings.ListBackColor;
+            SpawnList.listView.BackColor = Theme.ListBackground(settings);
+            SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
+            GroundItemList.listView.BackColor = Theme.ListBackground(settings);
 
             if (settings.TitleBar.ToString().Length > 0)
                 BaseTitle = settings.TitleBar;
@@ -1478,11 +1514,11 @@ namespace myseq
 
                 settings.ListBackColor = colorPicker.Color;
 
-                SpawnList.listView.BackColor = settings.ListBackColor;
+                SpawnList.listView.BackColor = Theme.ListBackground(settings);
 
-                SpawnTimerList.listView.BackColor = settings.ListBackColor;
+                SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
-                GroundItemList.listView.BackColor = settings.ListBackColor;
+                GroundItemList.listView.BackColor = Theme.ListBackground(settings);
 
             }
 

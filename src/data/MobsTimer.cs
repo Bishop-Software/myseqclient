@@ -750,7 +750,7 @@ namespace myseq {
 
             if (SpawnTimeRemaining < 1 || SpawnTimeRemaining > 120)
 
-                itmSpawnTimerList.ForeColor = Color.Black;
+                itmSpawnTimerList.ForeColor = Theme.TextOn(itmSpawnTimerList.ListView?.BackColor ?? Color.White);
 
             else if (SpawnTimeRemaining < 30)
 

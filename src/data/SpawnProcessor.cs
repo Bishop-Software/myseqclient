@@ -122,7 +122,7 @@ namespace myseq
                     li.SubItems[8].Text = eq.typeToString(si.Type);
                     if (si.Type == 2 || si.Type == 3)
                     {
-                        li.ForeColor = Color.Gray;
+                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
                         mob.isCorpse = true;
                         if (!eq.alerts.CorpseAlerts)
                         {
@@ -134,27 +134,17 @@ namespace myseq
                     }
                     else if ((si.Race == 127) && ((si.Name.IndexOf("_") == 0) || (si.Level < 2) || (si.Class == 62))) // Invisible Man Race
                     {
-                        li.ForeColor = Color.DarkOrchid;
+                        li.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
                         si.isEventController = true;
                     }
                     else if (si.Class == 62)
                     {
-                        li.ForeColor = Color.Gray;
+                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
                         si.isLDONObject = true;
                     }
                     else
                     {
-                        li.ForeColor = eq.conColors[si.Level].Color;
-                        if (li.ForeColor == Color.Maroon)
-                            li.ForeColor = Color.Red;
-                        else if (SpawnList.listView.BackColor == Color.White)
-                        {
-                            // Change the colors to be more visible on white if the background is white
-                            if (li.ForeColor == Color.White)
-                                li.ForeColor = Color.Black;
-                            else if (li.ForeColor == Color.Yellow)
-                                li.ForeColor = Color.Goldenrod;
-                        }
+                        li.ForeColor = Theme.ListText(eq.conColors[si.Level].Color, SpawnList.listView.BackColor);
                     }
                 }
                 // check if the mob name has changed - eg when a mob dies.
@@ -188,25 +178,15 @@ namespace myseq
                     // update forecolor
                     if (mob.Type == 2 || mob.Type == 3 || mob.isLDONObject)
                     {
-                        li.ForeColor = Color.Gray;
+                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
                     }
                     else if (mob.isEventController)
                     {
-                        li.ForeColor = Color.DarkOrchid;
+                        li.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
                     }
                     else
                     {
-                        li.ForeColor = eq.conColors[mob.Level].Color;
-                        if (li.ForeColor == Color.Maroon)
-                            li.ForeColor = Color.Red;
-                        else if (SpawnList.listView.BackColor == Color.White)
-                        {
-                            // Change the colors to be more visible on white if the background is white
-                            if (li.ForeColor == Color.White)
-                                li.ForeColor = Color.Black;
-                            else if (li.ForeColor == Color.Yellow)
-                                li.ForeColor = Color.Goldenrod;
-                        }
+                        li.ForeColor = Theme.ListText(eq.conColors[mob.Level].Color, SpawnList.listView.BackColor);
                     }
                 }
                 if (mob.Class != si.Class)
@@ -249,7 +229,7 @@ namespace myseq
                         if (owner.IsPlayer())
                         {
                             mob.isPet = true;
-                            li.ForeColor = Color.Gray;
+                            li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
                         }
                         else
                         {
@@ -511,22 +491,12 @@ namespace myseq
                 item1.SubItems.Add(EQData.FixMobName(si.Name));
 
                 if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
-                    item1.ForeColor = Color.Gray;
+                    item1.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
                 else if (si.isEventController)
-                    item1.ForeColor = Color.DarkOrchid;
+                    item1.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
                 else
                 {
-                    item1.ForeColor = eq.conColors[si.Level].Color;
-                    if (item1.ForeColor == Color.Maroon)
-                        item1.ForeColor = Color.Red;
-                    // Change the colors to be more visible on white if the background is white
-                    if (SpawnList.listView.BackColor == Color.White)
-                    {
-                        if (item1.ForeColor == Color.White)
-                            item1.ForeColor = Color.Black;
-                        else if (item1.ForeColor == Color.Yellow)
-                            item1.ForeColor = Color.Goldenrod;
-                    }
+                    item1.ForeColor = Theme.ListText(eq.conColors[si.Level].Color, SpawnList.listView.BackColor);
                 }
 
                 if (alert)

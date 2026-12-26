@@ -25,6 +25,13 @@ namespace myseq
 
         private static ThemeBase CreateTheme()
         {
+            if (Theme.IsDark)
+            {
+                var dark = new VS2015DarkTheme();
+                dark.Skin.AutoHideStripSkin.TextFont = dark.Skin.DockPaneStripSkin.TextFont = Program.DefaultFont;
+                return dark;
+            }
+
             var theme = new VS2005Theme();
             var font = Program.DefaultFont;
 
