@@ -1,0 +1,62 @@
+# MySEQ client
+
+MySEQ client is a Windows map viewer for EverQuest. It draws the map of your current zone and shows spawns, ground items and spawn timers on it. It can also alert you by sound, speech, email or Discord when a spawn you are looking for appears.
+
+The client does not read the game itself. It gets its data over the network from a separate **MySEQ server**, which is not in this repository. You need a running server before the client can show anything.
+
+## Install and start
+
+You need 64-bit Windows 10 or 11 with the **.NET 11 Desktop Runtime (x64)**. Windows does not come with it: [download it from Microsoft](https://aka.ms/dotnet/11.0/windowsdesktop-runtime-win-x64.exe) and install it once.
+
+1. Download `myseq.client.<version>.zip` from [Releases](https://github.com/Bishop-Software/myseqclient/releases). If there is no release yet, [build the client](#build) instead.
+2. Extract it to a folder you can write to, such as `C:\MySEQ`. Do not use `Program Files`: the client writes to its own folder.
+3. Start your MySEQ server.
+4. Run `MySEQ.exe`.
+5. Choose **File > Options** and enter the server's address and port. The defaults are `127.0.0.1` and `5555`.
+6. Choose **File > Connect**.
+
+`MySEQ.exe` starts a copy of itself with a random name ending in `.bin`, then closes. This is normal, and the `.bin` process is the running client. Some antivirus programs may flag it.
+
+The download has only a default map. Put your own zone maps in the `maps` folder, named `<zone>.txt`, with optional layers `<zone>_1.txt`, `<zone>_2.txt` and `<zone>_3.txt`.
+
+## Where files are kept
+
+Settings are in `%APPDATA%\MySEQ`.
+
+When you upgrade from an older version, the client copies your settings from `prefs.xml`, `myseq.xml` and `discord.xml` to new `.json` files. It leaves the old files alone, so you can go back to the older version. Changes you make after upgrading are not in the old files. Once you no longer need the older version, you can delete them. `myseq.xml` may contain your email password, which older versions encrypted only weakly.
+
+These folders are next to `MySEQ.exe` by default. You can change them under **File > Options**, on the **Folders** tab.
+
+| Folder | Contents |
+| --- | --- |
+| `maps` | Zone maps |
+| `filters` | Alert lists, for all zones and for each zone |
+| `timers` | Saved spawn timers |
+| `cfg` | Zone, race, class and item names, and con levels |
+| `logs` | One log file per day |
+
+## Build
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). Run this from the repository root in PowerShell:
+
+```powershell
+dotnet build MySEQ.client.sln -c Debug -p:Platform=x64
+```
+
+The program is then in `bin\Debug`. Only x64 is supported. To make the single `MySEQ.exe` that releases contain:
+
+```powershell
+dotnet publish MySEQ.client.csproj -c Release -p:Platform=x64 -o bin/Publish
+```
+
+## Test
+
+Build first, then run:
+
+```powershell
+dotnet test tests/bin/Debug/MySEQ.Tests.dll
+```
+
+## License
+
+GPL version 3 or later. See [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt). Licenses of third-party components are in [licenses](licenses).

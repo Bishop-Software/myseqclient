@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build MySEQ.client.sln -nologo -v:minimal -c ${{ matrix.build_type }} -p:Platform=x64
+
+      - name: Test
+        shell: pwsh
+        run: dotnet test tests/bin/${{ matrix.build_type }}/MySEQ.Tests.dll --nologo
+
+      - name: Publish the single exe
+        if: matrix.build_type == 'Release'
+        shell: pwsh
+        run: dotnet publish MySEQ.client.csproj -nologo -v:minimal -c Release -p:Platform=x64 -o bin/Publish
+
+      - name: Upload Release build artifact
+        if: matrix.build_type == 'Release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: bin/Publish/MySEQ.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs the same packaging script the release workflow uses, so a broken
+  # release zip is caught before merging to main.
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Release build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: bin/Publish
+
+      - name: Build the release zip
+        shell: pwsh
+        run: ./package.ps1 -Version 0.0.0-ci -BuildDir bin/Publish
+
+      - name: Verify release zip contents
+        run: |
+          set -euo pipefail
+          unzip -tq releases/myseq.client.0.0.0-ci.zip
+          diff <(unzip -Z1 releases/myseq.client.0.0.0-ci.zip | LC_ALL=C sort) <(LC_ALL=C sort <<'EOF'
+          MySEQ.exe
+          LICENSE.txt
+          NOTICE.txt
+          licenses/WeifenLuo.WinFormsUI.Docking.txt
+          maps/default.txt
+          cfg/BodyTypes.txt
+          cfg/Classes.txt
+          cfg/ConLevels.Ini
+          cfg/GroundItems.Ini
+          cfg/RGB.txt
+          cfg/Races.txt
+          cfg/Zones.ini
+          EOF
+          )

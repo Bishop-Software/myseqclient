@@ -3,9 +3,15 @@
 *.suo
 ipch/
 
+# VS Code
+.vscode/
+
 # Build output
 bin/
 obj/
 
 # NuGet
 packages/
+
+# Release packages
+releases/

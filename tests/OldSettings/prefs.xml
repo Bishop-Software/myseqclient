@@ -1,0 +1,213 @@
+<SOAP-ENV:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:clr="http://schemas.microsoft.com/soap/encoding/clr/1.0" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+<SOAP-ENV:Body>
+<a1:Settings id="ref-1" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/Structures/MySEQ%2C%20Version%3D3.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull">
+<windowState>Minimized</windowState>
+<windowsSize>
+<width>311</width>
+<height>211</height>
+</windowsSize>
+<windowsLocation>
+<x>-15</x>
+<y>15</y>
+</windowsLocation>
+<optionWindowsLocation>
+<x>-21</x>
+<y>21</y>
+</optionWindowsLocation>
+<optionWindowsSize>
+<width>317</width>
+<height>217</height>
+</optionWindowsSize>
+<windowsPosition>CenterScreen</windowsPosition>
+<ipAddress1 id="ref-5">shared text</ipAddress1>
+<ipAddress2 href="#ref-5"/>
+<ipAddress3 href="#ref-5"/>
+<ipAddress4 href="#ref-5"/>
+<ipAddress5 href="#ref-5"/>
+<currentIPAddress>1016</currentIPAddress>
+<port>1004</port>
+<autoConnect>false</autoConnect>
+<prefixStars>false</prefixStars>
+<affixStars>true</affixStars>
+<corpseAlerts>true</corpseAlerts>
+<rangeCircle>1011</rangeCircle>
+<levelOverride>1013</levelOverride>
+<splitterLoc>1011</splitterLoc>
+<updateDelay>1011</updateDelay>
+<depthFilter>false</depthFilter>
+<collectMobTrails>true</collectMobTrails>
+<saveOnExit>true</saveOnExit>
+<maxLogLevel>Error</maxLogLevel>
+<selectedAddMapText>
+<name xsi:null="1"/>
+<value>0</value>
+<knownColor>158</knownColor>
+<state>1</state>
+</selectedAddMapText>
+<showPCNames>false</showPCNames>
+<showNPCNames>true</showNPCNames>
+<showNPCCorpseNames>true</showNPCCorpseNames>
+<showPlayerCorpseNames>false</showPlayerCorpseNames>
+<showMenuBar>false</showMenuBar>
+<showStatusBar>false</showStatusBar>
+<showToolBar>false</showToolBar>
+<c1w>1003</c1w>
+<c2w>1003</c2w>
+<c3w>1003</c3w>
+<c4w>1003</c4w>
+<c5w>1003</c5w>
+<c6w>1003</c6w>
+<c7w>1003</c7w>
+<c8w>1003</c8w>
+<c9w>1003</c9w>
+<c10w>1004</c10w>
+<c11w>1004</c11w>
+<c12w>1004</c12w>
+<c13w>1004</c13w>
+<c14w>1004</c14w>
+<c15w>1004</c15w>
+<fontName href="#ref-5"/>
+<fontSize>8.25</fontSize>
+<fontStyle>Bold, Italic</fontStyle>
+<maplabelfontName href="#ref-5"/>
+<maplabelfontSize>16.25</maplabelfontSize>
+<maplabelfontStyle>Bold, Italic</maplabelfontStyle>
+<targetFontName href="#ref-5"/>
+<targetFontSize>14.25</targetFontSize>
+<targetFontStyle>Bold, Italic</targetFontStyle>
+<backColor>
+<name xsi:null="1"/>
+<value>3356038174</value>
+<knownColor>0</knownColor>
+<state>2</state>
+</backColor>
+<gridColor>
+<name xsi:null="1"/>
+<value>3356038174</value>
+<knownColor>0</knownColor>
+<state>2</state>
+</gridColor>
+<gridLabelColor>
+<name xsi:null="1"/>
+<value>0</value>
+<knownColor>158</knownColor>
+<state>1</state>
+</gridLabelColor>
+<rangeCircleColor>
+<name xsi:null="1"/>
+<value>0</value>
+<knownColor>158</knownColor>
+<state>1</state>
+</rangeCircleColor>
+<listBackColor>
+<name xsi:null="1"/>
+<value>3356300318</value>
+<knownColor>0</knownColor>
+<state>2</state>
+</listBackColor>
+<pcBorderColor>
+<name xsi:null="1"/>
+<value>3356300318</value>
+<knownColor>0</knownColor>
+<state>2</state>
+</pcBorderColor>
+<gridInterval>1012</gridInterval>
+<showListGridLines>false</showListGridLines>
+<showListSearchBox>false</showListSearchBox>
+<showMobList>false</showMobList>
+<showMobListTimer>true</showMobListTimer>
+<showGroundItemList>true</showGroundItemList>
+<showLayer1>true</showLayer1>
+<showLayer2>true</showLayer2>
+<showLayer3>true</showLayer3>
+<Title id="ref-6"> Title &#60;&#38;&#62; päss </Title>
+<searchString href="#ref-5"/>
+<SpawnSize>1009</SpawnSize>
+<pvpLevels>1009</pvpLevels>
+<minAlertLevel>1013</minAlertLevel>
+<colorRangeCircle>true</colorRangeCircle>
+<hatchselected id="ref-7"> hatchselected &#60;&#38;&#62; päss </hatchselected>
+<alertsound href="#ref-5"/>
+<drawFoV>false</drawFoV>
+<showZoneName>true</showZoneName>
+<showCharName>true</showCharName>
+<sodCon>true</sodCon>
+<sofCon>true</sofCon>
+<defaultCon>true</defaultCon>
+<showTargetInfo>true</showTargetInfo>
+<smallTargetInfo>false</smallTargetInfo>
+<autoSelectEQTarget>true</autoSelectEQTarget>
+<mapDir href="#ref-5"/>
+<filterDir id="ref-8"> filterDir &#60;&#38;&#62; päss </filterDir>
+<cfgDir href="#ref-5"/>
+<logDir href="#ref-5"/>
+<timerDir href="#ref-5"/>
+<mHuntPrefix id="ref-9"> mHuntPrefix &#60;&#38;&#62; päss </mHuntPrefix>
+<matchFullTextH>true</matchFullTextH>
+<noneOnHunt>true</noneOnHunt>
+<beepOnHunt>true</beepOnHunt>
+<talkOnHunt>true</talkOnHunt>
+<playOnHunt>true</playOnHunt>
+<mHuntAudioFile href="#ref-5"/>
+<mCautionPrefix href="#ref-5"/>
+<matchFullTextC>true</matchFullTextC>
+<noneOnCaution>false</noneOnCaution>
+<beepOnCaution>false</beepOnCaution>
+<talkOnCaution>false</talkOnCaution>
+<playOnCaution>false</playOnCaution>
+<mCautionAudioFile id="ref-10"> mCautionAudioFile &#60;&#38;&#62; päss </mCautionAudioFile>
+<mDangerPrefix id="ref-11"> mDangerPrefix &#60;&#38;&#62; päss </mDangerPrefix>
+<matchFullTextD>true</matchFullTextD>
+<noneOnDanger>true</noneOnDanger>
+<beepOnDanger>true</beepOnDanger>
+<talkOnDanger>true</talkOnDanger>
+<playOnDanger>true</playOnDanger>
+<mDangerAudioFile href="#ref-5"/>
+<mAlertPrefix href="#ref-5"/>
+<matchFullTextA>true</matchFullTextA>
+<noneOnAlert>false</noneOnAlert>
+<beepOnAlert>false</beepOnAlert>
+<talkOnAlert>false</talkOnAlert>
+<playOnAlert>false</playOnAlert>
+<mAlertAudioFile id="ref-12"> mAlertAudioFile &#60;&#38;&#62; päss </mAlertAudioFile>
+<emailAlerts>false</emailAlerts>
+<discordAlerts>false</discordAlerts>
+<showPlayers>false</showPlayers>
+<showNPCs>true</showNPCs>
+<showLookupText>true</showLookupText>
+<showLookupNumber>true</showLookupNumber>
+<alwaysOnTop>false</alwaysOnTop>
+<showCorpses>false</showCorpses>
+<showPCCorpses>false</showPCCorpses>
+<showMyCorpse>true</showMyCorpse>
+<showInvis>false</showInvis>
+<showMounts>true</showMounts>
+<showFamiliars>false</showFamiliars>
+<showPets>true</showPets>
+<showPVP>false</showPVP>
+<showPVPLevel>true</showPVPLevel>
+<showNPCLevels>false</showNPCLevels>
+<autoSelectSpawnList>false</autoSelectSpawnList>
+<followOption>Player</followOption>
+<keepCentered>true</keepCentered>
+<autoExpand>true</autoExpand>
+<DrawOptions>DrawMap</DrawOptions>
+<saveSpawnTimers>false</saveSpawnTimers>
+<saveSpawnLogs>false</saveSpawnLogs>
+<spawnCountdown>true</spawnCountdown>
+<forceDistinct>false</forceDistinct>
+<forceDistinctText>false</forceDistinctText>
+<useDynamicAlpha>false</useDynamicAlpha>
+<fadedLines>1010</fadedLines>
+<filterGroundItems>false</filterGroundItems>
+<filterNPCs>true</filterNPCs>
+<filterPlayers>false</filterPlayers>
+<filterMapLines>true</filterMapLines>
+<filterMapText>false</filterMapText>
+<filterSpawnPoints>false</filterSpawnPoints>
+<filterNPCCorpses>true</filterNPCCorpses>
+<filterPlayerCorpses>false</filterPlayerCorpses>
+<prefsDir href="#ref-5"/>
+</a1:Settings>
+</SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

@@ -1,0 +1,18 @@
+<SOAP-ENV:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:clr="http://schemas.microsoft.com/soap/encoding/clr/1.0" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+<SOAP-ENV:Body>
+<a1:SMTPSettings id="ref-1" xmlns:a1="http://schemas.microsoft.com/clr/nsassem/Structures/MySEQ%2C%20Version%3D3.0.0.0%2C%20Culture%3Dneutral%2C%20PublicKeyToken%3Dnull">
+<smtpServer id="ref-3">shared text</smtpServer>
+<smtpDomain href="#ref-3"/>
+<smtpUsername href="#ref-3"/>
+<smtpPassword id="ref-4"></smtpPassword>
+<smtpPort>1008</smtpPort>
+<fromEmail id="ref-5"> fromEmail &#60;&#38;&#62; päss </fromEmail>
+<toEmail id="ref-6"> toEmail &#60;&#38;&#62; päss </toEmail>
+<ccEmail id="ref-7"> ccEmail &#60;&#38;&#62; päss </ccEmail>
+<useNetworkCredentials>false</useNetworkCredentials>
+<useSSL>true</useSSL>
+<savePassword>true</savePassword>
+<prefsDir href="#ref-3"/>
+</a1:SMTPSettings>
+</SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

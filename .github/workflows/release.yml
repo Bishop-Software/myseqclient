@@ -1,0 +1,105 @@
+name: Release
+
+# Fires whenever a commit lands on main, which per branch protection only
+# happens via a merged PR from a release/* or hotfix/* branch. Publishes a
+# GitHub Release tagged from AssemblyVersion in properties/AssemblyInfo.cs.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Determine version from properties/AssemblyInfo.cs
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path properties/AssemblyInfo.cs -Pattern '^\s*\[assembly:\s*AssemblyVersion\("(\d+\.\d+\.\d+)(\.\d+)?"\)\]' | Select-Object -First 1
+          if (-not $match) {
+            Write-Error "Could not parse AssemblyVersion from properties/AssemblyInfo.cs"
+            exit 1
+          }
+          "version=$($match.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
+      # Forces a deliberate version bump before every merge to main, rather
+      # than overwriting a prior release.
+      - name: Ensure this version hasn't already been released
+        shell: bash
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::error::Tag $TAG already exists - bump AssemblyVersion in properties/AssemblyInfo.cs before merging to main."
+            exit 1
+          fi
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish the single exe
+        shell: pwsh
+        run: dotnet publish MySEQ.client.csproj -nologo -v:minimal -c Release -p:Platform=x64 -o bin/Publish
+
+      - name: Upload Release build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: bin/Publish/MySEQ.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Release build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: bin/Publish
+
+      - name: Build the release zip
+        shell: pwsh
+        run: ./package.ps1 -Version $env:VERSION -BuildDir bin/Publish
+
+      # Everything in CHANGELOG.md between this version's heading and the next one.
+      - name: Read the release notes
+        run: |
+          set -euo pipefail
+          tr -d '\r' < CHANGELOG.md | awk -v heading="## $VERSION" '/^## / { found = ($0 == heading); next } found' > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no notes for $VERSION."
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: releases/myseq.client.${{ env.VERSION }}.zip
+          fail_on_unmatched_files: true
+          body_path: release-notes.md
+          generate_release_notes: true # the list of pull requests, after the notes
