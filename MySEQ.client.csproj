@@ -164,6 +164,7 @@
     <Compile Include="src\data\EQData.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="src\data\MapLoader.cs" />
     <Compile Include="src\data\EQMap.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -188,6 +189,7 @@
     <Compile Include="src\forms\frmDialogBox.Designer.cs">
       <DependentUpon>frmDialogBox.cs</DependentUpon>
     </Compile>
+    <Compile Include="src\forms\MapLabels.cs" />
     <Compile Include="src\forms\CharacterMenu.cs" />
     <Compile Include="src\forms\MobSearchBox.cs" />
     <Compile Include="src\forms\frmMain.cs">
