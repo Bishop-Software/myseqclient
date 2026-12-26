@@ -26,7 +26,7 @@ namespace myseq
         private static ThemeBase CreateTheme()
         {
             var theme = new VS2005Theme();
-            var font = new Font("Tahoma", 8.25F);
+            var font = Program.DefaultFont;
 
             AutoHideStripSkin autoHide = theme.Skin.AutoHideStripSkin;
             autoHide.TextFont = font;
@@ -118,7 +118,7 @@ namespace myseq
             else
             {
                 main.WindowState = s.WindowState;
-                main.Size = s.WindowsSize;
+                main.Size = Dpi.ToScreen(s.WindowsSize);
                 main.Location = s.WindowsLocation;
                 main.StartPosition = s.WindowsPosition;
             }
@@ -136,12 +136,12 @@ namespace myseq
 
             if (main.WindowState == FormWindowState.Maximized)
             {
-                s.WindowsSize = main.RestoreBounds.Size;
+                s.WindowsSize = Dpi.ToSaved(main.RestoreBounds.Size);
                 s.WindowsLocation = main.RestoreBounds.Location;
                 return;
             }
 
-            s.WindowsSize = main.Size;
+            s.WindowsSize = Dpi.ToSaved(main.Size);
             s.WindowsLocation = main.Location;
             MoveWindowOnScreen();
 
@@ -163,6 +163,6 @@ namespace myseq
         }
 
         private static bool IsOnScreen(Point location, Size size) =>
-            Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(new Rectangle(location, size)));
+            Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(new Rectangle(location, Dpi.ToScreen(size))));
     }
 }

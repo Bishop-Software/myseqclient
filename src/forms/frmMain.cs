@@ -206,6 +206,7 @@ namespace myseq
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             CreateSettingMenu();
+            ScaleToolStrips();
             layout = new WindowLayout(this, dockPanel, settings);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
@@ -516,18 +517,47 @@ namespace myseq
             catch (Exception ex) { LogLib.WriteLine("Error setting Target Info font: ", ex); }
         }
 
+        /// <summary>Makes the toolbar and menu images and the boxes in the status bar larger. Windows Forms does the rest.</summary>
+        private void ScaleToolStrips()
+        {
+            if (Dpi.Scale == 1)
+                return;
+
+            toolBarStrip.Renderer = new ToolbarRenderer();
+            foreach (ToolStrip strip in new ToolStrip[] { mnuMainMenu, toolBarStrip, statusBarStrip, mnuContext, mnuContextAddFilter })
+            {
+                strip.ImageScalingSize = Dpi.ToScreen(new Size(16, 16));
+                ScaleItems(strip.Items);
+            }
+        }
+
+        private static void ScaleItems(ToolStripItemCollection items)
+        {
+            foreach (ToolStripItem item in items)
+            {
+                item.ImageScaling = ToolStripItemImageScaling.SizeToFit;
+                if (item is ToolStripStatusLabel && !item.AutoSize)
+                    item.Size = Dpi.ToScreen(item.Size);
+                if (item is ToolStripDropDownItem menu)
+                {
+                    menu.DropDown.ImageScalingSize = Dpi.ToScreen(new Size(16, 16));
+                    ScaleItems(menu.DropDownItems);
+                }
+            }
+        }
+
         private void LoadSpawnListWidths(string configFile)
         {
             string saved = new IniFile(configFile).ReadValue("SpawnList", "ColumnWidths", "");
             string[] widths = saved.Split(',');
             for (int i = 0; i < widths.Length && i < SpawnList.listView.Columns.Count; i++)
                 if (int.TryParse(widths[i], out int width) && width >= 0)
-                    SpawnList.listView.Columns[i].Width = width;
+                    SpawnList.listView.Columns[i].Width = Dpi.ToScreen(width);
         }
 
         private void SaveSpawnListWidths(string configFile)
         {
-            var widths = SpawnList.listView.Columns.Cast<ColumnHeader>().Select(c => c.Width);
+            var widths = SpawnList.listView.Columns.Cast<ColumnHeader>().Select(c => Dpi.ToSaved(c.Width));
             new IniFile(configFile).WriteValue("SpawnList", "ColumnWidths", string.Join(",", widths));
         }
 
@@ -683,12 +713,15 @@ namespace myseq
         private void frmMain_Resize(object sender, EventArgs e) 
 
         {
+            // The window is still being created, and is scaled to its font. Do not save that size.
+            if (layout == null)
+                return;
 
             if (WindowState == FormWindowState.Normal)
 
             {
 
-                settings.WindowsSize = this.Size;
+                settings.WindowsSize = Dpi.ToSaved(this.Size);
 
             }
 

@@ -428,7 +428,7 @@ namespace Structures
 
         
 
-        private string fontName = "Microsoft Sans Serif";
+        private string fontName = "Segoe UI";
 
         private float fontSize = 6.75f;
 
@@ -436,7 +436,7 @@ namespace Structures
 
 
 
-        private string maplabelfontName = "Microsoft Sans Serif";
+        private string maplabelfontName = "Segoe UI";
 
         private float maplabelfontSize = 6.75f;
 
@@ -444,7 +444,7 @@ namespace Structures
 
 
 
-        private string targetFontName = "Microsoft Sans Serif";
+        private string targetFontName = "Segoe UI";
 
         private float targetFontSize = 6.75f;
 

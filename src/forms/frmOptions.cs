@@ -421,7 +421,7 @@ namespace myseq
             {
                 StartPosition = FormStartPosition.Manual;
                 Location = settings.OptionsWindowsLocation;
-                Size = settings.OptionsWindowsSize;
+                Size = Dpi.ToScreen(settings.OptionsWindowsSize);
             }
             txtIPAddress1.Text = settings.IPAddress1;
             txtIPAddress2.Text = settings.IPAddress2;
@@ -600,7 +600,7 @@ namespace myseq
             settings.TimerDir = txtTimerDir.Text;
             settings.AutoSelectSpawnList = chkSelectSpawnList.Checked;
             settings.OptionsWindowsLocation = Location;
-            settings.OptionsWindowsSize = Size;
+            settings.OptionsWindowsSize = Dpi.ToSaved(Size);
             settings.MaxLogLevel = (LogLevel)spnLogLevel.Value;
             if (settings.CurrentIPAddress == 0 && txtIPAddress1.Text.Length > 0)
                 settings.CurrentIPAddress = 1;
@@ -2419,7 +2419,8 @@ namespace myseq
             // frmOptions
             // 
             this.AcceptButton = this.cmdCommand;
-            this.AutoScaleBaseSize = new System.Drawing.Size(6, 15);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(7.2F, 15F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
             this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.CancelButton = this.cmdCancel;
