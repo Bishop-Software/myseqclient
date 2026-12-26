@@ -206,11 +206,11 @@ namespace myseq {
 
             ClearMap();
 
-            eq.ClearMapStructures();
+            eq.zoneMap.ClearMapStructures();
 
             mapCon.SetDistinctPens();
 
-            eq.shortname = mapname;
+            eq.zoneMap.shortname = mapname;
 
             if (mapPane != null)
                 mapPane.scale.Value = 100M;            
@@ -240,18 +240,18 @@ namespace myseq {
 
 
 
-            eq.ClearMapStructures();
+            eq.zoneMap.ClearMapStructures();
 
             mapCon.SetDistinctPens();
 
-            bool rc = eq.loadMapInternal(filename);
+            bool rc = eq.zoneMap.loadMapInternal(filename);
 
             if (rc)
             {
 
-                eq.OptimizeMap();
+                eq.zoneMap.OptimizeMap();
 
-                eq.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
+                eq.zoneMap.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
 
                 //eq.NewZone = true;
                 OnEnterMap();
@@ -284,20 +284,20 @@ namespace myseq {
 
                 ClearMap();
 
-                eq.ClearMapStructures();
+                eq.zoneMap.ClearMapStructures();
 
                 mapCon.SetDistinctPens();
 
             }
 
-            bool rc = eq.loadLoYMapInternal(filename);
+            bool rc = eq.zoneMap.loadLoYMapInternal(filename);
 
             if (rc)
             {
 
-                eq.OptimizeMap();
+                eq.zoneMap.OptimizeMap();
 
-                eq.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
+                eq.zoneMap.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
 
                 //eq.NewZone = true;
                 OnEnterMap();

@@ -3808,9 +3808,9 @@ namespace myseq
         {
             this.Text = BaseTitle;
 
-            if (Settings.Instance.ShowZoneName && eq.longname.Length > 0 && eq.longname != "map_pane")
+            if (Settings.Instance.ShowZoneName && eq.zoneMap.longname.Length > 0 && eq.zoneMap.longname != "map_pane")
 
-                this.Text += " - " + eq.longname; 
+                this.Text += " - " + eq.zoneMap.longname; 
 
             if (Settings.Instance.ShowCharName && eq.playerinfo != null && eq.playerinfo.Name.Length > 1)
 
@@ -4955,7 +4955,7 @@ namespace myseq
                         if (Settings.Instance.ShowLayer3 && loadmap(f + "_3.txt"))
                             foundmap = true;
                         // try the _1, _2, _3 sequence if the plain .txt had no map lines
-                        //if (eq.GetLinesReadonly().Count == 0)
+                        //if (eq.zoneMap.GetLinesReadonly().Count == 0)
                         //{
                         //    for (int mapnum = 1; mapnum < 4; mapnum++)
                         //    {
@@ -5006,7 +5006,7 @@ namespace myseq
 
                 }
 
-                eq.longname = mapPane.TabText.ToString();
+                eq.zoneMap.longname = mapPane.TabText.ToString();
 
                 filters.ClearArrays();
 
@@ -5226,7 +5226,7 @@ namespace myseq
             {
                 // Set the default context menu, since we don't have a proper name to work with
                 this.ContextMenuStrip = this.mnuContext;
-                if (eq.longname.Length > 0 && eq.playerinfo != null && eq.playerinfo.Name.Length > 0)
+                if (eq.zoneMap.longname.Length > 0 && eq.playerinfo != null && eq.playerinfo.Name.Length > 0)
                 {
                     addMapTextToolStripMenuItem.Enabled = true;
                 }
@@ -6686,7 +6686,7 @@ namespace myseq
 
         public void resetMapPens()
         {
-            eq.CalculateMapLinePens();
+            eq.zoneMap.CalculateMapLinePens();
 
             if (mapCon != null)
 
@@ -6906,8 +6906,8 @@ namespace myseq
                         work.z = (int)alertZ;
                         work.size = mapBox.txtSize;
                         work.color = new SolidBrush(mapBox.txtColr);
-                        work.draw_color = eq.GetDistinctColor(work.color);
-                        eq.AddMapText(work);
+                        work.draw_color = MapColors.GetDistinctColor(work.color);
+                        eq.zoneMap.AddMapText(work);
 
                         // string to append to map file
                         new_text = new_text.Replace(" ", "_");
@@ -6915,7 +6915,7 @@ namespace myseq
                         if (DialogResult.Yes == MessageBox.Show("Do you want to write the label to " + mapBox.mapName + "?" + Environment.NewLine + Environment.NewLine + soe_maptext, "Write label to map file?", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1))
                             File.AppendAllText(mapnameWithLabels, soe_maptext);
                         else
-                            eq.DeleteMapText(work);
+                            eq.zoneMap.DeleteMapText(work);
                     }
                     else if (mapnameWithLabels.EndsWith(".map"))
                     {
@@ -6928,13 +6928,13 @@ namespace myseq
                         work.y = (int)alertY;
                         work.z = (int)alertZ;
                         work.color = new SolidBrush(mapBox.txtColr);
-                        work.draw_color = eq.GetDistinctColor(work.color);
-                        eq.AddMapText(work);
+                        work.draw_color = MapColors.GetDistinctColor(work.color);
+                        eq.zoneMap.AddMapText(work);
 
                         if (DialogResult.Yes == MessageBox.Show("Do you want to write the label to " + mapBox.mapName + "?" + Environment.NewLine + Environment.NewLine + seq_maptext, "Write label to map file?", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1))
                             File.AppendAllText(mapnameWithLabels, seq_maptext);
                         else
-                            eq.DeleteMapText(work);
+                            eq.zoneMap.DeleteMapText(work);
                     }
 
                 }
@@ -7066,7 +7066,7 @@ namespace myseq
 
             Settings.Instance.ShowLayer1 = mnuShowLayer1.Checked;
 
-            string f = Settings.Instance.MapDir + "\\" + eq.shortname;
+            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
             bool foundmap = false;
             if (loadmap(f + ".txt"))
                 foundmap = true;
@@ -7102,7 +7102,7 @@ namespace myseq
 
             Settings.Instance.ShowLayer2 = mnuShowLayer2.Checked;
 
-            string f = Settings.Instance.MapDir + "\\" + eq.shortname;
+            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
             bool foundmap = false;
             if (loadmap(f + ".txt"))
                 foundmap = true;
@@ -7134,7 +7134,7 @@ namespace myseq
 
             Settings.Instance.ShowLayer3 = mnuShowLayer3.Checked;
 
-            string f = Settings.Instance.MapDir + "\\" + eq.shortname;
+            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
             bool foundmap = false;
             if (loadmap(f + ".txt"))
                 foundmap = true;
@@ -8179,7 +8179,7 @@ namespace myseq
         private void addMapTextToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // add map text, to where the player is currently located
-            if (eq.longname.Length > 0)
+            if (eq.zoneMap.longname.Length > 0)
             {
                 if (eq.playerinfo != null && eq.playerinfo.Name.Length > 0)
                 {

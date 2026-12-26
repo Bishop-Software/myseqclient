@@ -205,7 +205,9 @@
     <Compile Include="src\panels\MapPane.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="src\data\MapColors.cs" />
     <Compile Include="src\data\MobsTimer.cs" />
+    <Compile Include="src\data\ZoneMap.cs" />
     <Compile Include="properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
