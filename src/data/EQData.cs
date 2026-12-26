@@ -124,22 +124,9 @@ namespace myseq
 
 
 
-        private string search0 = "";
-        private string search1 = "";
-        private string search2 = "";
-        private string search3 = "";
-        private string search4 = "";
-        private string search5 = "";
-        private bool filter0 = false;
-        private bool filter1 = false;
-        private bool filter2 = false;
-        private bool filter3 = false;
-        private bool filter4 = false;
-        private bool filter5 = false;
-        private bool levelCheck = false;
-        private int searchLevel = 0;
-
-
+        // The text and hide setting of each mob search box
+        private readonly string[] searches = { "", "", "", "", "", "" };
+        private readonly bool[] hideMatches = new bool[6];
 
         public EQData()
         {
@@ -149,193 +136,38 @@ namespace myseq
         public void MarkLookups(string name, bool filterMob = false)
         {
             if (name.Length > 2 && name.Substring(2) == "Mob_Search") { name = name.Substring(0, 2); }
-            if (name.Substring(0, 2) == "0:")
+            int box = name[1] == ':' ? name[0] - '0' : -1;
+            if (box >= 0 && box < searches.Length)
             {
+                searches[box] = name.Substring(2);
                 if (name.Length > 2)
-                {
-                    search0 = name.Substring(2);
-                    filter0 = filterMob;
-                }
-                else
-                { search0 = ""; }
-            }
-            if (name.Substring(0, 2) == "1:")
-            {
-                if (name.Length > 2)
-                {
-                    search1 = name.Substring(2);
-                    filter1 = filterMob;
-                }
-                else
-                { search1 = ""; }
-            }
-            if (name.Substring(0, 2) == "2:")
-            {
-                if (name.Length > 2)
-                {
-                    search2 = name.Substring(2);
-                    filter2 = filterMob;
-                }
-                else
-                { search2 = ""; }
-            }
-            if (name.Substring(0, 2) == "3:")
-            {
-                if (name.Length > 2)
-                {
-                    search3 = name.Substring(2);
-                    filter3 = filterMob;
-                }
-                else
-                { search3 = ""; }
-            }
-            if (name.Substring(0, 2) == "4:")
-            {
-                if (name.Length > 2)
-                {
-                    search4 = name.Substring(2);
-                    filter4 = filterMob;
-                }
-                else
-                { search4 = ""; }
-            }
-            if (name.Substring(0, 2) == "5:")
-            {
-                if (name.Length > 2)
-                {
-                    search5 = name.Substring(2);
-                    filter5 = filterMob;
-                }
-                else
-                { search5 = ""; }
+                    hideMatches[box] = filterMob;
             }
 
-            foreach (Structures.SPAWNINFO sp in mobs.Values)
+            foreach (SPAWNINFO sp in mobs.Values)
             {
                 sp.isLookup = false;
                 sp.lookupNumber = "";
-                if (search0.Length > 0)
+                // When several boxes match, the last one wins.
+                for (int i = 0; i < searches.Length; i++)
                 {
-                    levelCheck = false;
-                    if (search0.Length > 2 && search0.Substring(0,2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search0.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                            {
-                            levelCheck = true;
-                        }
-                        
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search0))
+                    if (searches[i].Length > 0 && MatchesSearch(sp, searches[i]))
                     {
                         sp.isLookup = true;
-                        sp.lookupNumber = "1";
-                        sp.hidden = false;
-                        if (filter0) { sp.hidden = true; }
-                    }
-                }
-                if (search1.Length > 0)
-                {
-                    levelCheck = false;
-                    if (search1.Length > 2 && search1.Substring(0, 2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search1.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                        {
-                            levelCheck = true;
-                        }
-
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search1))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = "2";
-                        sp.hidden = false;
-                        if (filter1) { sp.hidden = true; }
-                    }
-                }
-                if (search2.Length > 0)
-                {
-                    levelCheck = false;
-                    if (search2.Length > 2 && search2.Substring(0, 2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search2.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                        {
-                            levelCheck = true;
-                        }
-
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search2))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = "3";
-                        sp.hidden = false;
-                        if (filter2) { sp.hidden = true; }
-                    }
-                }
-                if (search3.Length > 0)
-                {
-                    levelCheck = false;
-                    if (search3.Length > 2 && search3.Substring(0, 2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search3.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                        {
-                            levelCheck = true;
-                        }
-
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search3))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = "4";
-                        sp.hidden = false;
-                        if (filter3) { sp.hidden = true; }
-                    }
-                }
-                if (search4.Length > 0)
-                {
-                    levelCheck = false;
-                    if (search4.Length > 2 && search4.Substring(0, 2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search4.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                        {
-                            levelCheck = true;
-                        }
-
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search4))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = "5";
-                        sp.hidden = false;
-                        if (filter4) { sp.hidden = true; }
-                    }
-                }
-                if (search5.Length > 0)
-                {
-                    levelCheck = false;
-                    if (search5.Length > 2 && search5.Substring(0, 2).ToUpper() == "L:")
-                    {
-                        int.TryParse(search5.Substring(2), out searchLevel);
-                        if (searchLevel != 0 && (sp.Level == searchLevel))
-                        {
-                            levelCheck = true;
-                        }
-
-                    }
-                    if (levelCheck || Alerts.isSubstring(sp.Name, search5))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = "6";
-                        sp.hidden = false;
-                        if (filter5) { sp.hidden = true; }
+                        sp.lookupNumber = (i + 1).ToString();
+                        sp.hidden = hideMatches[i];
                     }
                 }
             }
+        }
 
+        // "L:50" finds level 50 mobs, as well as names that contain that text.
+        private static bool MatchesSearch(SPAWNINFO sp, string search)
+        {
+            if (search.Length > 2 && search.Substring(0, 2).ToUpper() == "L:"
+                && int.TryParse(search.Substring(2), out int level) && level != 0 && sp.Level == level)
+                return true;
+            return Alerts.isSubstring(sp.Name, search);
         }
 
 
