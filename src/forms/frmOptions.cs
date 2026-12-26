@@ -493,7 +493,9 @@ namespace myseq
             Settings.Instance.IPAddress3 = txtIPAddress3.Text;
             Settings.Instance.IPAddress4 = txtIPAddress4.Text;
             Settings.Instance.IPAddress5 = txtIPAddress5.Text;
-            Settings.Instance.Port = int.Parse(txtPortNo.Text);
+            // Keep the old port when the new one can't be used
+            if (int.TryParse(txtPortNo.Text, out int port) && port > 0 && port <= 65535)
+                Settings.Instance.Port = port;
             Settings.Instance.LevelOverride = (int)spnOverrideLevel.Value;
             Settings.Instance.SaveOnExit = chkSaveOnExit.Checked;
             Settings.Instance.UpdateDelay = (int)spnUpdateDelay.Value;
@@ -537,8 +539,11 @@ namespace myseq
             Settings.Instance.ShowCharName = chkShowCharName.Checked;
             Settings.Instance.DrawFoV = chkDrawFoV.Checked;
             Settings.Instance.ColorRangeCircle = chkColorRangeCircle.Checked;
-            Settings.Instance.AlertSound = cmbAlertSound.SelectedItem.ToString();
-            Settings.Instance.HatchIndex = cmbHatch.SelectedItem.ToString();
+            // Nothing is selected when the text typed is not in the list
+            if (cmbAlertSound.SelectedItem != null)
+                Settings.Instance.AlertSound = cmbAlertSound.SelectedItem.ToString();
+            if (cmbHatch.SelectedItem != null)
+                Settings.Instance.HatchIndex = cmbHatch.SelectedItem.ToString();
             Settings.Instance.SpawnDrawSize = (int)spnSpawnSize.Value;
             Settings.Instance.FadedLines = (int)FadedLines.Value;
             Settings.Instance.PVPLevels = (int)pvpLevels.Value;
@@ -1048,7 +1053,6 @@ namespace myseq
             // 
             // cmdCfgDirBrowse
             // 
-            this.cmdCfgDirBrowse.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cmdCfgDirBrowse.Location = new System.Drawing.Point(278, 74);
             this.cmdCfgDirBrowse.Name = "cmdCfgDirBrowse";
             this.cmdCfgDirBrowse.Size = new System.Drawing.Size(29, 26);
@@ -2487,7 +2491,10 @@ namespace myseq
 
 
 
-			if (done) Hide();
+			if (done)
+				Hide();
+			else
+				DialogResult = DialogResult.None; // keep the window open
             
 
 		}
