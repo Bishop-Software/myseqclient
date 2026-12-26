@@ -3963,7 +3963,7 @@ namespace myseq
                             else if (BeepOnMatch)
                             {
 
-                                Beep(300, 100);
+                                ThreadPool.QueueUserWorkItem(_ => Beep(300, 100)); // waits until the beep ends
 
                             }
 

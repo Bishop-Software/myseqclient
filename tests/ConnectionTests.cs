@@ -1,0 +1,131 @@
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Threading;
+using System.Windows.Forms;
+using myseq;
+using NUnit.Framework;
+using Structures;
+
+namespace MySEQ.Tests
+{
+    /// <summary>Connects to a local server and checks that replies are handled on the window's thread.</summary>
+    [TestFixture]
+    [Apartment(ApartmentState.STA)]
+    public class ConnectionTests
+    {
+        private EQData eq;
+        private MapCon mapCon;
+        private Control window;
+        private EQCommunications comm;
+        private TcpListener listener;
+        private TcpClient server;
+
+        [SetUp]
+        public void SetUp()
+        {
+            eq = new EQData();
+            mapCon = new MapCon();
+            window = new Control();
+            window.CreateControl();
+            Assert.That(window.Handle, Is.Not.EqualTo(IntPtr.Zero));
+
+            // The real constructor loads the user's settings, so build the form without running it.
+            var main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            GC.SuppressFinalize(main);
+            Set(main, "eq", eq);
+            Set(main, "mapCon", mapCon);
+            Set(main, "filters", new Filters());
+            comm = new EQCommunications(eq, main, window);
+
+            listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            // The client takes a signed 16-bit port, and Windows gives out higher ones.
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            for (int next = 20000; port > short.MaxValue; next++)
+            {
+                listener.Stop();
+                listener = new TcpListener(IPAddress.Loopback, next);
+                try { listener.Start(); port = next; }
+                catch (SocketException) { }
+            }
+            Assert.That(comm.ConnectToServer("127.0.0.1", port, false), Is.True);
+            server = listener.AcceptTcpClient();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            comm.StopListening();
+            server.Close();
+            listener.Stop();
+            Pump(() => false, 50);
+            window.Dispose();
+            mapCon.Dispose();
+        }
+
+        private static void Set(frmMain main, string field, object value) =>
+            typeof(frmMain).GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(main, value);
+
+        private void SendGroundItems(int first, int count)
+        {
+            byte[] reply = RecordBuilder.Reply(Enumerable.Range(first, count)
+                .Select(i => new RecordBuilder(SPAWNINFO.PacketType.GroundItem).Name("IT" + i + "_ACTORDEF").Position(i, 0, 0).Build()).ToArray());
+            server.GetStream().Write(reply, 0, reply.Length);
+        }
+
+        /// <summary>Handles window messages, as the running app does, until something is true or time is up.</summary>
+        private static bool Pump(Func<bool> done, int milliseconds = 5000)
+        {
+            var time = Stopwatch.StartNew();
+            while (!done() && time.ElapsedMilliseconds < milliseconds)
+            {
+                Application.DoEvents();
+                Thread.Sleep(1);
+            }
+            return done();
+        }
+
+        private int Items => eq.GetItemsReadonly().Count;
+
+        [Test]
+        public void A_reply_waits_for_the_window()
+        {
+            SendGroundItems(1, 5);
+            Thread.Sleep(300);
+            Assert.That(Items, Is.Zero, "nothing may change while the window is busy, for example drawing");
+
+            Assert.That(Pump(() => Items == 5), Is.True);
+        }
+
+        [Test]
+        public void A_large_reply_arrives_whole_while_the_window_reads_the_list()
+        {
+            // Too big for one read, so the window reads the list between the parts.
+            const int count = 3000;
+            var sender = new Thread(() => SendGroundItems(1, count));
+            sender.Start();
+
+            int Read() => eq.GetItemsReadonly().Cast<GroundItem>().Count(i => { Thread.SpinWait(200); return true; });
+            bool all = Pump(() => Read() == count, 20000);
+            sender.Join();
+            Assert.That(all, Is.True);
+        }
+
+        [Test]
+        public void A_reply_from_a_closed_connection_is_ignored()
+        {
+            SendGroundItems(1, 5);
+            Thread.Sleep(300);
+            comm.StopListening();
+
+            Pump(() => Items > 0, 300);
+            Assert.That(Items, Is.Zero);
+            Assert.That(comm.numPackets, Is.Zero);
+        }
+    }
+}
