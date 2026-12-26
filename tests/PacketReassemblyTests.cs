@@ -22,16 +22,18 @@ namespace MySEQ.Tests
         [SetUp]
         public void SetUp()
         {
-            eq = new EQData();
+            eq = new EQData(Settings.Instance);
             mapCon = new MapCon();
+            mapCon.UseSettings(Settings.Instance);
 
             // The real constructor loads the user's settings, so build the form without running it.
             var main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
+            Set(main, "settings", Settings.Instance);
             Set(main, "eq", eq);
             Set(main, "characterMenu", new CharacterMenu(null));
             Set(main, "mapCon", mapCon);
-            Set(main, "filters", new Filters());
+            Set(main, "filters", new Filters(Settings.Instance));
 
             comm = new EQCommunications(eq, main);
         }

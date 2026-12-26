@@ -14,8 +14,11 @@ namespace myseq
         private readonly MapLoader maps;
         private Point windowLocation;
 
-        public MapLabels(EQData eq, MapLoader maps)
+        private readonly Settings settings;
+
+        public MapLabels(EQData eq, MapLoader maps, Settings settings)
         {
+            this.settings = settings;
             this.eq = eq;
             this.maps = maps;
         }
@@ -30,8 +33,8 @@ namespace myseq
             {
                 text = text.Replace("#", "");
                 mapBox.txtAdd = text.Length > 0 ? text : "Enter Text Label";
-                mapBox.txtColr = Settings.Instance.SelectedAddMapText;
-                mapBox.txtBkg = Settings.Instance.BackColor;
+                mapBox.txtColr = settings.SelectedAddMapText;
+                mapBox.txtBkg = settings.BackColor;
                 mapBox.mapName = "Add to Map: " + Path.GetFileName(file);
                 mapBox.updateColorBoxes();
 
@@ -46,7 +49,7 @@ namespace myseq
                 if (result != DialogResult.OK)
                     return false;
 
-                Settings.Instance.SelectedAddMapText = mapBox.txtColr;
+                settings.SelectedAddMapText = mapBox.txtColr;
 
                 text = mapBox.txtAdd.TrimEnd('_', ' ');
                 if (text.Length == 0)
@@ -62,7 +65,7 @@ namespace myseq
                 };
                 if (!file.EndsWith(".map"))
                     label.size = mapBox.txtSize; // .map files have no label sizes
-                label.draw_color = MapColors.GetDistinctColor(label.color);
+                label.draw_color = MapColors.GetDistinctColor(label.color, settings.BackColor);
                 eq.zoneMap.AddMapText(label);
 
                 string line = FileLine(file, text, mapBox.txtColr, mapBox.txtSize, x, y, z);

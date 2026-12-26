@@ -34,7 +34,8 @@ namespace MySEQ.Tests
             // The real constructor loads the user's settings, so only run the parts that build the menu.
             main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
-            Set("eq", eq = new EQData());
+            Set("settings", Settings.Instance);
+            Set("eq", eq = new EQData(Settings.Instance));
             Set("comm", comm = new EQCommunications(eq, main));
             Call("InitializeComponent");
             Call("CreateCharacterMenu");

@@ -14,8 +14,11 @@ namespace myseq
         private string zone;         // the name of the map files, null when nothing was loaded yet
         private string openedFolder; // only set for a map that the user opened
 
-        public MapLoader(EQMap map, EQData eq)
+        private readonly Settings settings;
+
+        public MapLoader(EQMap map, EQData eq, Settings settings)
         {
+            this.settings = settings;
             this.map = map;
             this.eq = eq;
         }
@@ -76,7 +79,7 @@ namespace myseq
                     return;
                 }
 
-                string path = (openedFolder ?? Settings.Instance.MapDir) + "\\" + zone;
+                string path = (openedFolder ?? settings.MapDir) + "\\" + zone;
 
                 // Try it as a SEQ map first
                 if (LoadFile(path + ".map"))
@@ -87,11 +90,11 @@ namespace myseq
 
                 // If that didn't work, try an SOE map
                 bool found = LoadFile(path + ".txt");
-                if (Settings.Instance.ShowLayer1)
+                if (settings.ShowLayer1)
                     found |= LoadFile(path + "_1.txt");
-                if (Settings.Instance.ShowLayer2)
+                if (settings.ShowLayer2)
                     found |= LoadFile(path + "_2.txt");
-                if (Settings.Instance.ShowLayer3)
+                if (settings.ShowLayer3)
                     found |= LoadFile(path + "_3.txt");
 
                 if (found)

@@ -50,9 +50,9 @@ namespace myseq
 
         // Map details
 
-        public readonly ZoneMap zoneMap = new ZoneMap();
+        public readonly ZoneMap zoneMap;
 
-        public readonly Alerts alerts = new Alerts();
+        public readonly Alerts alerts;
 
         public readonly SpawnProcessor spawnProcessor;
 
@@ -64,7 +64,7 @@ namespace myseq
 
         internal readonly Hashtable mobs = new Hashtable();           // Holds the details of the mobs in the current zone.
 
-        public MobsTimers mobsTimers = new MobsTimers();   // Manages the timers
+        public MobsTimers mobsTimers;   // Manages the timers
 
         public int selectedID = 99999;
 
@@ -128,9 +128,15 @@ namespace myseq
         private readonly string[] searches = { "", "", "", "", "", "" };
         private readonly bool[] hideMatches = new bool[6];
 
-        public EQData()
+        private readonly Settings settings;
+
+        public EQData(Settings settings)
         {
-            spawnProcessor = new SpawnProcessor(this);
+            this.settings = settings;
+            zoneMap = new ZoneMap(settings);
+            alerts = new Alerts(settings);
+            mobsTimers = new MobsTimers(settings);
+            spawnProcessor = new SpawnProcessor(this, settings);
         }
 
         public void MarkLookups(string name, bool filterMob = false)
@@ -227,7 +233,7 @@ namespace myseq
 
             if ((st != null))
             {
-                if (Settings.Instance.AutoSelectSpawnList && st.itmSpawnTimerList != null)
+                if (settings.AutoSelectSpawnList && st.itmSpawnTimerList != null)
                 {
                     st.itmSpawnTimerList.EnsureVisible();
                     st.itmSpawnTimerList.Selected = true;
@@ -272,7 +278,7 @@ namespace myseq
 
             if ((gi != null))
             {
-                if (Settings.Instance.AutoSelectSpawnList)
+                if (settings.AutoSelectSpawnList)
                 {
 
                     gi.listitem.EnsureVisible();
@@ -315,7 +321,7 @@ namespace myseq
             if (sp != null)
             {
 
-                if (Settings.Instance.AutoSelectSpawnList)
+                if (settings.AutoSelectSpawnList)
                 {
 
                     sp.listitem.EnsureVisible();
@@ -668,15 +674,15 @@ namespace myseq
         public void InitLookups()
         {
 
-            Classes = GetStrArrayFromTextFile(Path.Combine(Settings.Instance.CfgDir, "Classes.txt"));
+            Classes = GetStrArrayFromTextFile(Path.Combine(settings.CfgDir, "Classes.txt"));
 
-            Races = GetStrArrayFromTextFile(Path.Combine(Settings.Instance.CfgDir, "Races.txt"));
+            Races = GetStrArrayFromTextFile(Path.Combine(settings.CfgDir, "Races.txt"));
 
             itemList.Clear();
 
-            ReadItemList(Path.Combine(Settings.Instance.CfgDir, "GroundItems.ini"));
+            ReadItemList(Path.Combine(settings.CfgDir, "GroundItems.ini"));
 
-            zoneMap.ColorChart.Initialise(Path.Combine(Settings.Instance.CfgDir, "RGB.txt"));
+            zoneMap.ColorChart.Initialise(Path.Combine(settings.CfgDir, "RGB.txt"));
 
         }
 
@@ -1066,7 +1072,7 @@ namespace myseq
             try
             {
 
-                if (Settings.Instance.AutoSelectEQTarget)
+                if (settings.AutoSelectEQTarget)
                 {
 
                     if ((EQSelectedID != (int)si.SpawnID))
@@ -1090,7 +1096,7 @@ namespace myseq
                             if (sp.SpawnID == EQSelectedID)
                             {
 
-                                if (Settings.Instance.AutoSelectSpawnList)
+                                if (settings.AutoSelectSpawnList)
                                 {
 
                                     sp.listitem.EnsureVisible();
@@ -1178,7 +1184,7 @@ namespace myseq
 
                             // Change the colors to be more visible on white if the background is white
 
-                            if (Settings.Instance.ListBackColor == Color.White)
+                            if (settings.ListBackColor == Color.White)
                             {
 
                                 if (li.ForeColor == Color.White)
@@ -1191,7 +1197,7 @@ namespace myseq
 
                             }
 
-                            if (Settings.Instance.ListBackColor == Color.Black)
+                            if (settings.ListBackColor == Color.Black)
                             {
 
                                 if (li.ForeColor == Color.Black)
@@ -1538,7 +1544,7 @@ namespace myseq
 
                     playerinfo.Y = si.Y;
 
-                    if (Settings.Instance.FollowOption == FollowOption.Player)
+                    if (settings.FollowOption == FollowOption.Player)
 
                         f1.ReAdjust();
 
@@ -1575,7 +1581,7 @@ namespace myseq
                             f1.gConBaseName = "";
                         }
                         f1.gLastconLevel = f1.gconLevel;
-                        Settings.Instance.LevelOverride = f1.gconLevel;
+                        settings.LevelOverride = f1.gconLevel;
                     }
                     playerinfo.Level = si.Level;
                     fillConColors(f1);
@@ -1628,14 +1634,14 @@ namespace myseq
 
 
 
-                if (Settings.Instance.LevelOverride == -1)
+                if (settings.LevelOverride == -1)
                 {
                     f1.toolStripLevel.Text = "Auto";
                     level = playerinfo.Level;
                 }
                 else
                 {
-                    level = Settings.Instance.LevelOverride;
+                    level = settings.LevelOverride;
                     f1.toolStripLevel.Text = level.ToString();
                 }
                 yellowRange = 3;
@@ -1648,11 +1654,11 @@ namespace myseq
 
 
 
-                String ConColorsFile = Path.Combine(Settings.Instance.CfgDir, "ConLevels.Ini");
+                String ConColorsFile = Path.Combine(settings.CfgDir, "ConLevels.Ini");
 
                 // If using SoD/Titanium Con Colors
 
-                if (Settings.Instance.SoDCon)
+                if (settings.SoDCon)
                 {
 
                     yellowRange = 2;
@@ -1793,7 +1799,7 @@ namespace myseq
 
                 // If using SoF Con Colors
 
-                else if (Settings.Instance.SoFCon)
+                else if (settings.SoFCon)
                 {
 
                     yellowRange = 3;
@@ -1982,7 +1988,7 @@ namespace myseq
 
                 }
 
-                else if (Settings.Instance.DefaultCon)
+                else if (settings.DefaultCon)
                 {
 
                     // Using Default Con Colors

@@ -40,16 +40,17 @@ namespace MySEQ.Tests
             // The real constructor loads the user's settings, so only run the parts that are needed.
             main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
-            main.filters = new Filters();
+            main.filters = new Filters(Settings.Instance);
             main.reHelper = new RegexHelper();
             main.BaseTitle = "MySEQ";
             main.curZone = main.alertAddmobname = "";
-            main.mapPane = new MapPane();
+            main.mapPane = new MapPane(Settings.Instance);
             main.mapCon = main.mapPane.mapCon;
-            main.SpawnList = new ListViewPanel(0);
-            main.SpawnTimerList = new ListViewPanel(1);
-            main.GroundItemList = new ListViewPanel(2);
-            Set("eq", eq = new EQData());
+            main.SpawnList = new ListViewPanel(0, Settings.Instance);
+            main.SpawnTimerList = new ListViewPanel(1, Settings.Instance);
+            main.GroundItemList = new ListViewPanel(2, Settings.Instance);
+            Set("settings", Settings.Instance);
+            Set("eq", eq = new EQData(Settings.Instance));
             Set("comm", new EQCommunications(eq, main));
             Set("configIni", ConfigIni);
             var map = new EQMap();

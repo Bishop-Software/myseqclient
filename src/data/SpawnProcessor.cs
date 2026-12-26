@@ -12,14 +12,17 @@ namespace myseq
         private readonly EQData eq;
         private readonly Random rnd = new Random();
 
-        public SpawnProcessor(EQData eq)
+        private readonly Settings settings;
+
+        public SpawnProcessor(EQData eq, Settings settings)
         {
+            this.settings = settings;
             this.eq = eq;
         }
 
         public void ProcessSpawns(SPAWNINFO si, frmMain f1, ListViewPanel SpawnList, Filters filters, MapPane mapPane, RegexHelper reh, bool update_hidden)
         {
-            eq.alerts.CorpseAlerts = Settings.Instance.CorpseAlerts;
+            eq.alerts.CorpseAlerts = settings.CorpseAlerts;
 
             if (si.Name.Contains("a_tainted_egg"))
             {
@@ -61,7 +64,7 @@ namespace myseq
                             // My Corpse
                             if (mob.m_isMyCorpse)
                             {
-                                if (!Settings.Instance.ShowMyCorpse)
+                                if (!settings.ShowMyCorpse)
                                     si.hidden = true;
                                 else
                                     si.hidden = false;
@@ -69,7 +72,7 @@ namespace myseq
                             else
                             {
                                 // Other Players Corpses
-                                if (!Settings.Instance.ShowPCCorpses)
+                                if (!settings.ShowPCCorpses)
                                     si.hidden = true;
                                 else
                                     si.hidden = false;
@@ -77,7 +80,7 @@ namespace myseq
                         }
                         else
                         {
-                            if (!Settings.Instance.ShowCorpses)
+                            if (!settings.ShowCorpses)
                                 si.hidden = true;
                             else
                                 si.hidden = false;
@@ -85,7 +88,7 @@ namespace myseq
                     }
                     else if (mob.m_isPlayer)
                     {
-                        if (!Settings.Instance.ShowPlayers)
+                        if (!settings.ShowPlayers)
                             si.hidden = true;
                         else
                             si.hidden = false;
@@ -93,18 +96,18 @@ namespace myseq
                     else
                     {
                         // non-corpse, non-player spawn (aka NPC)
-                        if (!Settings.Instance.ShowNPCs) // hides all NPCs
+                        if (!settings.ShowNPCs) // hides all NPCs
                             si.hidden = true;
                         else
                         {
                             si.hidden = false;
-                            if (mob.isEventController && !Settings.Instance.ShowInvis) // Invis Men
+                            if (mob.isEventController && !settings.ShowInvis) // Invis Men
                                 si.hidden = true;
-                            else if (mob.isMount && !Settings.Instance.ShowMounts) // Mounts
+                            else if (mob.isMount && !settings.ShowMounts) // Mounts
                                 si.hidden = true;
-                            else if (mob.isPet && !Settings.Instance.ShowPets) // Pets
+                            else if (mob.isPet && !settings.ShowPets) // Pets
                                 si.hidden = true;
-                            else if (mob.isFamiliar && !Settings.Instance.ShowFamiliars) // Familiars
+                            else if (mob.isFamiliar && !settings.ShowFamiliars) // Familiars
                                 si.hidden = true;
                         }
                     }
@@ -316,7 +319,7 @@ namespace myseq
                     ((si.Y - eq.playerinfo.Y) * (si.Y - eq.playerinfo.Y)) +
                     ((si.Z - eq.playerinfo.Z) * (si.Z - eq.playerinfo.Z)));
 
-                if (Settings.Instance.FollowOption == FollowOption.Target)
+                if (settings.FollowOption == FollowOption.Target)
                     f1.ReAdjust();
                 li.SubItems[16].Text = sd.ToString("#.000");
             }
@@ -335,7 +338,7 @@ namespace myseq
             {
                 // Players
                 si.m_isPlayer = true;
-                if (!Settings.Instance.ShowPlayers) si.hidden = true;
+                if (!settings.ShowPlayers) si.hidden = true;
             }
             else
             {
@@ -353,11 +356,11 @@ namespace myseq
                     if ((si.Name.IndexOf("_") == -1) && (si.Name.IndexOf("a ") != 0) && (si.Name.IndexOf("an ") != 0))
                     {
                         si.m_isPlayer = true;
-                        if (!Settings.Instance.ShowPCCorpses) si.hidden = true;
+                        if (!settings.ShowPCCorpses) si.hidden = true;
                         if (si.Name.Length > 0 && CheckMyCorpse(si.Name))
                         {
                             si.m_isMyCorpse = true;
-                            if (!Settings.Instance.ShowMyCorpse)
+                            if (!settings.ShowMyCorpse)
                                 si.hidden = true;
                             else
                                 si.hidden = false;
@@ -365,13 +368,13 @@ namespace myseq
                     }
                     else
                     {
-                        if (!Settings.Instance.ShowCorpses) si.hidden = true;
+                        if (!settings.ShowCorpses) si.hidden = true;
                     }
                 }
                 else
                 {
                     // non-corpse, non-player spawn (aka NPC)
-                    if (!Settings.Instance.ShowNPCs) si.hidden = true;
+                    if (!settings.ShowNPCs) si.hidden = true;
                     if (si.OwnerID > 0)
                     {
                         SPAWNINFO owner;
@@ -381,7 +384,7 @@ namespace myseq
                             if (owner.IsPlayer())
                             {
                                 si.isPet = true;
-                                if (!Settings.Instance.ShowPets) si.hidden = true;
+                                if (!settings.ShowPets) si.hidden = true;
                             }
                         }
                         else
@@ -395,7 +398,7 @@ namespace myseq
                     if ((si.Race == 127) && ((si.Name.IndexOf("_") == 0) || (si.Level < 2) || (si.Class == 62))) // Invisible Man Race
                     {
                         si.isEventController = true;
-                        if (!Settings.Instance.ShowInvis)
+                        if (!settings.ShowInvis)
                             si.hidden = true;
                     }
                     else if (si.Class == 62)
@@ -411,7 +414,7 @@ namespace myseq
                     else if (reh.IsMount(si.Name)) // Mounts
                     {
                         si.isMount = true;
-                        if (!Settings.Instance.ShowMounts) si.hidden = true;
+                        if (!settings.ShowMounts) si.hidden = true;
                     }
                     else if (reh.IsFamiliar(si.Name))
                     {
@@ -419,7 +422,7 @@ namespace myseq
                         si.isPet = false;
                         si.hidden = false;
                         si.isFamiliar = true;
-                        if (!Settings.Instance.ShowFamiliars) si.hidden = true;
+                        if (!settings.ShowFamiliars) si.hidden = true;
                     }
                 }
             }
@@ -527,7 +530,7 @@ namespace myseq
                 }
 
                 if (alert)
-                    item1.Font = new Font(Settings.Instance.ListFontName, Settings.Instance.ListFontSize, FontStyle.Bold);
+                    item1.Font = new Font(settings.ListFontName, settings.ListFontSize, FontStyle.Bold);
 
                 //si.lvi = item1;
                 si.gone = 0;
@@ -544,7 +547,7 @@ namespace myseq
 
         private void CheckMapMinMax(SPAWNINFO si)
         {
-            if (Settings.Instance.AutoExpand)
+            if (settings.AutoExpand)
                 eq.zoneMap.ExpandTo(si.X, si.Y);
         }
 

@@ -14,6 +14,13 @@ namespace myseq
     /// <summary>Matches spawns and ground items against the alert filters, and sends the alerts (sound, speech, email, Discord).</summary>
     public class Alerts
     {
+        private readonly Settings settings;
+
+        public Alerts(Settings settings)
+        {
+            this.settings = settings;
+        }
+
         [DllImport("winmm.dll")]
         public static extern long PlaySound(string lpszName, long hModule, long dwFlags);
 
@@ -40,17 +47,17 @@ namespace myseq
         public void LoadSpawnInfo()
         {
             // Used to improve packet processing speed
-            PrefixStars = Settings.Instance.PrefixStars;
-            AffixStars = Settings.Instance.AffixStars;
-            CorpseAlerts = Settings.Instance.CorpseAlerts;
-            MatchFullTextH = Settings.Instance.MatchFullTextH;
-            MatchFullTextC = Settings.Instance.MatchFullTextC;
-            MatchFullTextD = Settings.Instance.MatchFullTextD;
-            MatchFullTextA = Settings.Instance.MatchFullTextA;
-            HuntPrefix = Settings.Instance.HuntPrefix;
-            CautionPrefix = Settings.Instance.CautionPrefix;
-            DangerPrefix = Settings.Instance.DangerPrefix;
-            AlertPrefix = Settings.Instance.AlertPrefix;
+            PrefixStars = settings.PrefixStars;
+            AffixStars = settings.AffixStars;
+            CorpseAlerts = settings.CorpseAlerts;
+            MatchFullTextH = settings.MatchFullTextH;
+            MatchFullTextC = settings.MatchFullTextC;
+            MatchFullTextD = settings.MatchFullTextD;
+            MatchFullTextA = settings.MatchFullTextA;
+            HuntPrefix = settings.HuntPrefix;
+            CautionPrefix = settings.CautionPrefix;
+            DangerPrefix = settings.DangerPrefix;
+            AlertPrefix = settings.AlertPrefix;
         }
 
         /// <summary>Checks a new spawn, marks it, and adds the prefixes to its list text. True if any filter matched.</summary>
@@ -64,10 +71,10 @@ namespace myseq
             * ************************************* */
             // [hunt]
             if (filters.hunt.Count > 0 && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.hunt, matchmobname, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Hunt Mob",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
+                if (FindMatches(filters.hunt, matchmobname, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Hunt Mob",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
                 {
                     alert = true;
                     si.isHunt = true;
@@ -77,10 +84,10 @@ namespace myseq
                         mobnameWithInfo += " " + HuntPrefix;
                 }
             if (filters.globalHunt.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.globalHunt, matchmobname, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Hunt Mob",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
+                if (FindMatches(filters.globalHunt, matchmobname, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Hunt Mob",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
                 {
                     alert = true;
                     si.isHunt = true;
@@ -92,10 +99,10 @@ namespace myseq
 
             // [caution]
             if (filters.caution.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.caution, matchmobname, Settings.Instance.NoneOnCaution,
-                    Settings.Instance.TalkOnCaution, "Caution Mob",
-                    Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
-                    Settings.Instance.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
+                if (FindMatches(filters.caution, matchmobname, settings.NoneOnCaution,
+                    settings.TalkOnCaution, "Caution Mob",
+                    settings.PlayOnCaution, settings.CautionAudioFile,
+                    settings.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
                 {
                     alert = true;
                     si.isCaution = true;
@@ -105,10 +112,10 @@ namespace myseq
                         mobnameWithInfo += " " + CautionPrefix;
                 }
             if (filters.globalCaution.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.globalCaution, matchmobname, Settings.Instance.NoneOnCaution,
-                    Settings.Instance.TalkOnCaution, "Caution Mob",
-                    Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
-                    Settings.Instance.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
+                if (FindMatches(filters.globalCaution, matchmobname, settings.NoneOnCaution,
+                    settings.TalkOnCaution, "Caution Mob",
+                    settings.PlayOnCaution, settings.CautionAudioFile,
+                    settings.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
                 {
                     alert = true;
                     si.isCaution = true;
@@ -119,10 +126,10 @@ namespace myseq
                 }
             // [danger]
             if (filters.danger.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.danger, matchmobname, Settings.Instance.NoneOnDanger,
-                    Settings.Instance.TalkOnDanger, "Danger Mob",
-                    Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
-                    Settings.Instance.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
+                if (FindMatches(filters.danger, matchmobname, settings.NoneOnDanger,
+                    settings.TalkOnDanger, "Danger Mob",
+                    settings.PlayOnDanger, settings.DangerAudioFile,
+                    settings.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
                 {
                     alert = true;
                     si.isDanger = true;
@@ -132,10 +139,10 @@ namespace myseq
                         mobnameWithInfo += " " + DangerPrefix;
                 }
             if (filters.globalDanger.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.globalDanger, matchmobname, Settings.Instance.NoneOnDanger,
-                    Settings.Instance.TalkOnDanger, "Danger Mob",
-                    Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
-                    Settings.Instance.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
+                if (FindMatches(filters.globalDanger, matchmobname, settings.NoneOnDanger,
+                    settings.TalkOnDanger, "Danger Mob",
+                    settings.PlayOnDanger, settings.DangerAudioFile,
+                    settings.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
                 {
                     alert = true;
                     si.isDanger = true;
@@ -147,10 +154,10 @@ namespace myseq
 
             // [rare]
             if (filters.alert.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.alert, matchmobname, Settings.Instance.NoneOnAlert,
-                    Settings.Instance.TalkOnAlert, "Rare Mob",
-                    Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
-                    Settings.Instance.BeepOnAlert, MatchFullTextA, DiscordOnMatch: Settings.Instance.DiscordAlerts, FullName: fullmobname))
+                if (FindMatches(filters.alert, matchmobname, settings.NoneOnAlert,
+                    settings.TalkOnAlert, "Rare Mob",
+                    settings.PlayOnAlert, settings.AlertAudioFile,
+                    settings.BeepOnAlert, MatchFullTextA, DiscordOnMatch: settings.DiscordAlerts, FullName: fullmobname))
                 {
                     alert = true;
                     si.isAlert = true;
@@ -160,10 +167,10 @@ namespace myseq
                         mobnameWithInfo += " " + AlertPrefix;
                 }
             if (filters.globalAlert.Count > 0 && !alert && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.globalAlert, matchmobname, Settings.Instance.NoneOnAlert,
-                    Settings.Instance.TalkOnAlert, "Rare Mob",
-                    Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
-                    Settings.Instance.BeepOnAlert, MatchFullTextA, DiscordOnMatch: Settings.Instance.DiscordAlerts, FullName: fullmobname))
+                if (FindMatches(filters.globalAlert, matchmobname, settings.NoneOnAlert,
+                    settings.TalkOnAlert, "Rare Mob",
+                    settings.PlayOnAlert, settings.AlertAudioFile,
+                    settings.BeepOnAlert, MatchFullTextA, DiscordOnMatch: settings.DiscordAlerts, FullName: fullmobname))
                 {
                     alert = true;
                     si.isAlert = true;
@@ -178,7 +185,7 @@ namespace myseq
                 // email alerts will always match the full text,
                 // never match corpses
                 // will send a beep
-                if (FindMatches(filters.emailAlert, matchmobname, false, false, "", false, "", !si.isAlert && !si.isCaution && !si.isDanger && !si.isHunt, true, Settings.Instance.EmailAlerts, FullName: fullmobname))
+                if (FindMatches(filters.emailAlert, matchmobname, false, false, "", false, "", !si.isAlert && !si.isCaution && !si.isDanger && !si.isHunt, true, settings.EmailAlerts, FullName: fullmobname))
                 {
                     alert = true;
                     // Flag on map as an alert mob
@@ -188,10 +195,10 @@ namespace myseq
             // [Primary]
             // Acts like a hunt mob.
             if (filters.primaryItem.Count > 0 && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.primaryItem, primaryName, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Hunt Mob Primary",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                if (FindMatches(filters.primaryItem, primaryName, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Hunt Mob Primary",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH))
                 {
                     alert = true;
                     si.isHunt = true;
@@ -203,10 +210,10 @@ namespace myseq
             // [Offhand]
             // Acts like a hunt mob.
             if (filters.offhandItem.Count > 0 && (!si.isCorpse || CorpseAlerts))
-                if (FindMatches(filters.offhandItem, offhandName, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Hunt Mob",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                if (FindMatches(filters.offhandItem, offhandName, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Hunt Mob",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH))
                 {
                     alert = true;
                     si.isHunt = true;
@@ -226,19 +233,19 @@ namespace myseq
 
             // [hunt]
             if (filters.hunt.Count > 0)
-                if (FindMatches(filters.hunt, itemname, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Ground Item",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                if (FindMatches(filters.hunt, itemname, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Ground Item",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH))
                 {
                     alert = true;
                     gi.isHunt = true;
                 }
             if (filters.globalHunt.Count > 0 && !alert)
-                if (FindMatches(filters.globalHunt, itemname, Settings.Instance.NoneOnHunt,
-                    Settings.Instance.TalkOnHunt, "Ground Item",
-                    Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
-                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                if (FindMatches(filters.globalHunt, itemname, settings.NoneOnHunt,
+                    settings.TalkOnHunt, "Ground Item",
+                    settings.PlayOnHunt, settings.HuntAudioFile,
+                    settings.BeepOnHunt, MatchFullTextH))
                 {
                     alert = true;
                     gi.isHunt = true;
@@ -246,38 +253,38 @@ namespace myseq
 
             // [caution]
             if (filters.caution.Count > 0 && !alert)
-                if (FindMatches(filters.caution, itemname, Settings.Instance.NoneOnCaution,
-                    Settings.Instance.TalkOnCaution, "Ground Item",
-                    Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
-                    Settings.Instance.BeepOnCaution, MatchFullTextC))
+                if (FindMatches(filters.caution, itemname, settings.NoneOnCaution,
+                    settings.TalkOnCaution, "Ground Item",
+                    settings.PlayOnCaution, settings.CautionAudioFile,
+                    settings.BeepOnCaution, MatchFullTextC))
                 {
                     alert = true;
                     gi.isCaution = true;
                 }
             if (filters.globalCaution.Count > 0 && !alert)
-                if (FindMatches(filters.globalCaution, itemname, Settings.Instance.NoneOnCaution,
-                    Settings.Instance.TalkOnCaution, "Ground Item",
-                    Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
-                    Settings.Instance.BeepOnCaution, MatchFullTextC))
+                if (FindMatches(filters.globalCaution, itemname, settings.NoneOnCaution,
+                    settings.TalkOnCaution, "Ground Item",
+                    settings.PlayOnCaution, settings.CautionAudioFile,
+                    settings.BeepOnCaution, MatchFullTextC))
                 {
                     alert = true;
                     gi.isCaution = true;
                 }
             // [danger]
             if (filters.danger.Count > 0 && !alert)
-                if (FindMatches(filters.danger, itemname, Settings.Instance.NoneOnDanger,
-                    Settings.Instance.TalkOnDanger, "Ground Item",
-                    Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
-                    Settings.Instance.BeepOnDanger, MatchFullTextD))
+                if (FindMatches(filters.danger, itemname, settings.NoneOnDanger,
+                    settings.TalkOnDanger, "Ground Item",
+                    settings.PlayOnDanger, settings.DangerAudioFile,
+                    settings.BeepOnDanger, MatchFullTextD))
                 {
                     alert = true;
                     gi.isDanger = true;
                 }
             if (filters.globalDanger.Count > 0 && !alert)
-                if (FindMatches(filters.globalDanger, itemname, Settings.Instance.NoneOnDanger,
-                    Settings.Instance.TalkOnDanger, "Ground Item",
-                    Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
-                    Settings.Instance.BeepOnDanger, MatchFullTextD))
+                if (FindMatches(filters.globalDanger, itemname, settings.NoneOnDanger,
+                    settings.TalkOnDanger, "Ground Item",
+                    settings.PlayOnDanger, settings.DangerAudioFile,
+                    settings.BeepOnDanger, MatchFullTextD))
                 {
                     alert = true;
                     gi.isDanger = true;
@@ -285,19 +292,19 @@ namespace myseq
 
             // [rare]
             if (filters.alert.Count > 0 && !alert)
-                if (FindMatches(filters.alert, itemname, Settings.Instance.NoneOnAlert,
-                    Settings.Instance.TalkOnAlert, "Ground Item",
-                    Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
-                    Settings.Instance.BeepOnAlert, MatchFullTextA))
+                if (FindMatches(filters.alert, itemname, settings.NoneOnAlert,
+                    settings.TalkOnAlert, "Ground Item",
+                    settings.PlayOnAlert, settings.AlertAudioFile,
+                    settings.BeepOnAlert, MatchFullTextA))
                 {
                     alert = true;
                     gi.isAlert = true;
                 }
             if (filters.globalAlert.Count > 0 && !alert)
-                if (FindMatches(filters.globalAlert, itemname, Settings.Instance.NoneOnAlert,
-                    Settings.Instance.TalkOnAlert, "Ground Item",
-                    Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
-                    Settings.Instance.BeepOnAlert, MatchFullTextA))
+                if (FindMatches(filters.globalAlert, itemname, settings.NoneOnAlert,
+                    settings.TalkOnAlert, "Ground Item",
+                    settings.PlayOnAlert, settings.AlertAudioFile,
+                    settings.BeepOnAlert, MatchFullTextA))
                 {
                     alert = true;
                     gi.isAlert = true;
@@ -475,7 +482,7 @@ namespace myseq
 
         public void PlayAlertSound()
         {
-            switch (Settings.Instance.AlertSound)
+            switch (settings.AlertSound)
             {
                 case "Asterisk":
                     System.Media.SystemSounds.Asterisk.Play();

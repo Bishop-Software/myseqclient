@@ -9,8 +9,11 @@ namespace myseq
     {
         private readonly ToolStripMenuItem[] items;
 
-        public ServerMenu(Action connect, params ToolStripMenuItem[] items)
+        private readonly Settings settings;
+
+        public ServerMenu(Settings settings, Action connect, params ToolStripMenuItem[] items)
         {
+            this.settings = settings;
             this.items = items;
 
             for (int i = 0; i < items.Length; i++)
@@ -18,7 +21,7 @@ namespace myseq
                 int number = i + 1;
                 items[i].Click += (sender, e) =>
                 {
-                    Settings.Instance.CurrentIPAddress = number;
+                    settings.CurrentIPAddress = number;
                     Update();
                     connect();
                 };
@@ -30,15 +33,15 @@ namespace myseq
         {
             get
             {
-                int number = Settings.Instance.CurrentIPAddress;
+                int number = settings.CurrentIPAddress;
                 return number >= 1 && number <= items.Length ? Addresses[number - 1] : "";
             }
         }
 
-        private static string[] Addresses => new[]
+        private string[] Addresses => new[]
         {
-            Settings.Instance.IPAddress1, Settings.Instance.IPAddress2, Settings.Instance.IPAddress3,
-            Settings.Instance.IPAddress4, Settings.Instance.IPAddress5
+            settings.IPAddress1, settings.IPAddress2, settings.IPAddress3,
+            settings.IPAddress4, settings.IPAddress5
         };
 
         /// <summary>Shows the addresses in the settings and ticks the chosen one.</summary>
@@ -49,7 +52,7 @@ namespace myseq
             {
                 items[i].Text = addresses[i];
                 items[i].Enabled = items[i].Visible = addresses[i].Length > 0;
-                items[i].Checked = Settings.Instance.CurrentIPAddress == i + 1;
+                items[i].Checked = settings.CurrentIPAddress == i + 1;
             }
         }
     }

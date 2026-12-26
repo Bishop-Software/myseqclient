@@ -44,7 +44,7 @@ namespace MySEQ.Tests
 
         private void LoadMaps()
         {
-            var eq = new EQData();
+            var eq = new EQData(Settings.Instance);
             Assert.That(eq.zoneMap.loadMapInternal(Path.Combine(folder.Path, "missing.map")), Is.False);
             Assert.That(eq.zoneMap.loadLoYMapInternal(Path.Combine(folder.Path, "missing.txt")), Is.False);
             Assert.That(eq.zoneMap.loadLoYMapInternal(folder.Write("zone.txt", "L 1, 2, 3, 4, 5, 6, 0, 0, 0")), Is.True);
@@ -52,8 +52,8 @@ namespace MySEQ.Tests
 
         private static void SpawnTwiceAndKill()
         {
-            var timers = new MobsTimers();
-            timers.EnterMap(new EQMap { eq = new EQData { zoneMap = { shortname = "testzone" } } });
+            var timers = new MobsTimers(Settings.Instance);
+            timers.EnterMap(new EQMap { eq = new EQData(Settings.Instance) { zoneMap = { shortname = "testzone" } } });
             var mob = new SPAWNINFO { Name = "a_rat00", X = 10, Y = 20, Level = 5, Race = 36, Type = 1 };
             timers.Spawn(mob);
             timers.Spawn(mob);

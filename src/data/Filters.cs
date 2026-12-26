@@ -35,6 +35,13 @@ namespace myseq
     public class Filters
 
     {
+        private readonly Settings settings;
+
+        public Filters(Settings settings)
+        {
+            this.settings = settings;
+        }
+
 
         // keep global and zone alerts seperate, so can write them out easier
 
@@ -139,7 +146,7 @@ namespace myseq
 
                 string filterFile;
 
-                string filterDir = Settings.Instance.FilterDir;
+                string filterDir = settings.FilterDir;
 
 
 
@@ -336,7 +343,7 @@ namespace myseq
 
                 string filterFile;
 
-                string filterDir = Settings.Instance.FilterDir;
+                string filterDir = settings.FilterDir;
 
                 zoneName = zoneName.ToLower();
 
@@ -601,7 +608,7 @@ namespace myseq
 
                 string filterFile;
 
-                string filterDir = Settings.Instance.FilterDir;
+                string filterDir = settings.FilterDir;
 
 
 
@@ -966,7 +973,7 @@ namespace myseq
 
             string filterFile;
 
-            string filterDir = Settings.Instance.FilterDir;
+            string filterDir = settings.FilterDir;
 
 
 

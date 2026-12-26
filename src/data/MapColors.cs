@@ -53,20 +53,15 @@ namespace myseq
             }
         }
 
-        public static Color GetDistinctColor(Color curColor)
+        public static Pen GetDistinctColor(Pen curPen, Color backColor)
         {
-            return GetDistinctColor(curColor, Settings.Instance.BackColor);
-        }
-
-        public static Pen GetDistinctColor(Pen curPen)
-        {
-            curPen.Color = GetDistinctColor(curPen.Color, Settings.Instance.BackColor);
+            curPen.Color = GetDistinctColor(curPen.Color, backColor);
             return curPen;
         }
 
-        public static SolidBrush GetDistinctColor(SolidBrush curBrush)
+        public static SolidBrush GetDistinctColor(SolidBrush curBrush, Color backColor)
         {
-            curBrush.Color = GetDistinctColor(curBrush.Color, Settings.Instance.BackColor);
+            curBrush.Color = GetDistinctColor(curBrush.Color, backColor);
             return curBrush;
         }
     }

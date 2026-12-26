@@ -33,6 +33,7 @@ namespace MySEQ.Tests
             // The real constructor loads the user's settings, so build the form without running it.
             main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
+            Set("settings", Settings.Instance);
         }
 
         [TearDown]
@@ -90,7 +91,7 @@ namespace MySEQ.Tests
 
         private ListViewPanel StartSpawnList()
         {
-            main.SpawnList = new ListViewPanel(0);
+            main.SpawnList = new ListViewPanel(0, Settings.Instance);
             Call(main, "AddSpawnListColumns");
             Call(main, "LoadSpawnListWidths", ConfigFile);
             Assert.That(main.SpawnList.listView.Columns.Count, Is.EqualTo(Columns));
@@ -137,15 +138,15 @@ namespace MySEQ.Tests
         /// <summary>Clicks a menu item, changes the name it asks about, and returns the filter list after it is saved and loaded.</summary>
         private string[] AddFilter(Func<object> getOwner, string menuItem, string filterList, DialogResult answer = DialogResult.OK)
         {
-            using (main.SpawnList = new ListViewPanel(0))
-            using (main.SpawnTimerList = new ListViewPanel(1))
-            using (main.GroundItemList = new ListViewPanel(2))
+            using (main.SpawnList = new ListViewPanel(0, Settings.Instance))
+            using (main.SpawnTimerList = new ListViewPanel(1, Settings.Instance))
+            using (main.GroundItemList = new ListViewPanel(2, Settings.Instance))
             using (var delay = new System.Timers.Timer(60000))
             using (var typing = new System.Windows.Forms.Timer { Interval = 20 })
             {
-                main.filters = new Filters();
+                main.filters = new Filters(Settings.Instance);
                 main.curZone = "testzone";
-                Set("eq", new EQData());
+                Set("eq", new EQData(Settings.Instance));
                 Set("map", new EQMap());
                 Set("timDelayAlerts", delay);
                 Set("mobSearchBoxes", new MobSearchBox[0]);

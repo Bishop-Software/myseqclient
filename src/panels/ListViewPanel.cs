@@ -101,7 +101,10 @@ namespace myseq
 
         // if 0, it's the SpawnList, 1 SpawnTimerList, 2 GroundItemList
 
-        public ListViewPanel(int listType) {
+        private readonly Settings settings;
+
+        public ListViewPanel(int listType, Settings settings) {
+            this.settings = settings;
 
             this.ListType=listType; // 0 = spawn list, 1 = spawn timer list, 2 = ground spawn list
 
@@ -1050,7 +1053,7 @@ namespace myseq
 
             {
 
-                string searchURL = String.Format(Settings.Instance.SearchString, searchname);
+                string searchURL = String.Format(settings.SearchString, searchname);
 
                 System.Diagnostics.Process.Start(searchURL);
 
@@ -1096,7 +1099,7 @@ namespace myseq
         private void toolStriConcolor_Click(object sender, EventArgs e)
         {
             //mobname;
-            Settings.Instance.LevelOverride = moblevel;
+            settings.LevelOverride = moblevel;
             f1.gconLevel = moblevel;
             f1.gConBaseName = mobname;
         }

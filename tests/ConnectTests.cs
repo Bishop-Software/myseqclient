@@ -159,7 +159,7 @@ namespace MySEQ.Tests
             Settings.Instance.IPAddress1 = Settings.Instance.IPAddress2 = "";
             Settings.Instance.CurrentIPAddress = 0;
             Start();
-            using (var options = new frmOptions())
+            using (var options = new frmOptions(Settings.Instance))
             {
                 options.LoadSettings();
                 options.txtIPAddress1.Text = First;

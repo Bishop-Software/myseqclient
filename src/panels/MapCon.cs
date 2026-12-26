@@ -317,6 +317,11 @@ namespace myseq {
 
         public int UpdateTicks { get { return update_ticks; } set { update_ticks = value; } }
 
+        private Settings settings;
+
+        /// <summary>Set this before the map is drawn. The form designer needs a constructor without it.</summary>
+        public void UseSettings(Settings settings) => this.settings = settings;
+
         public MapCon() {
 
                
@@ -755,10 +760,10 @@ namespace myseq {
 
                 // Range Circle Checks
 
-                if (Settings.Instance.RangeCircle > 0)
+                if (settings.RangeCircle > 0)
                 {
 
-                    float rCircleRadius = Settings.Instance.RangeCircle;
+                    float rCircleRadius = settings.RangeCircle;
 
                     float upperRadius = rCircleRadius + (4 * SpawnSize);
 
@@ -790,7 +795,7 @@ namespace myseq {
 
 
 
-                    if ((Settings.Instance.ColorRangeCircle) && (sd > lowerRadius) && (sd < upperRadius))
+                    if ((settings.ColorRangeCircle) && (sd > lowerRadius) && (sd < upperRadius))
                     {
 
                         // changing range cirlce size
@@ -1305,7 +1310,7 @@ namespace myseq {
 
             // Calculate the Map Center
 
-            switch (Settings.Instance.FollowOption)
+            switch (settings.FollowOption)
 
             {
 
@@ -1361,7 +1366,7 @@ namespace myseq {
 
 
 
-            if (Settings.Instance.KeepCentered==false && Settings.Instance.FollowOption!=FollowOption.None)
+            if (settings.KeepCentered==false && settings.FollowOption!=FollowOption.None)
 
             {
 
@@ -1702,7 +1707,7 @@ namespace myseq {
 
 
 
-                        if (Settings.Instance.ShowTargetInfo)
+                        if (settings.ShowTargetInfo)
 
                         {
 
@@ -1769,7 +1774,7 @@ namespace myseq {
 
                 StringBuilder mobInfo = new StringBuilder();
 
-                if (Settings.Instance.SmallTargetInfo)
+                if (settings.SmallTargetInfo)
                 {
                     // small target window version
                     if (si.isMerc)
@@ -1900,7 +1905,7 @@ namespace myseq {
 
                 tableLayoutPanel1.ColumnStyles[0].SizeType = SizeType.Absolute;
 
-                if (Settings.Instance.ShowTargetInfo)
+                if (settings.ShowTargetInfo)
 
                 {
 
@@ -1914,15 +1919,15 @@ namespace myseq {
                             panel_width = (int)sc.Width;
                         else
                             panel_width = (int)sf.Width;
-                        tableLayoutPanel1.Width = panel_width + (Settings.Instance.SmallTargetInfo ? 40 : 10);
+                        tableLayoutPanel1.Width = panel_width + (settings.SmallTargetInfo ? 40 : 10);
 
-                        tableLayoutPanel1.ColumnStyles[0].Width = panel_width + (Settings.Instance.SmallTargetInfo ? 40 : 10);
+                        tableLayoutPanel1.ColumnStyles[0].Width = panel_width + (settings.SmallTargetInfo ? 40 : 10);
 
                         tableLayoutPanel1.RowStyles[1].SizeType = SizeType.Absolute;
 
                         tableLayoutPanel1.RowStyles[0].SizeType = SizeType.Absolute;
 
-                        tableLayoutPanel1.RowStyles[1].Height = (int)sf.Height + (Settings.Instance.SmallTargetInfo ? 11 : 17);
+                        tableLayoutPanel1.RowStyles[1].Height = (int)sf.Height + (settings.SmallTargetInfo ? 11 : 17);
 
                         tableLayoutPanel1.RowStyles[0].Height = (int)sc.Height + 7;
 
@@ -2228,7 +2233,7 @@ namespace myseq {
 
                 tableLayoutPanel1.ColumnStyles[0].SizeType = SizeType.Absolute;
 
-                if (Settings.Instance.ShowTargetInfo)
+                if (settings.ShowTargetInfo)
 
                 {
 
@@ -2324,7 +2329,7 @@ namespace myseq {
 
                 tableLayoutPanel1.ColumnStyles[0].SizeType = SizeType.Absolute;
 
-                if (Settings.Instance.ShowTargetInfo)
+                if (settings.ShowTargetInfo)
                 {
 
                     lblMobInfo.Visible = true;
@@ -2406,7 +2411,7 @@ namespace myseq {
 
                     // Clear Map
 
-                    bkgBuffer.Graphics.Clear(Settings.Instance.BackColor);
+                    bkgBuffer.Graphics.Clear(settings.BackColor);
 
 
 
@@ -2422,7 +2427,7 @@ namespace myseq {
 
                     // Set the Spawn Size
 
-                    if (SettingsSpawnSize != Settings.Instance.SpawnDrawSize)
+                    if (SettingsSpawnSize != settings.SpawnDrawSize)
                     {
                         SetSpawnSizes();
                     }
@@ -2495,7 +2500,7 @@ namespace myseq {
 
                         DrawSpawnTimers();
 
-                    if (Settings.Instance.SpawnDrawSize > 1)
+                    if (settings.SpawnDrawSize > 1)
 
                         bkgBuffer.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
@@ -2505,7 +2510,7 @@ namespace myseq {
                     
 
                     // Collect mob trails, every 8th pass - approx once every 1 sec
-                    if (Settings.Instance.CollectMobTrails)
+                    if (settings.CollectMobTrails)
                     {
                         if (collect_mobtrails_count > 8)
                         {
@@ -2553,9 +2558,9 @@ namespace myseq {
         {
 
 
-            bool PCCorpseDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterPlayerCorpses;
+            bool PCCorpseDepthFilter = settings.DepthFilter && settings.FilterPlayerCorpses;
 
-            bool NPCCorpseDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterNPCCorpses;
+            bool NPCCorpseDepthFilter = settings.DepthFilter && settings.FilterNPCCorpses;
 
 
             float x, y;
@@ -2594,7 +2599,7 @@ namespace myseq {
 
                             DrawRectangle(yellowPen, x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
 
-                            if (Settings.Instance.ShowPlayerCorpseNames && (sp.Name.Length > 0))
+                            if (settings.ShowPlayerCorpseNames && (sp.Name.Length > 0))
 
                                 DrawSpawnNames(textBrush, sp.Level.ToString() + ": " + sp.Name, sp.X, sp.Y);
 
@@ -2619,7 +2624,7 @@ namespace myseq {
 
                             DrawLine(cyanPen, x, y - drawOffset, x, y + drawOffset);
 
-                            if (Settings.Instance.ShowNPCCorpseNames && (sp.Name.Length > 0))
+                            if (settings.ShowNPCCorpseNames && (sp.Name.Length > 0))
 
                                 DrawSpawnNames(textBrush, sp.Level.ToString() + ": " + sp.Name, sp.X, sp.Y);
 
@@ -2644,17 +2649,17 @@ namespace myseq {
 
             uint playerSpawnID = eq.playerinfo.SpawnID;
 
-            int RangeCircle = Settings.Instance.RangeCircle;
+            int RangeCircle = settings.RangeCircle;
 
-            bool ShowTargetInfo = Settings.Instance.ShowTargetInfo;
+            bool ShowTargetInfo = settings.ShowTargetInfo;
 
-            bool NPCDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterNPCs;
+            bool NPCDepthFilter = settings.DepthFilter && settings.FilterNPCs;
 
-            bool PCDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterPlayers;
+            bool PCDepthFilter = settings.DepthFilter && settings.FilterPlayers;
 
-            bool PCCorpseDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterPlayerCorpses;
+            bool PCCorpseDepthFilter = settings.DepthFilter && settings.FilterPlayerCorpses;
 
-            bool NPCCorpseDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterNPCCorpses;
+            bool NPCCorpseDepthFilter = settings.DepthFilter && settings.FilterNPCCorpses;
 
             float x, y;
 
@@ -2700,7 +2705,7 @@ namespace myseq {
 
                 }
 
-                else if (Settings.Instance.ColorRangeCircle && RangeCircle > 0)
+                else if (settings.ColorRangeCircle && RangeCircle > 0)
                 {
 
                     // do checks for proximity alert
@@ -2710,7 +2715,7 @@ namespace myseq {
 
                         // if alertmob - use to identify mobs that are ok to do alerts
 
-                        int minlevel = Settings.Instance.MinAlertLevel;
+                        int minlevel = settings.MinAlertLevel;
 
                         if (minlevel == -1)
 
@@ -2719,7 +2724,7 @@ namespace myseq {
                         if (sp.Level >= minlevel)
                         {
 
-                            float rRange = Settings.Instance.RangeCircle;
+                            float rRange = settings.RangeCircle;
 
                             float rsRange = rRange * 1.1f;
 
@@ -2878,14 +2883,14 @@ namespace myseq {
 
                                     // Draw Other Players 
 
-                                    if ((Settings.Instance.ShowPVP) && ((Math.Abs(eq.playerinfo.Level - sp.Level) <= Settings.Instance.PVPLevels) || (Settings.Instance.PVPLevels == -1)))
+                                    if ((settings.ShowPVP) && ((Math.Abs(eq.playerinfo.Level - sp.Level) <= settings.PVPLevels) || (settings.PVPLevels == -1)))
                                     {
 
                                         FillTriangle(eq.conColors[sp.Level], x, y, SelectSizeOffset);
 
                                         DrawTriangle(PCBorder, x, y, SelectSizeOffset);
 
-                                        if (Settings.Instance.ShowPCNames && (sp.Name.Length > 0))
+                                        if (settings.ShowPCNames && (sp.Name.Length > 0))
                                         {
 
                                             DrawSpawnNames(textBrush, sp.Level.ToString() + ": " + sp.Name, sp.X, sp.Y);
@@ -2895,7 +2900,7 @@ namespace myseq {
                                         else
                                         {
 
-                                            if (Settings.Instance.ShowPVPLevel)
+                                            if (settings.ShowPVPLevel)
 
                                                 DrawSpawnNames(textBrush, sp.Level.ToString(), sp.X, sp.Y);
 
@@ -2904,7 +2909,7 @@ namespace myseq {
                                         if (flash)
                                         {
 
-                                            cPen = new Pen(MapColors.GetDistinctColor(Color.White));
+                                            cPen = new Pen(MapColors.GetDistinctColor(Color.White, settings.BackColor));
 
                                             DrawEllipse(cPen, x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
 
@@ -2948,7 +2953,7 @@ namespace myseq {
 
                                         }
 
-                                        if (Settings.Instance.ShowPCNames && (sp.Name.Length > 0))
+                                        if (settings.ShowPCNames && (sp.Name.Length > 0))
 
                                             DrawSpawnNames(textBrush, sp.Level.ToString() + ": " + sp.Name, sp.X, sp.Y);
 
@@ -2971,11 +2976,11 @@ namespace myseq {
                             {
                                 sp.filtered = false;
 
-                                if (Settings.Instance.ShowNPCNames && (sp.Name.Length > 0))
+                                if (settings.ShowNPCNames && (sp.Name.Length > 0))
 
                                     DrawSpawnNames(textBrush, sp.Level.ToString() + ": " + sp.Name, sp.X, sp.Y);
 
-                                else if ((Settings.Instance.ShowNPCLevels) && (sp.Name.Length > 0))
+                                else if ((settings.ShowNPCLevels) && (sp.Name.Length > 0))
 
                                     DrawSpawnNames(textBrush, sp.Level.ToString(), sp.X, sp.Y);
 
@@ -2988,7 +2993,7 @@ namespace myseq {
 
 
                                 // Draw NPCs
-                                if ((sp.isPet == true && !Settings.Instance.ShowPVP) || sp.isFamiliar || sp.isMount)
+                                if ((sp.isPet == true && !settings.ShowPVP) || sp.isFamiliar || sp.isMount)
                                 {
                                     FillEllipse(grayBrush, x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
                                 }
@@ -3041,7 +3046,7 @@ namespace myseq {
 
                         // Draw Ring around Lookup'ed Mobs
 
-                        if (sp.isLookup && (!sp.isCorpse || Settings.Instance.CorpseAlerts))
+                        if (sp.isLookup && (!sp.isCorpse || settings.CorpseAlerts))
                         {
                             if (!lookup_set)
                             {
@@ -3050,9 +3055,9 @@ namespace myseq {
 
                             DrawEllipse(whitePen, x - LookupRingOffset, y - LookupRingOffset, LookupRingSize, LookupRingSize);
 
-                            if (Settings.Instance.ShowLookupText)
+                            if (settings.ShowLookupText)
                             {
-                                if (Settings.Instance.ShowLookupNumber)
+                                if (settings.ShowLookupNumber)
                                     DrawSpawnNames(textBrush, sp.lookupNumber, sp.X, sp.Y);
                                 else
                                     DrawSpawnNames(textBrush, sp.Name, sp.X, sp.Y);
@@ -3152,12 +3157,12 @@ namespace myseq {
             // the goal is to create as few pens as possible at runtime for performance reasons
 
             // Always set up distinct colors.  But will only use map colors if not going with the few.
-            darkPen = MapColors.GetDistinctColor(new Pen(Color.Black));
-            lightPen = MapColors.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)));
+            darkPen = MapColors.GetDistinctColor(new Pen(Color.Black), settings.BackColor);
+            lightPen = MapColors.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)), settings.BackColor);
 
             drawPen = darkPen;
 
-            darkBrush = MapColors.GetDistinctColor(distinctBrush);
+            darkBrush = MapColors.GetDistinctColor(distinctBrush, settings.BackColor);
 
         }
 
@@ -3176,7 +3181,7 @@ namespace myseq {
                 if (eq.zoneMap.longname != "" && ((DrawOpts & DrawOptions.DrawMap) != DrawOptions.DrawNone))
 
                 {
-                    if (!Settings.Instance.DepthFilter || (Settings.Instance.DepthFilter && !Settings.Instance.FilterMapLines))
+                    if (!settings.DepthFilter || (settings.DepthFilter && !settings.FilterMapLines))
                     // No depth filtering
                     {
                             foreach (MapLine l in eq.zoneMap.GetLinesReadonly())
@@ -3235,7 +3240,7 @@ namespace myseq {
 
                                     if (!curValid && !lastValid)
                                     {
-                                        if (Settings.Instance.UseDynamicAlpha)
+                                        if (settings.UseDynamicAlpha)
                                         {
                                             DrawLine(l.fade_color, lastX, lastY, curX, curY);
                                         }
@@ -3292,11 +3297,11 @@ namespace myseq {
 
                     float sx,sy;
 
-                    int gridInterval = Settings.Instance.GridInterval;
+                    int gridInterval = settings.GridInterval;
 
-                    Color curGridColor = Settings.Instance.GridColor;
+                    Color curGridColor = settings.GridColor;
 
-                    Color curGridLabelColor = Settings.Instance.GridLabelColor;
+                    Color curGridLabelColor = settings.GridLabelColor;
 
                     if (curGridLabelColor != gridLabelColor)
 
@@ -3363,7 +3368,7 @@ namespace myseq {
                 {
 
                     // Draw Zone Text
-                    if (Settings.Instance.DepthFilter && Settings.Instance.FilterMapText)
+                    if (settings.DepthFilter && settings.FilterMapText)
                     {
                         // Depth Filter
                         float minZ = eq.playerinfo.Z - filterneg;
@@ -3437,19 +3442,19 @@ namespace myseq {
 
                 // Draw Range Circle
 
-                if (Settings.Instance.RangeCircle > 0) 
+                if (settings.RangeCircle > 0) 
 
                 {
 
-                    float rCircleRadius = Settings.Instance.RangeCircle * m_ratio;  
+                    float rCircleRadius = settings.RangeCircle * m_ratio;  
 
-                    if (Settings.Instance.ColorRangeCircle) 
+                    if (settings.ColorRangeCircle) 
 
                     {
 
-                        HatchStyle hs = (HatchStyle)Enum.Parse(typeof(HatchStyle), Settings.Instance.HatchIndex, true);
+                        HatchStyle hs = (HatchStyle)Enum.Parse(typeof(HatchStyle), settings.HatchIndex, true);
 
-                        HatchBrush hatchBrush = new HatchBrush(hs, Settings.Instance.RangeCircleColor,Color.Transparent);
+                        HatchBrush hatchBrush = new HatchBrush(hs, settings.RangeCircleColor,Color.Transparent);
 
                         FillEllipse(hatchBrush, playerx-rCircleRadius, playery-rCircleRadius, (rCircleRadius*2), (rCircleRadius*2));
 
@@ -3459,7 +3464,7 @@ namespace myseq {
 
                     // Draw Red V in the Range Circle
 
-                    if (Settings.Instance.DrawFoV && xHead >=0 && xHead < 512) 
+                    if (settings.DrawFoV && xHead >=0 && xHead < 512) 
 
                     {
 
@@ -3531,13 +3536,13 @@ namespace myseq {
 
                         if (flash)
 
-                            DrawEllipse(MapColors.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                            DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                     }
 
                     else
 
-                        DrawEllipse(MapColors.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                        DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                 }
 
@@ -3693,7 +3698,7 @@ namespace myseq {
 
                         // if depth filter on make adjustments to spawn points
 
-                    if (Settings.Instance.DepthFilter && Settings.Instance.FilterSpawnPoints)
+                    if (settings.DepthFilter && settings.FilterSpawnPoints)
                     {
 
 
@@ -3725,7 +3730,7 @@ namespace myseq {
 
                         DrawLine(pen, stX, stY - stOffset, stX, stY + stOffset);
 
-                        if ((Settings.Instance.SpawnCountdown) && (checkTimer > 0) && (checkTimer < 120))
+                        if ((settings.SpawnCountdown) && (checkTimer > 0) && (checkTimer < 120))
 
                             DrawSpawnNames(textBrush, checkTimer.ToString(), st.X, st.Y);
 
@@ -3770,7 +3775,7 @@ namespace myseq {
         public void DrawGroundItems(float pZ) 
 
         {
-            bool GroundItemDepthFilter = Settings.Instance.DepthFilter && Settings.Instance.FilterGroundItems;
+            bool GroundItemDepthFilter = settings.DepthFilter && settings.FilterGroundItems;
             
             try 
 
@@ -3957,7 +3962,7 @@ namespace myseq {
             DrawOptions DrawOpts = f1.DrawOpts;
 
             // if the autoexpand is not checked, scale is not at 100, then maintain the map scale
-            if (eq.zoneMap.longname.Length > 0 && mapPane != null && Settings.Instance.AutoExpand == false &&
+            if (eq.zoneMap.longname.Length > 0 && mapPane != null && settings.AutoExpand == false &&
                 mapPane.scale.Value != 100)
             {
                 float r_ratio = 1.0f;
@@ -3999,7 +4004,7 @@ namespace myseq {
                 ClearPan();
             }
 
-            else if (Settings.Instance.KeepCentered)
+            else if (settings.KeepCentered)
 
             {
                 ClearPan();
@@ -4136,7 +4141,7 @@ namespace myseq {
 
         private void SetSpawnSizes()
         {
-            SettingsSpawnSize = Settings.Instance.SpawnDrawSize;
+            SettingsSpawnSize = settings.SpawnDrawSize;
 
             SpawnSize = ((float)SettingsSpawnSize * 2.0f) - 1.0f;
 
@@ -4154,12 +4159,12 @@ namespace myseq {
 
         public void UpdatePCBorder()
         {
-            Color curPCBorder = Settings.Instance.PCBorderColor;
+            Color curPCBorder = settings.PCBorderColor;
 
             if (curPCBorder != PCBorder.Color)
             {
 
-                PCBorder = new Pen(new SolidBrush(Settings.Instance.PCBorderColor));
+                PCBorder = new Pen(new SolidBrush(settings.PCBorderColor));
 
             }
         }
@@ -4177,10 +4182,10 @@ namespace myseq {
             // If a spawn point is found at location, select the spawn point.
             // else if mob is found at current location, select that mobs spawn
             // point if it exists, otherwise select the mob.
-            if (Settings.Instance.RangeCircle > 0)
+            if (settings.RangeCircle > 0)
             {
 
-                float RangeCircleRadius = Settings.Instance.RangeCircle;
+                float RangeCircleRadius = settings.RangeCircle;
 
                 // Calc the proper loc for the mouse
 
@@ -4199,7 +4204,7 @@ namespace myseq {
 
                     // if double click in range circle, turn it on/off
 
-                    Settings.Instance.ColorRangeCircle = !Settings.Instance.ColorRangeCircle;
+                    settings.ColorRangeCircle = !settings.ColorRangeCircle;
 
                 }
             }

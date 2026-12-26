@@ -28,7 +28,7 @@ namespace MySEQ.Tests
             settings = new SettingsSnapshot();
             Settings.Instance.MapDir = Settings.Instance.CfgDir = Settings.Instance.LogDir =
                 Settings.Instance.FilterDir = Settings.Instance.TimerDir = folder.Path;
-            window = new frmOptions();
+            window = new frmOptions(Settings.Instance);
         }
 
         [TearDown]
@@ -229,7 +229,7 @@ namespace MySEQ.Tests
                 Settings.Instance.PVPLevels = 12;
                 Settings.Instance.AlertSound = "Beep";
                 Settings.Instance.HatchIndex = "Percent05";
-                using (var options = new frmOptions())
+                using (var options = new frmOptions(Settings.Instance))
                 {
                     Dictionary<string, object> before = AllSettings();
                     Dictionary<string, object> emailBefore = EmailSettings();

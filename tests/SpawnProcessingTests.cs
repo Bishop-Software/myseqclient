@@ -47,7 +47,7 @@ namespace MySEQ.Tests
             Settings.Instance.CfgDir = Settings.Instance.LogDir = Settings.Instance.TimerDir = folder.Path;
             Settings.Instance.SaveSpawnLogs = Settings.Instance.EmailAlerts = Settings.Instance.DiscordAlerts = false;
 
-            eq = new EQData();
+            eq = new EQData(Settings.Instance);
             eq.InitLookups();
             eq.alerts.LoadSpawnInfo();
             eq.playerinfo.Name = "Tester";
@@ -56,6 +56,7 @@ namespace MySEQ.Tests
             // The real constructor loads the user's settings, so build the form without running it.
             main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
+            SetPrivate(main, "settings", Settings.Instance);
             FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             levelBox.SetValue(main, Activator.CreateInstance(levelBox.FieldType));
             searchBoxes = Enumerable.Range(0, 6).Select(i => new ToolStripTextBox()).ToArray();
@@ -67,10 +68,10 @@ namespace MySEQ.Tests
             main.toolStripLookupBox5 = searchBoxes[5];
             eq.fillConColors(main);
 
-            filters = new Filters();
-            spawnList = new ListViewPanel(0);
+            filters = new Filters(Settings.Instance);
+            spawnList = new ListViewPanel(0, Settings.Instance);
             spawnList.listView.BackColor = Color.Black;
-            groundItemList = new ListViewPanel(2);
+            groundItemList = new ListViewPanel(2, Settings.Instance);
         }
 
         [TearDown]
