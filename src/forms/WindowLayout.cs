@@ -21,9 +21,40 @@ namespace myseq
             this.dockPanel = dockPanel;
         }
 
+        private static ThemeBase CreateTheme()
+        {
+            var theme = new VS2005Theme();
+            var font = new Font("Tahoma", 8.25F);
+
+            AutoHideStripSkin autoHide = theme.Skin.AutoHideStripSkin;
+            autoHide.TextFont = font;
+            autoHide.TabGradient.StartColor = SystemColors.ControlLightLight;
+
+            DockPaneStripSkin strip = theme.Skin.DockPaneStripSkin;
+            strip.TextFont = font;
+
+            TabGradient activeTab = strip.DocumentGradient.ActiveTabGradient;
+            activeTab.StartColor = SystemColors.ControlLight;
+            activeTab.EndColor = SystemColors.GradientInactiveCaption;
+
+            TabGradient inactiveCaption = strip.ToolWindowGradient.InactiveCaptionGradient;
+            inactiveCaption.StartColor = inactiveCaption.EndColor = SystemColors.ActiveBorder;
+            inactiveCaption.TextColor = SystemColors.ControlText;
+
+            return theme;
+        }
+
         /// <summary>Loads the panels from the first file that exists, or shows them in their default places.</summary>
         public void LoadPanels(params string[] files)
         {
+            // Keeps the arrows for docking a panel on the monitor in use. Otherwise their window covers all
+            // monitors, and the arrows can be off screen when the monitors have different scaling.
+            PatchController.EnablePerScreenDpi = true;
+
+            // This creates the window, so it comes after RestoreWindow. Before it, a maximized window would open at its normal size.
+            dockPanel.Theme = CreateTheme();
+            dockPanel.DocumentStyle = DocumentStyle.DockingMdi; // the main window is an MDI container
+
             string file = files.FirstOrDefault(File.Exists);
             if (file != null)
             {
