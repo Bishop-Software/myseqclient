@@ -110,6 +110,10 @@ namespace myseq
 
             InitializeComponent();
 
+            mnuContext.ImageScalingSize = Dpi.ToScreen(new Size(16, 16));
+            Icons.Set(mnuReloadZoneFilters, Icons.Refresh);
+            Icons.Set(mnuSearchAllakhazam, Icons.Search);
+
             //this.DoubleBuffered = true;
 
             this.SetStyle(ControlStyles.UserPaint, true);
@@ -440,8 +444,6 @@ namespace myseq
             // 
             this.toolStriConcolor.CheckOnClick = true;
             this.toolStriConcolor.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.toolStriConcolor.Image = global::myseq.Properties.Resources.BlackX;
-            this.toolStriConcolor.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.toolStriConcolor.Name = "toolStriConcolor";
             this.toolStriConcolor.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Alt | System.Windows.Forms.Keys.C)));
             this.toolStriConcolor.Size = new System.Drawing.Size(341, 22);
