@@ -1055,7 +1055,7 @@ namespace myseq
 
             if (!File.Exists(filename))
             {
-                LogLib.WriteLine("File not found loading " + filename + " in loadMap()");
+                LogLib.WriteLine("File not found loading " + filename + " in loadMap()", LogLevel.Info);
 
                 return false;
             }
@@ -1065,7 +1065,7 @@ namespace myseq
             catch (System.IO.FileNotFoundException)
             {
 
-                LogLib.WriteLine("File not found loading " + filename + " in loadMap()");
+                LogLib.WriteLine("File not found loading " + filename + " in loadMap()", LogLevel.Info);
 
                 return false;
 
@@ -1073,7 +1073,7 @@ namespace myseq
 
 
 
-            LogLib.WriteLine("Loading Zone Map (non LoY): " + filename);
+            LogLib.WriteLine("Loading Zone Map (non LoY): " + filename, LogLevel.Info);
 
 
 
@@ -1517,7 +1517,7 @@ namespace myseq
 
             if (!File.Exists(filename))
             {
-                LogLib.WriteLine("File not found loading " + filename + " in loadLoYMap");
+                LogLib.WriteLine("File not found loading " + filename + " in loadLoYMap", LogLevel.Info);
 
                 return false;
             }
@@ -1527,13 +1527,13 @@ namespace myseq
             catch (System.IO.FileNotFoundException)
             {
 
-                LogLib.WriteLine("File not found loading " + filename + " in loadLoYMap");
+                LogLib.WriteLine("File not found loading " + filename + " in loadLoYMap", LogLevel.Info);
 
                 return false;
 
             }
 
-            LogLib.WriteLine("Loading Zone Map (LoY): " + filename);
+            LogLib.WriteLine("Loading Zone Map (LoY): " + filename, LogLevel.Info);
 
 
 
