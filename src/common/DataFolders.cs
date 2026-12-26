@@ -7,9 +7,8 @@ namespace myseq
     public static class DataFolders
     {
         /// <summary>Uses the folders next to the program for those that are not set or do not exist.</summary>
-        public static void ReplaceMissing(string programFolder)
+        public static void ReplaceMissing(Settings s, string programFolder)
         {
-            Settings s = Settings.Instance;
             s.MapDir = ExistingFolder(s.MapDir, programFolder, "maps");
             s.FilterDir = ExistingFolder(s.FilterDir, programFolder, "filters");
             s.CfgDir = ExistingFolder(s.CfgDir, programFolder, "cfg");

@@ -349,7 +349,10 @@ namespace myseq
 
 
 
-		public frmOptions()  {
+        private readonly Settings settings;
+
+		public frmOptions(Settings settings)  {
+            this.settings = settings;
 
 			//
 
@@ -398,9 +401,9 @@ namespace myseq
                 lblSMTPPassword.Enabled = true;
                 lblSMTPUsername.Enabled = true;
             }
-            cmbHatch.SelectedText = Settings.Instance.HatchIndex;
+            cmbHatch.SelectedText = settings.HatchIndex;
 
-            cmbAlertSound.SelectedText = Settings.Instance.AlertSound;
+            cmbAlertSound.SelectedText = settings.AlertSound;
 
 		}
 
@@ -414,80 +417,80 @@ namespace myseq
         {
             undoChanges = RememberSettings();
 
-            if (Settings.Instance.OptionsWindowsLocation.X != 0 && Settings.Instance.OptionsWindowsLocation.Y != 0)
+            if (settings.OptionsWindowsLocation.X != 0 && settings.OptionsWindowsLocation.Y != 0)
             {
                 StartPosition = FormStartPosition.Manual;
-                Location = Settings.Instance.OptionsWindowsLocation;
-                Size = Settings.Instance.OptionsWindowsSize;
+                Location = settings.OptionsWindowsLocation;
+                Size = settings.OptionsWindowsSize;
             }
-            txtIPAddress1.Text = Settings.Instance.IPAddress1;
-            txtIPAddress2.Text = Settings.Instance.IPAddress2;
-            txtIPAddress3.Text = Settings.Instance.IPAddress3;
-            txtIPAddress4.Text = Settings.Instance.IPAddress4;
-            txtIPAddress5.Text = Settings.Instance.IPAddress5;
-            txtPortNo.Text = Settings.Instance.Port.ToString();
-            spnOverrideLevel.Value = Settings.Instance.LevelOverride;
-            spnUpdateDelay.Value = Settings.Instance.UpdateDelay;
-            chkSaveOnExit.Checked = Settings.Instance.SaveOnExit;
-            chkPrefixAlerts.Checked = Settings.Instance.PrefixStars;
-            chkAffixAlerts.Checked = Settings.Instance.AffixStars;       // affix
-            chkCorpsesAlerts.Checked = Settings.Instance.CorpseAlerts;
-            txtHuntPrefix.Text = Settings.Instance.HuntPrefix;
-            chkHuntMatchFull.Checked = Settings.Instance.MatchFullTextH;  //hunt
-            optHuntNone.Checked = Settings.Instance.NoneOnHunt;
-            optHuntBeep.Checked =  Settings.Instance.BeepOnHunt;
-            optHuntSpeak.Checked = Settings.Instance.TalkOnHunt;
-            optHuntPlay.Checked = Settings.Instance.PlayOnHunt;
-            txtHuntAudioFile.Text = Settings.Instance.HuntAudioFile;
-            txtCautionPrefix.Text = Settings.Instance.CautionPrefix;
-            chkCautionMatchFull.Checked = Settings.Instance.MatchFullTextC;  //Caution
-            optCautionNone.Checked = Settings.Instance.NoneOnCaution;
-            optCautionBeep.Checked = Settings.Instance.BeepOnCaution;
-            optCautionSpeak.Checked = Settings.Instance.TalkOnCaution;
-            optCautionPlay.Checked = Settings.Instance.PlayOnCaution;
-            txtCautionAudioFile.Text = Settings.Instance.CautionAudioFile;
-            txtDangerPrefix.Text = Settings.Instance.DangerPrefix;
-            chkDangerMatchFull.Checked = Settings.Instance.MatchFullTextD;  //danger
-            optDangerNone.Checked = Settings.Instance.NoneOnDanger;
-            optDangerBeep.Checked = Settings.Instance.BeepOnDanger;
-            optDangerSpeak.Checked = Settings.Instance.TalkOnDanger;
-            optDangerPlay.Checked = Settings.Instance.PlayOnDanger;
-            txtDangerAudioFile.Text = Settings.Instance.DangerAudioFile;
-            txtAlertPrefix.Text = Settings.Instance.AlertPrefix;
-            chkAlertMatchFull.Checked = Settings.Instance.MatchFullTextA;  //Rare
-            optAlertNone.Checked = Settings.Instance.NoneOnAlert;
-            optAlertBeep.Checked = Settings.Instance.BeepOnAlert;
-            optAlertSpeak.Checked = Settings.Instance.TalkOnAlert;
-            optAlertPlay.Checked = Settings.Instance.PlayOnAlert;
-            txtAlertAudioFile.Text = Settings.Instance.AlertAudioFile;
-            spnRangeCircle.Value = Settings.Instance.RangeCircle;
-            numMinAlertLevel.Value = Settings.Instance.MinAlertLevel;
-            spnSpawnSize.Value = Settings.Instance.SpawnDrawSize;
-            FadedLines.Value = Settings.Instance.FadedLines;
-            pvpLevels.Value = Settings.Instance.PVPLevels;
-            txtWindowName.Text = Settings.Instance.TitleBar.ToString();
-            txtSearchString.Text = Settings.Instance.SearchString.ToString();
-            picMapBackgroundColor.BackColor = Settings.Instance.BackColor;
-            picListBackgroundColor.BackColor = Settings.Instance.ListBackColor;
-            picGridColor.BackColor = Settings.Instance.GridColor;
-            picGridLabelColor.BackColor = Settings.Instance.GridLabelColor;
-            picRangeCircleColor.BackColor = Settings.Instance.RangeCircleColor;
-            picPlayerBorder.BackColor = Settings.Instance.PCBorderColor;
-            chkColorRangeCircle.Checked = Settings.Instance.ColorRangeCircle;
-            cmbAlertSound.SelectedItem = Settings.Instance.AlertSound;
-            cmbHatch.SelectedItem = Settings.Instance.HatchIndex;
-            chkDrawFoV.Checked = Settings.Instance.DrawFoV;
-            chkShowZoneName.Checked = Settings.Instance.ShowZoneName;
-            chkShowCharName.Checked = Settings.Instance.ShowCharName;
-            chkShowTargetInfo.Checked = Settings.Instance.ShowTargetInfo;
-            txtMapDir.Text = Settings.Instance.MapDir;
-            txtFilterDir.Text = Settings.Instance.FilterDir;
-            txtCfgDir.Text = Settings.Instance.CfgDir;
-            txtLogDir.Text = Settings.Instance.LogDir;
-            txtTimerDir.Text = Settings.Instance.TimerDir;
-            spnLogLevel.Value = (int)Settings.Instance.MaxLogLevel;
-            chkSelectSpawnList.Checked = Settings.Instance.AutoSelectSpawnList;
-            SetFgDrawOptions(Settings.Instance.DrawOptions);
+            txtIPAddress1.Text = settings.IPAddress1;
+            txtIPAddress2.Text = settings.IPAddress2;
+            txtIPAddress3.Text = settings.IPAddress3;
+            txtIPAddress4.Text = settings.IPAddress4;
+            txtIPAddress5.Text = settings.IPAddress5;
+            txtPortNo.Text = settings.Port.ToString();
+            spnOverrideLevel.Value = settings.LevelOverride;
+            spnUpdateDelay.Value = settings.UpdateDelay;
+            chkSaveOnExit.Checked = settings.SaveOnExit;
+            chkPrefixAlerts.Checked = settings.PrefixStars;
+            chkAffixAlerts.Checked = settings.AffixStars;       // affix
+            chkCorpsesAlerts.Checked = settings.CorpseAlerts;
+            txtHuntPrefix.Text = settings.HuntPrefix;
+            chkHuntMatchFull.Checked = settings.MatchFullTextH;  //hunt
+            optHuntNone.Checked = settings.NoneOnHunt;
+            optHuntBeep.Checked =  settings.BeepOnHunt;
+            optHuntSpeak.Checked = settings.TalkOnHunt;
+            optHuntPlay.Checked = settings.PlayOnHunt;
+            txtHuntAudioFile.Text = settings.HuntAudioFile;
+            txtCautionPrefix.Text = settings.CautionPrefix;
+            chkCautionMatchFull.Checked = settings.MatchFullTextC;  //Caution
+            optCautionNone.Checked = settings.NoneOnCaution;
+            optCautionBeep.Checked = settings.BeepOnCaution;
+            optCautionSpeak.Checked = settings.TalkOnCaution;
+            optCautionPlay.Checked = settings.PlayOnCaution;
+            txtCautionAudioFile.Text = settings.CautionAudioFile;
+            txtDangerPrefix.Text = settings.DangerPrefix;
+            chkDangerMatchFull.Checked = settings.MatchFullTextD;  //danger
+            optDangerNone.Checked = settings.NoneOnDanger;
+            optDangerBeep.Checked = settings.BeepOnDanger;
+            optDangerSpeak.Checked = settings.TalkOnDanger;
+            optDangerPlay.Checked = settings.PlayOnDanger;
+            txtDangerAudioFile.Text = settings.DangerAudioFile;
+            txtAlertPrefix.Text = settings.AlertPrefix;
+            chkAlertMatchFull.Checked = settings.MatchFullTextA;  //Rare
+            optAlertNone.Checked = settings.NoneOnAlert;
+            optAlertBeep.Checked = settings.BeepOnAlert;
+            optAlertSpeak.Checked = settings.TalkOnAlert;
+            optAlertPlay.Checked = settings.PlayOnAlert;
+            txtAlertAudioFile.Text = settings.AlertAudioFile;
+            spnRangeCircle.Value = settings.RangeCircle;
+            numMinAlertLevel.Value = settings.MinAlertLevel;
+            spnSpawnSize.Value = settings.SpawnDrawSize;
+            FadedLines.Value = settings.FadedLines;
+            pvpLevels.Value = settings.PVPLevels;
+            txtWindowName.Text = settings.TitleBar.ToString();
+            txtSearchString.Text = settings.SearchString.ToString();
+            picMapBackgroundColor.BackColor = settings.BackColor;
+            picListBackgroundColor.BackColor = settings.ListBackColor;
+            picGridColor.BackColor = settings.GridColor;
+            picGridLabelColor.BackColor = settings.GridLabelColor;
+            picRangeCircleColor.BackColor = settings.RangeCircleColor;
+            picPlayerBorder.BackColor = settings.PCBorderColor;
+            chkColorRangeCircle.Checked = settings.ColorRangeCircle;
+            cmbAlertSound.SelectedItem = settings.AlertSound;
+            cmbHatch.SelectedItem = settings.HatchIndex;
+            chkDrawFoV.Checked = settings.DrawFoV;
+            chkShowZoneName.Checked = settings.ShowZoneName;
+            chkShowCharName.Checked = settings.ShowCharName;
+            chkShowTargetInfo.Checked = settings.ShowTargetInfo;
+            txtMapDir.Text = settings.MapDir;
+            txtFilterDir.Text = settings.FilterDir;
+            txtCfgDir.Text = settings.CfgDir;
+            txtLogDir.Text = settings.LogDir;
+            txtTimerDir.Text = settings.TimerDir;
+            spnLogLevel.Value = (int)settings.MaxLogLevel;
+            chkSelectSpawnList.Checked = settings.AutoSelectSpawnList;
+            SetFgDrawOptions(settings.DrawOptions);
         }
 
         /// <summary>Drops every change made in the window. Call this when it was cancelled.</summary>
@@ -497,29 +500,29 @@ namespace myseq
         /// Some options are set as soon as they are changed, so that the map shows them straight away,
         /// and the test buttons use the email and Discord settings.
         /// </summary>
-        private static Action RememberSettings()
+        private Action RememberSettings()
         {
-            var listColor = Settings.Instance.ListBackColor;
-            var gridColor = Settings.Instance.GridColor;
-            var gridLabelColor = Settings.Instance.GridLabelColor;
-            var rangeCircleColor = Settings.Instance.RangeCircleColor;
-            string alertSound = Settings.Instance.AlertSound;
-            string hatch = Settings.Instance.HatchIndex;
-            int spawnSize = Settings.Instance.SpawnDrawSize;
-            int pvpLevels = Settings.Instance.PVPLevels;
+            var listColor = settings.ListBackColor;
+            var gridColor = settings.GridColor;
+            var gridLabelColor = settings.GridLabelColor;
+            var rangeCircleColor = settings.RangeCircleColor;
+            string alertSound = settings.AlertSound;
+            string hatch = settings.HatchIndex;
+            int spawnSize = settings.SpawnDrawSize;
+            int pvpLevels = settings.PVPLevels;
             string discordUrl = DiscordSettings.Instance.DiscordWebhookUrl;
             SMTPSettings email = SMTPSettings.Instance.Copy();
 
             return () =>
             {
-                Settings.Instance.ListBackColor = listColor;
-                Settings.Instance.GridColor = gridColor;
-                Settings.Instance.GridLabelColor = gridLabelColor;
-                Settings.Instance.RangeCircleColor = rangeCircleColor;
-                Settings.Instance.AlertSound = alertSound;
-                Settings.Instance.HatchIndex = hatch;
-                Settings.Instance.SpawnDrawSize = spawnSize;
-                Settings.Instance.PVPLevels = pvpLevels;
+                settings.ListBackColor = listColor;
+                settings.GridColor = gridColor;
+                settings.GridLabelColor = gridLabelColor;
+                settings.RangeCircleColor = rangeCircleColor;
+                settings.AlertSound = alertSound;
+                settings.HatchIndex = hatch;
+                settings.SpawnDrawSize = spawnSize;
+                settings.PVPLevels = pvpLevels;
                 DiscordSettings.Instance.DiscordWebhookUrl = discordUrl;
                 SMTPSettings.Instance = email;
             };
@@ -528,79 +531,79 @@ namespace myseq
         /// <summary>Copies what the window shows to the settings.</summary>
         public void SaveSettings()
         {
-            Settings.Instance.IPAddress1 = txtIPAddress1.Text;
-            Settings.Instance.IPAddress2 = txtIPAddress2.Text;
-            Settings.Instance.IPAddress3 = txtIPAddress3.Text;
-            Settings.Instance.IPAddress4 = txtIPAddress4.Text;
-            Settings.Instance.IPAddress5 = txtIPAddress5.Text;
+            settings.IPAddress1 = txtIPAddress1.Text;
+            settings.IPAddress2 = txtIPAddress2.Text;
+            settings.IPAddress3 = txtIPAddress3.Text;
+            settings.IPAddress4 = txtIPAddress4.Text;
+            settings.IPAddress5 = txtIPAddress5.Text;
             // Keep the old port when the new one can't be used
             if (int.TryParse(txtPortNo.Text, out int port) && port > 0 && port <= 65535)
-                Settings.Instance.Port = port;
-            Settings.Instance.LevelOverride = (int)spnOverrideLevel.Value;
-            Settings.Instance.SaveOnExit = chkSaveOnExit.Checked;
-            Settings.Instance.UpdateDelay = (int)spnUpdateDelay.Value;
-            Settings.Instance.CorpseAlerts = chkCorpsesAlerts.Checked;
-            Settings.Instance.BackColor = picMapBackgroundColor.BackColor;
-            Settings.Instance.PCBorderColor = picPlayerBorder.BackColor;
-            Settings.Instance.PrefixStars = chkPrefixAlerts.Checked;
-            Settings.Instance.AffixStars = chkAffixAlerts.Checked;
-            Settings.Instance.HuntPrefix = txtHuntPrefix.Text;
-            Settings.Instance.MatchFullTextH = chkHuntMatchFull.Checked;  //hunt
-            Settings.Instance.NoneOnHunt = optHuntNone.Checked;
-            Settings.Instance.BeepOnHunt = optHuntBeep.Checked;
-            Settings.Instance.TalkOnHunt = optHuntSpeak.Checked;
-            Settings.Instance.PlayOnHunt = optHuntPlay.Checked;
-            Settings.Instance.HuntAudioFile = txtHuntAudioFile.Text;
-            Settings.Instance.CautionPrefix = txtCautionPrefix.Text;
-            Settings.Instance.MatchFullTextC = chkCautionMatchFull.Checked;  //Caution
-            Settings.Instance.NoneOnCaution = optCautionNone.Checked;
-            Settings.Instance.BeepOnCaution = optCautionBeep.Checked;
-            Settings.Instance.TalkOnCaution = optCautionSpeak.Checked;
-            Settings.Instance.PlayOnCaution = optCautionPlay.Checked;
-            Settings.Instance.CautionAudioFile = txtCautionAudioFile.Text;
-            Settings.Instance.DangerPrefix = txtDangerPrefix.Text;
-            Settings.Instance.MatchFullTextD = chkDangerMatchFull.Checked;  //Caution
-            Settings.Instance.NoneOnDanger = optDangerNone.Checked;
-            Settings.Instance.BeepOnDanger = optDangerBeep.Checked;
-            Settings.Instance.TalkOnDanger = optDangerSpeak.Checked;
-            Settings.Instance.PlayOnDanger = optDangerPlay.Checked;
-            Settings.Instance.DangerAudioFile = txtDangerAudioFile.Text;
-            Settings.Instance.AlertPrefix = txtAlertPrefix.Text;
-            Settings.Instance.MatchFullTextA = chkAlertMatchFull.Checked;  //Rare
-            Settings.Instance.NoneOnAlert = optAlertNone.Checked;
-            Settings.Instance.BeepOnAlert = optAlertBeep.Checked;
-            Settings.Instance.TalkOnAlert = optAlertSpeak.Checked;
-            Settings.Instance.PlayOnAlert = optAlertPlay.Checked;
-            Settings.Instance.AlertAudioFile = txtAlertAudioFile.Text;
-            Settings.Instance.RangeCircle = (int)spnRangeCircle.Value;
-            Settings.Instance.DrawOptions = GetDrawOptions();
-            Settings.Instance.ShowTargetInfo = chkShowTargetInfo.Checked;
-            Settings.Instance.ShowZoneName = chkShowZoneName.Checked;
-            Settings.Instance.ShowCharName = chkShowCharName.Checked;
-            Settings.Instance.DrawFoV = chkDrawFoV.Checked;
-            Settings.Instance.ColorRangeCircle = chkColorRangeCircle.Checked;
+                settings.Port = port;
+            settings.LevelOverride = (int)spnOverrideLevel.Value;
+            settings.SaveOnExit = chkSaveOnExit.Checked;
+            settings.UpdateDelay = (int)spnUpdateDelay.Value;
+            settings.CorpseAlerts = chkCorpsesAlerts.Checked;
+            settings.BackColor = picMapBackgroundColor.BackColor;
+            settings.PCBorderColor = picPlayerBorder.BackColor;
+            settings.PrefixStars = chkPrefixAlerts.Checked;
+            settings.AffixStars = chkAffixAlerts.Checked;
+            settings.HuntPrefix = txtHuntPrefix.Text;
+            settings.MatchFullTextH = chkHuntMatchFull.Checked;  //hunt
+            settings.NoneOnHunt = optHuntNone.Checked;
+            settings.BeepOnHunt = optHuntBeep.Checked;
+            settings.TalkOnHunt = optHuntSpeak.Checked;
+            settings.PlayOnHunt = optHuntPlay.Checked;
+            settings.HuntAudioFile = txtHuntAudioFile.Text;
+            settings.CautionPrefix = txtCautionPrefix.Text;
+            settings.MatchFullTextC = chkCautionMatchFull.Checked;  //Caution
+            settings.NoneOnCaution = optCautionNone.Checked;
+            settings.BeepOnCaution = optCautionBeep.Checked;
+            settings.TalkOnCaution = optCautionSpeak.Checked;
+            settings.PlayOnCaution = optCautionPlay.Checked;
+            settings.CautionAudioFile = txtCautionAudioFile.Text;
+            settings.DangerPrefix = txtDangerPrefix.Text;
+            settings.MatchFullTextD = chkDangerMatchFull.Checked;  //Caution
+            settings.NoneOnDanger = optDangerNone.Checked;
+            settings.BeepOnDanger = optDangerBeep.Checked;
+            settings.TalkOnDanger = optDangerSpeak.Checked;
+            settings.PlayOnDanger = optDangerPlay.Checked;
+            settings.DangerAudioFile = txtDangerAudioFile.Text;
+            settings.AlertPrefix = txtAlertPrefix.Text;
+            settings.MatchFullTextA = chkAlertMatchFull.Checked;  //Rare
+            settings.NoneOnAlert = optAlertNone.Checked;
+            settings.BeepOnAlert = optAlertBeep.Checked;
+            settings.TalkOnAlert = optAlertSpeak.Checked;
+            settings.PlayOnAlert = optAlertPlay.Checked;
+            settings.AlertAudioFile = txtAlertAudioFile.Text;
+            settings.RangeCircle = (int)spnRangeCircle.Value;
+            settings.DrawOptions = GetDrawOptions();
+            settings.ShowTargetInfo = chkShowTargetInfo.Checked;
+            settings.ShowZoneName = chkShowZoneName.Checked;
+            settings.ShowCharName = chkShowCharName.Checked;
+            settings.DrawFoV = chkDrawFoV.Checked;
+            settings.ColorRangeCircle = chkColorRangeCircle.Checked;
             // Nothing is selected when the text typed is not in the list
             if (cmbAlertSound.SelectedItem != null)
-                Settings.Instance.AlertSound = cmbAlertSound.SelectedItem.ToString();
+                settings.AlertSound = cmbAlertSound.SelectedItem.ToString();
             if (cmbHatch.SelectedItem != null)
-                Settings.Instance.HatchIndex = cmbHatch.SelectedItem.ToString();
-            Settings.Instance.SpawnDrawSize = (int)spnSpawnSize.Value;
-            Settings.Instance.FadedLines = (int)FadedLines.Value;
-            Settings.Instance.PVPLevels = (int)pvpLevels.Value;
-            Settings.Instance.MinAlertLevel = (int)numMinAlertLevel.Value;
-            Settings.Instance.TitleBar = txtWindowName.Text;
-            Settings.Instance.SearchString = txtSearchString.Text;
-            Settings.Instance.MapDir = txtMapDir.Text;
-            Settings.Instance.FilterDir = txtFilterDir.Text;
-            Settings.Instance.CfgDir = txtCfgDir.Text;
-            Settings.Instance.LogDir = txtLogDir.Text;
-            Settings.Instance.TimerDir = txtTimerDir.Text;
-            Settings.Instance.AutoSelectSpawnList = chkSelectSpawnList.Checked;
-            Settings.Instance.OptionsWindowsLocation = Location;
-            Settings.Instance.OptionsWindowsSize = Size;
-            Settings.Instance.MaxLogLevel = (LogLevel)spnLogLevel.Value;
-            if (Settings.Instance.CurrentIPAddress == 0 && txtIPAddress1.Text.Length > 0)
-                Settings.Instance.CurrentIPAddress = 1;
+                settings.HatchIndex = cmbHatch.SelectedItem.ToString();
+            settings.SpawnDrawSize = (int)spnSpawnSize.Value;
+            settings.FadedLines = (int)FadedLines.Value;
+            settings.PVPLevels = (int)pvpLevels.Value;
+            settings.MinAlertLevel = (int)numMinAlertLevel.Value;
+            settings.TitleBar = txtWindowName.Text;
+            settings.SearchString = txtSearchString.Text;
+            settings.MapDir = txtMapDir.Text;
+            settings.FilterDir = txtFilterDir.Text;
+            settings.CfgDir = txtCfgDir.Text;
+            settings.LogDir = txtLogDir.Text;
+            settings.TimerDir = txtTimerDir.Text;
+            settings.AutoSelectSpawnList = chkSelectSpawnList.Checked;
+            settings.OptionsWindowsLocation = Location;
+            settings.OptionsWindowsSize = Size;
+            settings.MaxLogLevel = (LogLevel)spnLogLevel.Value;
+            if (settings.CurrentIPAddress == 0 && txtIPAddress1.Text.Length > 0)
+                settings.CurrentIPAddress = 1;
         }
 
 		/// <summary>
@@ -2571,7 +2574,7 @@ namespace myseq
 
 			{
 
-				Settings.Instance.ListBackColor = colorOptionPicker.Color;
+				settings.ListBackColor = colorOptionPicker.Color;
 
 				picListBackgroundColor.BackColor = colorOptionPicker.Color;
 
@@ -2591,7 +2594,7 @@ namespace myseq
 
 			{
 
-				Settings.Instance.GridColor = colorOptionPicker.Color;
+				settings.GridColor = colorOptionPicker.Color;
 
 				picGridColor.BackColor = colorOptionPicker.Color;
 
@@ -2613,7 +2616,7 @@ namespace myseq
 
 			{
 
-				Settings.Instance.RangeCircleColor  = colorOptionPicker.Color;
+				settings.RangeCircleColor  = colorOptionPicker.Color;
 
 				picRangeCircleColor.BackColor = colorOptionPicker.Color;
 
@@ -2629,7 +2632,7 @@ namespace myseq
 
 			this.fldrBrowser.Description = "Map Directory";
 
-            this.fldrBrowser.SelectedPath = Settings.Instance.MapDir;
+            this.fldrBrowser.SelectedPath = settings.MapDir;
 
 			fldrBrowser.ShowDialog();
 
@@ -2647,7 +2650,7 @@ namespace myseq
 
 			this.fldrBrowser.Description = "Config Directory";
 
-            this.fldrBrowser.SelectedPath = Settings.Instance.CfgDir;
+            this.fldrBrowser.SelectedPath = settings.CfgDir;
 
 			fldrBrowser.ShowDialog();
 
@@ -2665,7 +2668,7 @@ namespace myseq
 
             this.fldrBrowser.Description = "Filter Directory";
 
-            this.fldrBrowser.SelectedPath = Settings.Instance.FilterDir;
+            this.fldrBrowser.SelectedPath = settings.FilterDir;
 
 			fldrBrowser.ShowDialog();
 
@@ -2683,7 +2686,7 @@ namespace myseq
 
             this.fldrBrowser.Description = "Log Directory";
 
-            this.fldrBrowser.SelectedPath = Settings.Instance.LogDir;
+            this.fldrBrowser.SelectedPath = settings.LogDir;
 
 			fldrBrowser.ShowDialog();
 
@@ -2699,7 +2702,7 @@ namespace myseq
 
             this.fldrBrowser.Description = "Timers Directory";
 
-            this.fldrBrowser.SelectedPath = Settings.Instance.TimerDir;
+            this.fldrBrowser.SelectedPath = settings.TimerDir;
 
             fldrBrowser.ShowDialog();
 
@@ -2799,9 +2802,9 @@ namespace myseq
 
         {
 
-            Settings.Instance.AlertSound = cmbAlertSound.SelectedItem.ToString();
+            settings.AlertSound = cmbAlertSound.SelectedItem.ToString();
 
-            switch (Settings.Instance.AlertSound)
+            switch (settings.AlertSound)
 
             {
 
@@ -2851,7 +2854,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.HatchIndex = cmbHatch.SelectedItem.ToString();
+            settings.HatchIndex = cmbHatch.SelectedItem.ToString();
 
         }
 
@@ -2867,7 +2870,7 @@ namespace myseq
 
             {
 
-                Settings.Instance.GridLabelColor = colorOptionPicker.Color;
+                settings.GridLabelColor = colorOptionPicker.Color;
 
                 picGridLabelColor.BackColor = colorOptionPicker.Color;
 
@@ -2879,7 +2882,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.SpawnDrawSize = (int)this.spnSpawnSize.Value;
+            settings.SpawnDrawSize = (int)this.spnSpawnSize.Value;
 
         }
 
@@ -2887,7 +2890,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.PVPLevels = (int)this.pvpLevels.Value;
+            settings.PVPLevels = (int)this.pvpLevels.Value;
 
         }
 
@@ -2918,17 +2921,17 @@ namespace myseq
             if (this.textSMTPPassword.ToString().Length > 0 && this.textSMTPPassword.Text.ToString() != "Password:::1") {
                 SMTPSettings.Instance.SmtpPassword = this.textSMTPPassword.Text.ToString();
                 //char[] pass = this.textSMTPPassword.Text.ToCharArray();
-                //Settings.Instance.SmtpPassword.Clear();
+                //settings.SmtpPassword.Clear();
                 //foreach (char d in pass)
                 //{
-                //    Settings.Instance.SmtpPassword.AppendChar(d);
+                //    settings.SmtpPassword.AppendChar(d);
                 //}
                 //this.textSMTPPassword.Text = "Password:::1";
             }
 
             if (this.textSMTPPassword.ToString().Length == 0 && SMTPSettings.Instance.SmtpPassword.ToString().Length > 0)
                 SMTPSettings.Instance.SmtpPassword = "";
-                //Settings.Instance.SmtpPassword.Clear();
+                //settings.SmtpPassword.Clear();
             SMTPSettings.Instance.SmtpUsername = this.textSMTPUsername.Text.ToString();
             SMTPSettings.Instance.SmtpDomain = this.textBoxSMTPDomain.Text.ToString();
 

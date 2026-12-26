@@ -10,6 +10,8 @@ using System.Windows.Forms;
 
 using System.ComponentModel;
 
+using Structures;
+
 using WeifenLuo.WinFormsUI.Docking;
 
 using System.Text.RegularExpressions;
@@ -55,9 +57,10 @@ namespace myseq {
 
         private EQData eq = null;
 
-        public MapPane() {
+        public MapPane(Settings settings) {
 
             InitializeComponent();
+            mapCon.UseSettings(settings);
 
             
 

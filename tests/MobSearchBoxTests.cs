@@ -36,7 +36,8 @@ namespace MySEQ.Tests
             // The real constructor loads the user's settings, so only run the parts that build the toolbar.
             main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
-            eq = new EQData();
+            eq = new EQData(Settings.Instance);
+            Set("settings", Settings.Instance);
             Set("eq", eq);
             Call("InitializeComponent");
             typeof(frmMain).GetMethod("CreateMobSearchBoxes", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(main, null);
@@ -221,7 +222,7 @@ namespace MySEQ.Tests
         public void Reloading_filters_searches_again([Range(0, 5)] int box)
         {
             Settings.Instance.LogDir = folder.Path;
-            main.filters = new Filters();
+            main.filters = new Filters(Settings.Instance);
             main.curZone = "testzone";
             Set("map", new EQMap());
             Search(box, "rat");
@@ -246,8 +247,8 @@ namespace MySEQ.Tests
                 item.Visible = item == box; // so that none of them are cut off
             box.Enabled = true;
 
-            using (main.mapPane = new MapPane())
-            using (var list = new ListViewPanel(0))
+            using (main.mapPane = new MapPane(Settings.Instance))
+            using (var list = new ListViewPanel(0, Settings.Instance))
             using (var other = new TextBox())
             using (var window = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-3000, -3000), ShowInTaskbar = false })
             {

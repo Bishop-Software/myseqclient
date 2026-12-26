@@ -19,7 +19,7 @@ namespace MySEQ.Tests
             folder = new TempFolder();
             originalFilterDir = Settings.Instance.FilterDir;
             Settings.Instance.FilterDir = folder.Path;
-            filters = new Filters();
+            filters = new Filters(Settings.Instance);
         }
 
         [TearDown]
@@ -97,7 +97,7 @@ namespace MySEQ.Tests
             }
             filters.writeAlertFile(zone);
 
-            var read = new Filters();
+            var read = new Filters(Settings.Instance);
             read.ReadNewAlertFile(zone);
 
             Assert.That(All(read), Is.EqualTo(All(filters)));
@@ -138,7 +138,7 @@ namespace MySEQ.Tests
 
         private GroundItem See(string name)
         {
-            var eq = new EQData();
+            var eq = new EQData(Settings.Instance);
             eq.alerts.LoadSpawnInfo();
             var item = new SPAWNINFO();
             item.frombytes(new RecordBuilder(SPAWNINFO.PacketType.GroundItem).Name(name).Build(), 0);

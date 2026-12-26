@@ -12,6 +12,13 @@ namespace myseq
     /// </summary>
     public sealed class SettingMenu
     {
+        private readonly Settings settings;
+
+        public SettingMenu(Settings settings)
+        {
+            this.settings = settings;
+        }
+
         private readonly List<Action> updates = new List<Action>();
 
         /// <param name="setting">The name of an on/off property of Settings.</param>
@@ -19,19 +26,19 @@ namespace myseq
         public void Add(string setting, Action changed, params ToolStripMenuItem[] items)
         {
             PropertyInfo property = typeof(Settings).GetProperty(setting);
-            Add(() => (bool)property.GetValue(Settings.Instance), on => property.SetValue(Settings.Instance, on), changed, items);
+            Add(() => (bool)property.GetValue(settings), on => property.SetValue(settings, on), changed, items);
         }
 
         /// <param name="option">What the map draws when the items are ticked.</param>
         /// <param name="changed">Called after a click changed the setting. May be null.</param>
         public void Add(DrawOptions option, Action changed, params ToolStripMenuItem[] items)
         {
-            Add(() => (Settings.Instance.DrawOptions & option) != DrawOptions.DrawNone, on =>
+            Add(() => (settings.DrawOptions & option) != DrawOptions.DrawNone, on =>
             {
                 if (on)
-                    Settings.Instance.DrawOptions |= option;
+                    settings.DrawOptions |= option;
                 else
-                    Settings.Instance.DrawOptions &= ~option;
+                    settings.DrawOptions &= ~option;
             }, changed, items);
         }
 

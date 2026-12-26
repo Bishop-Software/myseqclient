@@ -10,6 +10,13 @@ namespace myseq
     /// <summary>The current zone's map: its name, lines, labels and bounds, and the code that loads them.</summary>
     public class ZoneMap
     {
+        private readonly Settings settings;
+
+        public ZoneMap(Settings settings)
+        {
+            this.settings = settings;
+        }
+
         public string longname = "";
         public string shortname = "";
 
@@ -718,7 +725,7 @@ namespace myseq
                 {
                     if (index2 > index && tex1.x == tex2.x && tex1.y == tex2.y && tex1.z == tex2.z && tex1.text != tex2.text)
                     {
-                        tex2.offset = tex1.offset + (int)(2.0f * Settings.Instance.MapLabelFontSize);
+                        tex2.offset = tex1.offset + (int)(2.0f * settings.MapLabelFontSize);
                     }
                     index2++;
                 }
@@ -749,24 +756,24 @@ namespace myseq
             Pen darkpen = new Pen(Color.Black);
             foreach (MapLine line in lines)
             {
-                if (Settings.Instance.ForceDistinct)
+                if (settings.ForceDistinct)
                 {
-                    line.draw_color = MapColors.GetDistinctColor(darkpen);
-                    line.fade_color = new Pen(Color.FromArgb((int)(Settings.Instance.FadedLines * 255 / 100), line.draw_color.Color));
+                    line.draw_color = MapColors.GetDistinctColor(darkpen, settings.BackColor);
+                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
                 }
                 else
                 {
-                    line.draw_color = MapColors.GetDistinctColor(new Pen(line.color.Color));
-                    line.fade_color = new Pen(Color.FromArgb((int)(Settings.Instance.FadedLines * 255 / 100), line.draw_color.Color));
+                    line.draw_color = MapColors.GetDistinctColor(new Pen(line.color.Color), settings.BackColor);
+                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
                 }
             }
             SolidBrush distinctbrush = new SolidBrush(Color.Black);
             foreach (MapText t in texts)
             {
-                if (Settings.Instance.ForceDistinctText)
-                    t.draw_color = MapColors.GetDistinctColor(distinctbrush);
+                if (settings.ForceDistinctText)
+                    t.draw_color = MapColors.GetDistinctColor(distinctbrush, settings.BackColor);
                 else
-                    t.draw_color = MapColors.GetDistinctColor(t.color);
+                    t.draw_color = MapColors.GetDistinctColor(t.color, settings.BackColor);
                 t.draw_pen = new Pen(t.draw_color.Color);
             }
         }

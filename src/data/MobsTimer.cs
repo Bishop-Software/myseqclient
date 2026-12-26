@@ -557,7 +557,7 @@ namespace myseq {
 
         // A true re-spawn has been detected        
 
-        public string ReSpawn(string name)
+        public string ReSpawn(string name, bool describe)
 
         {
 
@@ -651,7 +651,7 @@ namespace myseq {
 
                     this.SpawnTimer = (Diff.Hours * 3600) + (Diff.Minutes * 60) + Diff.Seconds;
 
-                    if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
+                    if (describe)
                     {
                         
                         string spawnTimer = String.Format("{0}:{1}:{2}", Diff.Hours.ToString("00"), Diff.Minutes.ToString("00"), Diff.Seconds.ToString("00"));
@@ -872,6 +872,13 @@ namespace myseq {
     public class MobsTimers 
 
     {
+        private readonly Settings settings;
+
+        public MobsTimers(Settings settings)
+        {
+            this.settings = settings;
+        }
+
 
         private Hashtable mobsTimer = new Hashtable();    // All spawns
 
@@ -1029,7 +1036,7 @@ namespace myseq {
 
             ResetAllTimers();
 
-            string timerpath = Settings.Instance.TimerDir;
+            string timerpath = settings.TimerDir;
 
             string timerfile = Path.Combine(timerpath,"spawns-" + mapName + ".txt");
 
@@ -1113,7 +1120,7 @@ namespace myseq {
 
                         mobsTimer.Add(si.ZoneSpawnLoc, st);
 
-                        if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
+                        if (settings.MaxLogLevel >= LogLevel.Debug)
                             SpawnTimerLog(String.Format("Added Spawn: {0} Name: {1}", si.SpawnLoc, si.Name));
 
                     }
@@ -1143,7 +1150,7 @@ namespace myseq {
 
                     if (st2 != null)
                     {
-                        log = st2.ReSpawn(si.Name);
+                        log = st2.ReSpawn(si.Name, settings.MaxLogLevel >= LogLevel.Debug);
                         // since we updated from st2, update st values
                         st.LastSpawnName = st2.LastSpawnName;
                         st.SpawnCount = st2.SpawnCount;
@@ -1158,10 +1165,10 @@ namespace myseq {
                     }
                     else
                     {
-                        log = st.ReSpawn(si.Name);
+                        log = st.ReSpawn(si.Name, settings.MaxLogLevel >= LogLevel.Debug);
                     }
 
-                    if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
+                    if (settings.MaxLogLevel >= LogLevel.Debug)
                     {
                         SpawnTimerLog(String.Format("Found Spawn: {0} Name: {1}", si.SpawnLoc, si.Name));
 
@@ -1206,7 +1213,7 @@ namespace myseq {
             try
             {
 
-                if ((Settings.Instance.SaveSpawnLogs) || (mapName.Length > 0))
+                if ((settings.SaveSpawnLogs) || (mapName.Length > 0))
                     LogSpawns(String.Format("[KILL] Loc: {0} Name: {1}", mob.SpawnLoc, mob.Name));
 
                 if (mobsTimer.ContainsKey(mob.ZoneSpawnLoc))
@@ -1226,7 +1233,7 @@ namespace myseq {
                         st2.NextSpawnStr = stold.NextSpawnStr;
                     }
 
-                    if (log != string.Empty && Settings.Instance.MaxLogLevel >= LogLevel.Debug)
+                    if (log != string.Empty && settings.MaxLogLevel >= LogLevel.Debug)
                     {
 
                         SpawnTimerLog(String.Format("Updating Kill Time for Spawn: {0} Name: {1} Killed: {2}", mob.SpawnLoc, mob.Name, log));
@@ -1317,13 +1324,13 @@ namespace myseq {
 
         {
 
-            if (Settings.Instance.MaxLogLevel < LogLevel.Debug)
+            if (settings.MaxLogLevel < LogLevel.Debug)
 
                 return;
 
 
 
-            string logpath = Settings.Instance.LogDir;
+            string logpath = settings.LogDir;
 
             string logfile = "SpawnTimer.txt";
 
@@ -1353,7 +1360,7 @@ namespace myseq {
 
 
 
-            if ((!Settings.Instance.SaveSpawnLogs) || (mapName.Length < 3))
+            if ((!settings.SaveSpawnLogs) || (mapName.Length < 3))
 
                 return;
 
@@ -1361,7 +1368,7 @@ namespace myseq {
 
             try
             {
-                string logpath = Settings.Instance.LogDir;
+                string logpath = settings.LogDir;
                 string logfile = String.Format("spawns-{0}-" + mapName + ".txt",DateTime.Now.ToString("MM-dd-yyyy"));
 
 
@@ -1396,7 +1403,7 @@ namespace myseq {
 
             
 
-            if ((!Settings.Instance.saveSpawnTimers) || (mapName.Length ==0))
+            if ((!settings.saveSpawnTimers) || (mapName.Length ==0))
 
                 return;
 
@@ -1410,7 +1417,7 @@ namespace myseq {
 
             {
 
-                string timerpath = Settings.Instance.TimerDir;
+                string timerpath = settings.TimerDir;
 
                 string timerfile = Path.Combine(timerpath,"spawns-" + mapName + ".txt");
 
@@ -1582,7 +1589,7 @@ namespace myseq {
             LogLib.WriteLine("Entering SaveTimers",LogLevel.Trace);
 
 
-            if ((!Settings.Instance.saveSpawnTimers) || (mapName.Length < 3))
+            if ((!settings.saveSpawnTimers) || (mapName.Length < 3))
             {
 
                 MustSave = false;
@@ -1596,7 +1603,7 @@ namespace myseq {
                 LastSaveTime = DateTime.Now;
 
                 // We are not saving timers for these zone.  If they exist, then delete them.
-                string timerpath = Settings.Instance.TimerDir;
+                string timerpath = settings.TimerDir;
 
                 if (!Directory.Exists(timerpath))
                 {
@@ -1652,7 +1659,7 @@ namespace myseq {
 
                     {
 
-                        string timerpath = Settings.Instance.TimerDir;
+                        string timerpath = settings.TimerDir;
 
                         if (!Directory.Exists(timerpath))
                         {

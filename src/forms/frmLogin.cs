@@ -11,8 +11,11 @@ namespace myseq
 {
     public partial class frmLogin : Form
     {
-        public frmLogin()
+        private readonly Settings settings;
+
+        public frmLogin(Settings settings)
         {
+            this.settings = settings;
             InitializeComponent();
             LoadSettings();
         }
@@ -37,19 +40,19 @@ namespace myseq
             {
                 SMTPSettings.Instance.SmtpPassword = this.textSMTPPassword.Text.ToString();
                 //char[] pass = this.textSMTPPassword.Text.ToCharArray();
-               // Settings.Instance.SmtpPassword.Clear();
+               // settings.SmtpPassword.Clear();
                 //foreach (char d in pass)
                 //{
-                //    Settings.Instance.SmtpPassword.AppendChar(d);
+                //    settings.SmtpPassword.AppendChar(d);
                 //}
                 //this.textSMTPPassword.Text = "Password:::1";
             }
 
             if (this.textSMTPPassword.Text.ToString().Length == 0)
                 SMTPSettings.Instance.SmtpPassword = "";
-                //Settings.Instance.SmtpPassword.Clear();
+                //settings.SmtpPassword.Clear();
 
-            Settings.Instance.EmailAlerts = !Settings.Instance.EmailAlerts;
+            settings.EmailAlerts = !settings.EmailAlerts;
 
         }
         private void LoadSettings()

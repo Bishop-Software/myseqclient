@@ -49,7 +49,7 @@ namespace myseq
 
         public string Version = typeof(frmMain).Assembly.GetName().Version.ToString(3);     
 
-        public Filters filters = new Filters();
+        public Filters filters;
 
         public string curZone = "map_pane";
 
@@ -61,13 +61,13 @@ namespace myseq
 
         public myseq.MapCon mapCon;
 
-        public myseq.MapPane mapPane = new MapPane();        
+        public myseq.MapPane mapPane;        
 
-        public myseq.ListViewPanel SpawnList = new ListViewPanel(0);
+        public myseq.ListViewPanel SpawnList;
 
-        public myseq.ListViewPanel SpawnTimerList = new ListViewPanel(1);
+        public myseq.ListViewPanel SpawnTimerList;
 
-        public myseq.ListViewPanel GroundItemList = new ListViewPanel(2);
+        public myseq.ListViewPanel GroundItemList;
 
         private EQData eq;
 
@@ -93,6 +93,8 @@ namespace myseq
 
         /// <summary>The folder with the settings files.</summary>
         private readonly string prefsFolder;
+
+        private readonly Settings settings;
 
         private WindowLayout layout;
         public int gLastconLevel = -1;
@@ -140,7 +142,7 @@ namespace myseq
             mapCon.Focus();
             ShowConnection(ConnectionState.Connecting, "Connecting...");
 
-            comm.ConnectToServer(address, Settings.Instance.Port, error =>
+            comm.ConnectToServer(address, settings.Port, error =>
             {
                 if (error == null)
                 {
@@ -180,13 +182,19 @@ namespace myseq
         public frmMain(string prefsFolder)
         {
             this.prefsFolder = prefsFolder;
+            settings = Settings.Instance;
+            filters = new Filters(settings);
+            mapPane = new MapPane(settings);
+            SpawnList = new ListViewPanel(0, settings);
+            SpawnTimerList = new ListViewPanel(1, settings);
+            GroundItemList = new ListViewPanel(2, settings);
             configIni = Path.Combine(prefsFolder, "config.ini");
 
             // This shuts up the error messages when running under a debugger
 
             Control.CheckForIllegalCrossThreadCalls = false;
 
-            eq = new EQData();
+            eq = new EQData(settings);
 
             comm = new EQCommunications(eq,this);
 
@@ -195,10 +203,10 @@ namespace myseq
             InitializeComponent();
             CreateMobSearchBoxes();
             CreateCharacterMenu();
-            serverMenu = new ServerMenu(Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
+            serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             CreateSettingMenu();
-            layout = new WindowLayout(this, dockPanel);
+            layout = new WindowLayout(this, dockPanel, settings);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
@@ -211,7 +219,7 @@ namespace myseq
             SMTPSettings.Instance.Load(Path.Combine(prefsFolder, "email.json"), OldPrefsFile("myseq.xml"));
             DiscordSettings.Instance.Load(Path.Combine(prefsFolder, "discord.json"), OldPrefsFile("discord.xml"));
             if (string.IsNullOrEmpty(DiscordSettings.Instance.DiscordWebhookUrl))
-                Settings.Instance.DiscordAlerts = false;
+                settings.DiscordAlerts = false;
             ShowDiscordAlerts();
 
             mapCon = mapPane.mapCon;
@@ -270,7 +278,7 @@ namespace myseq
                 Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml"),
                 Path.Combine(prefsFolder, "positions.xml"));
 
-            if (Settings.Instance.AlwaysOnTop)
+            if (settings.AlwaysOnTop)
             {
                 this.TopMost = true;
                 this.TopLevel = true;
@@ -289,7 +297,7 @@ namespace myseq
 
             eq.InitLookups();
 
-            timPackets.Interval = Settings.Instance.UpdateDelay;
+            timPackets.Interval = settings.UpdateDelay;
 
             // This is delay that stops emails and alert sounds right after zoning
             timDelayAlerts.Interval = 10000;
@@ -301,7 +309,7 @@ namespace myseq
 
             this.Text = BaseTitle;
 
-            if (Settings.Instance.AutoConnect)
+            if (settings.AutoConnect)
                 Connect(false);
 
         }
@@ -317,7 +325,7 @@ namespace myseq
 
         {
 
-            if (Settings.Instance.SaveOnExit)
+            if (settings.SaveOnExit)
             {
                 savePrefs();
             }
@@ -363,11 +371,11 @@ namespace myseq
         {
             this.Text = BaseTitle;
 
-            if (Settings.Instance.ShowZoneName && eq.zoneMap.longname.Length > 0 && eq.zoneMap.longname != "map_pane")
+            if (settings.ShowZoneName && eq.zoneMap.longname.Length > 0 && eq.zoneMap.longname != "map_pane")
 
                 this.Text += " - " + eq.zoneMap.longname; 
 
-            if (Settings.Instance.ShowCharName && eq.playerinfo != null && eq.playerinfo.Name.Length > 1)
+            if (settings.ShowCharName && eq.playerinfo != null && eq.playerinfo.Name.Length > 1)
 
                 this.Text += " - " + eq.playerinfo.Name;
 
@@ -379,36 +387,36 @@ namespace myseq
 
             //SetGridInterval();
 
-            Settings.Instance.Load(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
+            settings.Load(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
 
             // Always want these off on starting up.
 
-            Settings.Instance.CollectMobTrails = false;
+            settings.CollectMobTrails = false;
 
-            Settings.Instance.EmailAlerts = false;
+            settings.EmailAlerts = false;
 
-            Settings.Instance.DepthFilter = false;
+            settings.DepthFilter = false;
 
             SetGridInterval();
 
             layout.RestoreWindow();
 
-            if (Settings.Instance.TitleBar.ToString().Length > 0)
+            if (settings.TitleBar.ToString().Length > 0)
 
-                BaseTitle = Settings.Instance.TitleBar;
+                BaseTitle = settings.TitleBar;
 
             settingMenu.Update();
             UpdateConMenu();
             ShowDepthFilter();
-            SetFollowOption(Settings.Instance.FollowOption);
+            SetFollowOption(settings.FollowOption);
             ShowListGridLines();
-            if (!Settings.Instance.ShowListSearchBox)
+            if (!settings.ShowListSearchBox)
                 ShowListSearchBoxes();
             ShowBars();
 
-            if (Settings.Instance.CurrentIPAddress == 0 && Settings.Instance.IPAddress1.Length > 0)
+            if (settings.CurrentIPAddress == 0 && settings.IPAddress1.Length > 0)
 
-                Settings.Instance.CurrentIPAddress = 1;
+                settings.CurrentIPAddress = 1;
 
             serverMenu.Update();
 
@@ -417,19 +425,19 @@ namespace myseq
 
             // SpawnList
 
-            SpawnList.listView.BackColor = Settings.Instance.ListBackColor;
+            SpawnList.listView.BackColor = settings.ListBackColor;
 
-            SpawnTimerList.listView.BackColor = Settings.Instance.ListBackColor;
+            SpawnTimerList.listView.BackColor = settings.ListBackColor;
 
-            GroundItemList.listView.BackColor = Settings.Instance.ListBackColor;
+            GroundItemList.listView.BackColor = settings.ListBackColor;
 
-            LogLib.maxLogLevel = Settings.Instance.MaxLogLevel;
+            LogLib.maxLogLevel = settings.MaxLogLevel;
 
 
 
-            DataFolders.ReplaceMissing(AppDomain.CurrentDomain.BaseDirectory);
+            DataFolders.ReplaceMissing(settings, AppDomain.CurrentDomain.BaseDirectory);
 
-            DrawOpts = Settings.Instance.DrawOptions;
+            DrawOpts = settings.DrawOptions;
 
             timProcessTimers.Start();
 
@@ -437,53 +445,53 @@ namespace myseq
 
         private void AddSpawnListColumns()
         {
-            SpawnList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Level", Settings.Instance.c2w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Class", Settings.Instance.c3w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Primary", Settings.Instance.c3w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Offhand", Settings.Instance.c3w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Race", Settings.Instance.c4w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Owner", Settings.Instance.c4w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Last Name", Settings.Instance.c5w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Type", Settings.Instance.c6w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Invis", Settings.Instance.c7w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Run Speed", Settings.Instance.c8w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("SpawnID", Settings.Instance.c9w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("X", Settings.Instance.c11w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Y", Settings.Instance.c12w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
-            SpawnList.ColumnsAdd("Distance", Settings.Instance.c14w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Name", settings.c1w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Level", settings.c2w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Class", settings.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Primary", settings.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Offhand", settings.c3w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Race", settings.c4w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Owner", settings.c4w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Last Name", settings.c5w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Type", settings.c6w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Invis", settings.c7w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Run Speed", settings.c8w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("SpawnID", settings.c9w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Spawn Time", settings.c10w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("X", settings.c11w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Y", settings.c12w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Z", settings.c13w, HorizontalAlignment.Left);
+            SpawnList.ColumnsAdd("Distance", settings.c14w, HorizontalAlignment.Left);
         }
 
         private void AddSpawnTimerListColumns()
         {
-            SpawnTimerList.ColumnsAdd("Spawn Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Remain", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Interval", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Zone", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Count", Settings.Instance.c9w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Kill Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-            SpawnTimerList.ColumnsAdd("Next Spawn", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Spawn Name", settings.c1w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Remain", settings.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Interval", settings.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Zone", settings.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("X", settings.c12w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Y", settings.c11w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Z", settings.c13w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Count", settings.c9w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Spawn Time", settings.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Kill Time", settings.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Next Spawn", settings.c10w, HorizontalAlignment.Left);
         }
 
         private void AddGroundItemListColumns()
         {
-            GroundItemList.ColumnsAdd("Description", Settings.Instance.c1w, HorizontalAlignment.Left);
-            GroundItemList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-            GroundItemList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-            GroundItemList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
-            GroundItemList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
-            GroundItemList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Description", settings.c1w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Name", settings.c1w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Spawn Time", settings.c10w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("X", settings.c12w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Y", settings.c11w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Z", settings.c13w, HorizontalAlignment.Left);
         }
 
         private void SetFonts()
         {
-            Settings s = Settings.Instance;
+            Settings s = settings;
 
             try
             {
@@ -531,7 +539,7 @@ namespace myseq
 
             layout.RememberWindow();
 
-            Settings.Instance.Save(Path.Combine(prefsFolder, "settings.json"));
+            settings.Save(Path.Combine(prefsFolder, "settings.json"));
             SMTPSettings.Instance.Save(Path.Combine(prefsFolder, "email.json"));
             DiscordSettings.Instance.Save(Path.Combine(prefsFolder, "discord.json"));
             layout.SavePanels(Path.Combine(prefsFolder, "positions.xml"));
@@ -543,18 +551,18 @@ namespace myseq
         /// <summary>Connects the menu items that turn a setting on or off.</summary>
         private void CreateSettingMenu()
         {
-            settingMenu = new SettingMenu();
+            settingMenu = new SettingMenu(settings);
 
             // Panels and toolbars
-            settingMenu.Add(nameof(Settings.ShowMobList), () => ShowPanel(SpawnList, Settings.Instance.ShowMobList), mnuShowSpawnList);
-            settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, Settings.Instance.ShowMobListTimer), mnuShowSpawnListTimer);
-            settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, Settings.Instance.ShowGroundItemList), mnuShowGroundItemList);
+            settingMenu.Add(nameof(Settings.ShowMobList), () => ShowPanel(SpawnList, settings.ShowMobList), mnuShowSpawnList);
+            settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, settings.ShowMobListTimer), mnuShowSpawnListTimer);
+            settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
             settingMenu.Add(nameof(Settings.ShowMenuBar), ShowBars, mnuViewMenuBar, mnuShowMenuBar);
             settingMenu.Add(nameof(Settings.ShowStatusBar), ShowBars, mnuViewStatusBar);
             settingMenu.Add(nameof(Settings.ShowToolBar), ShowBars, mnuViewDepthFilterBar);
-            settingMenu.Add(nameof(Settings.AlwaysOnTop), () => TopMost = Settings.Instance.AlwaysOnTop, mnuAlwaysOnTop);
+            settingMenu.Add(nameof(Settings.AlwaysOnTop), () => TopMost = settings.AlwaysOnTop, mnuAlwaysOnTop);
 
             // Which spawns are listed and drawn
             settingMenu.Add(nameof(Settings.ShowNPCs), comm.UpdateHidden, mnuShowNPCs);
@@ -623,14 +631,14 @@ namespace myseq
         private void ShowListGridLines()
         {
             foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
-                list.listView.GridLines = Settings.Instance.ShowListGridLines;
+                list.listView.GridLines = settings.ShowListGridLines;
         }
 
         private void ShowListSearchBoxes()
         {
             foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
             {
-                if (Settings.Instance.ShowListSearchBox)
+                if (settings.ShowListSearchBox)
                     list.ShowSearchBox();
                 else
                     list.HideSearchBox();
@@ -639,14 +647,14 @@ namespace myseq
 
         private void ShowBars()
         {
-            mnuMainMenu.Visible = Settings.Instance.ShowMenuBar;
-            statusBarStrip.Visible = Settings.Instance.ShowStatusBar;
-            toolBarStrip.Visible = Settings.Instance.ShowToolBar;
+            mnuMainMenu.Visible = settings.ShowMenuBar;
+            statusBarStrip.Visible = settings.ShowStatusBar;
+            toolBarStrip.Visible = settings.ShowToolBar;
         }
 
         private void UpdateDrawOptions()
         {
-            DrawOpts = Settings.Instance.DrawOptions;
+            DrawOpts = settings.DrawOptions;
             RedrawMap();
         }
 
@@ -654,8 +662,8 @@ namespace myseq
 
         private void CreateMapLoader()
         {
-            maps = new MapLoader(map, eq);
-            mapLabels = new MapLabels(eq, maps);
+            maps = new MapLoader(map, eq, settings);
+            mapLabels = new MapLabels(eq, maps, settings);
         }
 
         private void frmMain_Move(object sender, EventArgs e) 
@@ -666,7 +674,7 @@ namespace myseq
 
             {
 
-                Settings.Instance.WindowsLocation = this.Location;
+                settings.WindowsLocation = this.Location;
 
             }
 
@@ -680,11 +688,11 @@ namespace myseq
 
             {
 
-                Settings.Instance.WindowsSize = this.Size;
+                settings.WindowsSize = this.Size;
 
             }
 
-            Settings.Instance.WindowState = this.WindowState;
+            settings.WindowState = this.WindowState;
 
             if (mapCon != null)
                 mapCon.ReAdjust();
@@ -703,7 +711,7 @@ namespace myseq
 
         {
 
-            DrawOpts = Settings.Instance.DrawOptions;
+            DrawOpts = settings.DrawOptions;
 
             comm.Tick();
             mapCon.Tick();
@@ -730,7 +738,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.ShowMobList = SpawnList.Visible;
+            settings.ShowMobList = SpawnList.Visible;
 
             this.mnuShowSpawnList.Checked = SpawnList.Visible;
 
@@ -740,7 +748,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.ShowMobListTimer = SpawnTimerList.Visible;
+            settings.ShowMobListTimer = SpawnTimerList.Visible;
 
             this.mnuShowSpawnListTimer.Checked = SpawnTimerList.Visible;
 
@@ -749,7 +757,7 @@ namespace myseq
         private void GroundItemList_VisibleChanged(object sender, System.EventArgs e)
         {
 
-            Settings.Instance.ShowGroundItemList = GroundItemList.Visible;
+            settings.ShowGroundItemList = GroundItemList.Visible;
 
             this.mnuShowGroundItemList.Checked = GroundItemList.Visible;
 
@@ -791,12 +799,12 @@ namespace myseq
                 curZone = zone.ToUpper();
                 toolStripShortName.Text = curZone;
                 mapPane.TabText = curZone.Length > 0
-                    ? new IniFile(Path.Combine(Settings.Instance.CfgDir, "Zones.ini")).ReadValue("Zones", curZone, curZone.ToLower())
+                    ? new IniFile(Path.Combine(settings.CfgDir, "Zones.ini")).ReadValue("Zones", curZone, curZone.ToLower())
                     : "map_pane";
 
                 // Turn off collecting mob trails anytime load a new map
                 mnuCollectMobTrails.Checked = false;
-                Settings.Instance.CollectMobTrails = false;
+                settings.CollectMobTrails = false;
 
                 // Start Delay for doing spawn alerts.  This stops sounds and emails.
                 timDelayAlerts.Start();
@@ -805,7 +813,7 @@ namespace myseq
                 // The depth filter is off unless it was turned on in this zone before
                 bool isZone = MapLoader.IsZone(zone);
                 bool depthFilter = isZone && new IniFile(configIni).ReadValue("Zones", curZone, "") == "1";
-                if (Settings.Instance.DepthFilter != depthFilter)
+                if (settings.DepthFilter != depthFilter)
                     ToggleDepthFilter();
 
                 eq.Zoning = !isZone;
@@ -886,15 +894,15 @@ namespace myseq
 
             mnuGridInterval1000.Checked = false;
 
-            if (Settings.Instance.GridInterval<=100)
+            if (settings.GridInterval<=100)
 
                 mnuGridInterval100.Checked = true;
 
-            else if (Settings.Instance.GridInterval<=250)
+            else if (settings.GridInterval<=250)
 
                 mnuGridInterval250.Checked = true;
 
-            else if (Settings.Instance.GridInterval<=500)
+            else if (settings.GridInterval<=500)
 
                 mnuGridInterval500.Checked = true;
 
@@ -1027,7 +1035,7 @@ namespace myseq
                 {
                     addMapTextToolStripMenuItem.Enabled = false;
                 }
-                if (Settings.Instance.ShowMenuBar)
+                if (settings.ShowMenuBar)
                 {
                     this.mnuShowMenuBar.Visible = false;
                 }
@@ -1042,7 +1050,7 @@ namespace myseq
 
         {
 
-            openFileDialog.InitialDirectory = Settings.Instance.MapDir;
+            openFileDialog.InitialDirectory = settings.MapDir;
 
             openFileDialog.Filter = "Map Files (*.map;*.txt)|*.map;*.txt|All Files (*.*)|*.*";
 
@@ -1095,7 +1103,7 @@ namespace myseq
 
         private void mnuOptions_Click(object sender, System.EventArgs e)
         {
-            using (frmOptions options = new frmOptions())
+            using (frmOptions options = new frmOptions(settings))
             {
                 options.LoadSettings();
 
@@ -1114,37 +1122,37 @@ namespace myseq
         /// <summary>Saves what was chosen in the options window and updates everything that uses it.</summary>
         private void ApplyOptions(frmOptions options)
         {
-            int updateDelay = Settings.Instance.UpdateDelay;
-            bool corpseAlerts = Settings.Instance.CorpseAlerts;
-            Color backColor = Settings.Instance.BackColor;
-            Color borderColor = Settings.Instance.PCBorderColor;
-            int fadedLines = Settings.Instance.FadedLines;
+            int updateDelay = settings.UpdateDelay;
+            bool corpseAlerts = settings.CorpseAlerts;
+            Color backColor = settings.BackColor;
+            Color borderColor = settings.PCBorderColor;
+            int fadedLines = settings.FadedLines;
 
             options.SaveSettings();
 
-            if (Settings.Instance.UpdateDelay != updateDelay)
+            if (settings.UpdateDelay != updateDelay)
             {
-                timPackets.Interval = Settings.Instance.UpdateDelay;
+                timPackets.Interval = settings.UpdateDelay;
                 SetUpdateSteps();
             }
 
-            if (Settings.Instance.CorpseAlerts != corpseAlerts)
+            if (settings.CorpseAlerts != corpseAlerts)
                 reloadAlertFiles();
 
-            if (Settings.Instance.BackColor != backColor || Settings.Instance.FadedLines != fadedLines)
+            if (settings.BackColor != backColor || settings.FadedLines != fadedLines)
                 resetMapPens();
 
-            if (Settings.Instance.PCBorderColor != borderColor && mapCon != null)
+            if (settings.PCBorderColor != borderColor && mapCon != null)
                 mapCon.UpdatePCBorder();
 
-            SpawnList.listView.BackColor = Settings.Instance.ListBackColor;
-            SpawnTimerList.listView.BackColor = Settings.Instance.ListBackColor;
-            GroundItemList.listView.BackColor = Settings.Instance.ListBackColor;
+            SpawnList.listView.BackColor = settings.ListBackColor;
+            SpawnTimerList.listView.BackColor = settings.ListBackColor;
+            GroundItemList.listView.BackColor = settings.ListBackColor;
 
-            if (Settings.Instance.TitleBar.ToString().Length > 0)
-                BaseTitle = Settings.Instance.TitleBar;
+            if (settings.TitleBar.ToString().Length > 0)
+                BaseTitle = settings.TitleBar;
 
-            DrawOpts = Settings.Instance.DrawOptions;
+            DrawOpts = settings.DrawOptions;
             settingMenu.Update();
             serverMenu.Update();
             if (eq != null)
@@ -1182,20 +1190,20 @@ namespace myseq
             {
                 // Remember the choice for this zone
                 Directory.CreateDirectory(Path.GetDirectoryName(configIni));
-                new IniFile(configIni).WriteValue("Zones", curZone, Settings.Instance.DepthFilter ? "1" : "0");
+                new IniFile(configIni).WriteValue("Zones", curZone, settings.DepthFilter ? "1" : "0");
             }
             catch (Exception ex) { LogLib.WriteLine("Error writing depth filter setting to ini file: ", ex); }
         }
 
         private void ToggleDepthFilter()
         {
-            Settings.Instance.DepthFilter = !Settings.Instance.DepthFilter;
+            settings.DepthFilter = !settings.DepthFilter;
             ShowDepthFilter();
         }
 
         private void ShowDepthFilter()
         {
-            bool on = Settings.Instance.DepthFilter;
+            bool on = settings.DepthFilter;
 
             mnuDepthFilter.Checked = mnuDepthFilter2.Checked = toolStripDepthFilterButton.Checked = on;
             toolStripDepthFilterButton.Image = on ? Properties.Resources.ExpandSpaceHS : Properties.Resources.ShrinkSpaceHS;
@@ -1220,7 +1228,7 @@ namespace myseq
 
             mnuGridInterval1000.Checked = sender.Equals(mnuGridInterval1000);
 
-            Settings.Instance.GridInterval = GridInterval();
+            settings.GridInterval = GridInterval();
 
             if (mapCon != null)
 
@@ -1236,10 +1244,10 @@ namespace myseq
 
             {
 
-                if (Settings.Instance.GridColor != colorPicker.Color)
+                if (settings.GridColor != colorPicker.Color)
 
                 {
-                    Settings.Instance.GridColor = colorPicker.Color;
+                    settings.GridColor = colorPicker.Color;
 
                     if (mapCon != null)
 
@@ -1257,10 +1265,10 @@ namespace myseq
             if(colorPicker.ShowDialog() != DialogResult.Cancel) 
 
             {
-                if (colorPicker.Color != Settings.Instance.BackColor)
+                if (colorPicker.Color != settings.BackColor)
                 {
 
-                    Settings.Instance.BackColor = colorPicker.Color;
+                    settings.BackColor = colorPicker.Color;
 
                     resetMapPens();
 
@@ -1274,7 +1282,7 @@ namespace myseq
 
         {
 
-            Settings.Instance.FollowOption = NewFollowOption;
+            settings.FollowOption = NewFollowOption;
 
             if (NewFollowOption == FollowOption.None)
             {
@@ -1409,9 +1417,9 @@ namespace myseq
             if (font == null)
                 return;
 
-            Settings.Instance.ListFontName = font.FontFamily.Name;
-            Settings.Instance.ListFontSize = font.Size;
-            Settings.Instance.ListFontStyle = font.Style;
+            settings.ListFontName = font.FontFamily.Name;
+            settings.ListFontSize = font.Size;
+            settings.ListFontStyle = font.Style;
             SetFonts();
             reloadAlertFiles();
         }
@@ -1435,13 +1443,13 @@ namespace myseq
 
             {
 
-                Settings.Instance.ListBackColor = colorPicker.Color;
+                settings.ListBackColor = colorPicker.Color;
 
-                SpawnList.listView.BackColor = Settings.Instance.ListBackColor;
+                SpawnList.listView.BackColor = settings.ListBackColor;
 
-                SpawnTimerList.listView.BackColor = Settings.Instance.ListBackColor;
+                SpawnTimerList.listView.BackColor = settings.ListBackColor;
 
-                GroundItemList.listView.BackColor = Settings.Instance.ListBackColor;
+                GroundItemList.listView.BackColor = settings.ListBackColor;
 
             }
 
@@ -1461,9 +1469,9 @@ namespace myseq
             if (font == null)
                 return;
 
-            Settings.Instance.TargetInfoFontName = font.FontFamily.Name;
-            Settings.Instance.TargetInfoFontSize = font.Size;
-            Settings.Instance.TargetInfoFontStyle = font.Style;
+            settings.TargetInfoFontName = font.FontFamily.Name;
+            settings.TargetInfoFontSize = font.Size;
+            settings.TargetInfoFontStyle = font.Style;
             SetFonts();
         }
 
@@ -1633,9 +1641,9 @@ namespace myseq
             if (font == null)
                 return;
 
-            Settings.Instance.MapLabelFontName = font.FontFamily.Name;
-            Settings.Instance.MapLabelFontSize = font.Size;
-            Settings.Instance.MapLabelFontStyle = font.Style;
+            settings.MapLabelFontName = font.FontFamily.Name;
+            settings.MapLabelFontSize = font.Size;
+            settings.MapLabelFontStyle = font.Style;
             SetFonts();
         }
 
@@ -1671,7 +1679,7 @@ namespace myseq
 
             {
 
-                Settings.Instance.GridLabelColor = colorPicker.Color;
+                settings.GridLabelColor = colorPicker.Color;
 
                 if (mapCon != null)
 
@@ -1686,9 +1694,9 @@ namespace myseq
             bool saved = mapLabels.Add(textToAdd, alertX, alertY, alertZ);
 
             // Without its layer the new label would be gone the next time the map loads
-            if (saved && maps.LabelFile.EndsWith("_3.txt") && !Settings.Instance.ShowLayer3)
+            if (saved && maps.LabelFile.EndsWith("_3.txt") && !settings.ShowLayer3)
             {
-                Settings.Instance.ShowLayer3 = true;
+                settings.ShowLayer3 = true;
                 settingMenu.Update();
                 ReloadMap();
             }
@@ -1764,9 +1772,9 @@ namespace myseq
 
         private void mnuCon_Click(object sender, EventArgs e)
         {
-            Settings.Instance.SoDCon = sender == mnuConSoD;
-            Settings.Instance.SoFCon = sender == mnuConSoF;
-            Settings.Instance.DefaultCon = sender == mnuConDefault;
+            settings.SoDCon = sender == mnuConSoD;
+            settings.SoFCon = sender == mnuConSoF;
+            settings.DefaultCon = sender == mnuConDefault;
             UpdateConMenu();
 
             eq.fillConColors(this);
@@ -1775,9 +1783,9 @@ namespace myseq
 
         private void UpdateConMenu()
         {
-            mnuConSoD.Checked = Settings.Instance.SoDCon;
-            mnuConSoF.Checked = Settings.Instance.SoFCon;
-            mnuConDefault.Checked = Settings.Instance.DefaultCon;
+            mnuConSoD.Checked = settings.SoDCon;
+            mnuConSoF.Checked = settings.SoFCon;
+            mnuConDefault.Checked = settings.DefaultCon;
         }
 
         private void mnuAddHuntFilter_Click(object sender, EventArgs e)
@@ -1843,7 +1851,7 @@ namespace myseq
             if (searchname.Length > 0)
             {
 
-                string searchURL = String.Format(Settings.Instance.SearchString, searchname);
+                string searchURL = String.Format(settings.SearchString, searchname);
 
                 System.Diagnostics.Process.Start(searchURL);
 
@@ -2166,11 +2174,11 @@ namespace myseq
 
         private void SetUpdateSteps()
         {
-            int update_steps = 1000 / Settings.Instance.UpdateDelay + 1;
+            int update_steps = 1000 / settings.UpdateDelay + 1;
             if (update_steps < 3)
                 update_steps = 3;
 
-            int update_ticks = 250 / Settings.Instance.UpdateDelay;
+            int update_ticks = 250 / settings.UpdateDelay;
             if (update_ticks < 1)
                 update_ticks = 1;
 
@@ -2233,10 +2241,10 @@ namespace myseq
 
         private void toolStripEmailAlerts_Click(object sender, EventArgs e)
         {
-            if (Settings.Instance.EmailAlerts == true)
+            if (settings.EmailAlerts == true)
             {
                 // turn off alerts
-                Settings.Instance.EmailAlerts = false;
+                settings.EmailAlerts = false;
             }
             else
             {
@@ -2257,7 +2265,7 @@ namespace myseq
                         return;
                     }
                     // Using network credentials, so no login prompt needed
-                    Settings.Instance.EmailAlerts = !Settings.Instance.EmailAlerts;
+                    settings.EmailAlerts = !settings.EmailAlerts;
                 }
                 else
                 {
@@ -2271,16 +2279,16 @@ namespace myseq
                     }
 
                     // Pop up username/password login screen for email
-                    frmLogin f4 = new frmLogin();
+                    frmLogin f4 = new frmLogin(settings);
                     f4.StartPosition = FormStartPosition.CenterScreen;
                     // the validation in the ShowDialog, will turn on alerts if passes and ok pushed.
                     f4.ShowDialog();
                 }
             }
             
-            this.toolStripEmailAlerts.Checked = Settings.Instance.EmailAlerts;
+            this.toolStripEmailAlerts.Checked = settings.EmailAlerts;
 
-            if (Settings.Instance.EmailAlerts)
+            if (settings.EmailAlerts)
             {
                 toolStripEmailAlerts.ToolTipText = "Disable Email Alerts";
                 if (filters.emailAlert.Count > 0)
@@ -2294,10 +2302,10 @@ namespace myseq
 
         private void toolStripDiscordAlerts_Click(object sender, EventArgs e)
         {
-            if (Settings.Instance.DiscordAlerts == true)
+            if (settings.DiscordAlerts == true)
             {
                 // turn off alerts
-                Settings.Instance.DiscordAlerts = false;
+                settings.DiscordAlerts = false;
             }
             else
             {
@@ -2307,7 +2315,7 @@ namespace myseq
                     MessageBox.Show("Set Discord Settings on the Discord tab in the\r\nOptions Dialog before enabling Discord alerts.", "Initial Discord Settings", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return;
                 }
-                Settings.Instance.DiscordAlerts = true;
+                settings.DiscordAlerts = true;
             }
 
             ShowDiscordAlerts();
@@ -2315,7 +2323,7 @@ namespace myseq
 
         private void ShowDiscordAlerts()
         {
-            bool on = Settings.Instance.DiscordAlerts;
+            bool on = settings.DiscordAlerts;
             toolStripDiscordAlerts.Checked = on;
             toolStripDiscordAlerts.ToolTipText = on ? "Disable Discord Alerts" : "Enable Discord Alerts";
         }
@@ -2357,7 +2365,7 @@ namespace myseq
 
         private void toolStripLevel_Leave(object sender, EventArgs e)
         {
-            string current = Settings.Instance.LevelOverride == -1 ? "Auto" : Settings.Instance.LevelOverride.ToString();
+            string current = settings.LevelOverride == -1 ? "Auto" : settings.LevelOverride.ToString();
             string text = toolStripLevel.Text.Trim();
 
             if (text == current || SetConLevel(text))
@@ -2378,7 +2386,7 @@ namespace myseq
 
             gConBaseName = "";
             gconLevel = level; // the next reply from the server updates the colors
-            Settings.Instance.LevelOverride = level;
+            settings.LevelOverride = level;
             return true;
         }
 

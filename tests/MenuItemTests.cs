@@ -242,7 +242,7 @@ namespace MySEQ.Tests
                 bool info = !Settings.Instance.ShowTargetInfo;
                 DrawOptions draw = Settings.Instance.DrawOptions
                     ^ (DrawOptions.GridLines | DrawOptions.SpawnTrails | DrawOptions.ZoneText | DrawOptions.SpawnTimers);
-                using (var options = new frmOptions())
+                using (var options = new frmOptions(Settings.Instance))
                 {
                     options.LoadSettings();
                     options.chkShowTargetInfo.Checked = info;

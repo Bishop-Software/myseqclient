@@ -141,7 +141,7 @@ namespace Structures
 
         public void Save(string filename)
         {
-            SettingsFile.Save(filename, Instance);
+            SettingsFile.Save(filename, this);
         }
 
         /// <param name="oldFilename">The file older versions used, for when there is no new one yet.</param>
@@ -1000,7 +1000,7 @@ namespace Structures
 
         public void Save(string filename)
         {
-            SettingsFile.Save(filename, Instance);
+            SettingsFile.Save(filename, this);
         }
 
         /// <param name="oldFilename">The file older versions used, for when there is no new one yet.</param>
@@ -1010,7 +1010,9 @@ namespace Structures
             if (!SettingsFile.Load(filename, oldFilename, loaded))
                 return;
 
-            Instance = loaded;
+            // Classes keep the settings they were given, so change this object instead of replacing it.
+            foreach (FieldInfo field in typeof(Settings).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                field.SetValue(this, field.GetValue(loaded));
         }
     }
 

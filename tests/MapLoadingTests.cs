@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using myseq;
 using NUnit.Framework;
+using Structures;
 
 namespace MySEQ.Tests
 {
@@ -16,7 +17,7 @@ namespace MySEQ.Tests
         public void SetUp()
         {
             folder = new TempFolder();
-            eq = new EQData();
+            eq = new EQData(Settings.Instance);
         }
 
         [TearDown]
@@ -123,7 +124,7 @@ namespace MySEQ.Tests
         [Test]
         public void Extents_grow_to_include_a_position_but_not_a_far_away_one()
         {
-            var map = new ZoneMap();
+            var map = new ZoneMap(Settings.Instance);
             map.ExpandTo(-1500, 1600);
             map.ExpandTo(1700, -1800);
             map.ExpandTo(0, 0);

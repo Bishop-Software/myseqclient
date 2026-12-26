@@ -14,10 +14,12 @@ namespace myseq
     {
         private readonly frmMain main;
         private readonly DockPanel dockPanel;
+        private readonly Settings settings;
 
-        public WindowLayout(frmMain main, DockPanel dockPanel)
+        public WindowLayout(frmMain main, DockPanel dockPanel, Settings settings)
         {
             this.main = main;
+            this.settings = settings;
             this.dockPanel = dockPanel;
         }
 
@@ -101,7 +103,7 @@ namespace myseq
         /// <summary>Puts the main window where the settings say it was.</summary>
         public void RestoreWindow()
         {
-            Settings s = Settings.Instance;
+            Settings s = settings;
 
             // The screen it was on may be gone
             if (s.WindowsPosition == FormStartPosition.Manual)
@@ -128,7 +130,7 @@ namespace myseq
             if (main.WindowState == FormWindowState.Minimized)
                 main.WindowState = FormWindowState.Normal;
 
-            Settings s = Settings.Instance;
+            Settings s = settings;
             s.WindowState = main.WindowState;
             s.WindowsPosition = FormStartPosition.Manual;
 
@@ -150,9 +152,9 @@ namespace myseq
             }
         }
 
-        private static void MoveWindowOnScreen()
+        private void MoveWindowOnScreen()
         {
-            Settings s = Settings.Instance;
+            Settings s = settings;
             if (!IsOnScreen(s.WindowsLocation, s.WindowsSize))
             {
                 s.WindowsLocation = new Point(20, 20);

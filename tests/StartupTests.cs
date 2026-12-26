@@ -270,7 +270,7 @@ namespace MySEQ.Tests
             Settings s = Settings.Instance;
             s.MapDir = s.FilterDir = s.CfgDir = s.LogDir = set ? Path.Combine(folder.Path, "gone") : "";
 
-            DataFolders.ReplaceMissing(prefs.Path);
+            DataFolders.ReplaceMissing(Settings.Instance, prefs.Path);
 
             Assert.That(new[] { s.MapDir, s.FilterDir, s.CfgDir, s.LogDir, s.TimerDir }, Is.EqualTo(new[]
             {

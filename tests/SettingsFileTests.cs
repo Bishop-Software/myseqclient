@@ -75,14 +75,15 @@ namespace MySEQ.Tests
         public void Missing_unknown_and_invalid_settings_do_not_affect_the_others()
         {
             Settings original = Settings.Instance;
+            Settings.Instance = null; // the next use creates a new one
             try
             {
                 string file = folder.Write("settings.json", "{ \"somethingElse\": [1], \"port\": \"not a number\", \"backColor\": 5.5,",
                     "\"windowState\": \"Sideways\", \"ipAddress1\": null, \"Title\": \"2020-01-02T03:04:05Z\", \"rangeCircle\": 321 }");
-                Settings.Instance.Load(file, folder.File("none.xml"));
-
                 Settings s = Settings.Instance;
-                Assert.That(s, Is.Not.SameAs(original));
+                s.Load(file, folder.File("none.xml"));
+
+                Assert.That(Settings.Instance, Is.SameAs(s), "classes keep the settings they were given");
                 Assert.That(s.Port, Is.EqualTo(5555));
                 Assert.That(s.BackColor, Is.EqualTo(System.Drawing.Color.Black));
                 Assert.That(s.WindowState, Is.EqualTo(System.Windows.Forms.FormWindowState.Normal));
