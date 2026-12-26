@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
@@ -423,6 +424,47 @@ namespace MySEQ.Tests
             FilterList(list).Add("Bo`bark");
             Send(Spawn(7, "Bo`bark00"));
             Assert.That(Flag(Mob(7), flag), Is.True);
+        }
+
+        [TestCase("alert", true, true)]
+        [TestCase("globalAlert", true, true)]
+        [TestCase("alert", false, false)]
+        [TestCase("globalAlert", false, false)]
+        public void Rare_mobs_on_either_list_send_a_discord_alert_when_it_is_on(string list, bool discordOn, bool sends)
+        {
+            string url = DiscordSettings.Instance.DiscordWebhookUrl;
+            LogLevel level = LogLib.maxLogLevel;
+            try
+            {
+                // Not a webhook address, so the attempt fails without using the network and is logged.
+                DiscordSettings.Instance.DiscordWebhookUrl = "not a webhook";
+                LogLib.maxLogLevel = LogLevel.Error;
+                Settings.Instance.DiscordAlerts = discordOn;
+                Settings.Instance.NoneOnAlert = Settings.Instance.TalkOnAlert = Settings.Instance.PlayOnAlert = Settings.Instance.BeepOnAlert = false;
+                eq.alerts.EnablePlayAlerts();
+                FilterList(list).Add("Fippy");
+
+                Send(Spawn(1, "Fippy_Darkpaw00"));
+
+                // The alert is sent on its own thread.
+                Assert.That(SpinWait.SpinUntil(DiscordWasTried, sends ? 10000 : 300), Is.EqualTo(sends));
+            }
+            finally
+            {
+                LogLib.maxLogLevel = level;
+                DiscordSettings.Instance.DiscordWebhookUrl = url;
+            }
+        }
+
+        private bool DiscordWasTried()
+        {
+            Thread.Sleep(10);
+            try
+            {
+                return Directory.GetFiles(folder.Path, DateTime.Now.ToString("MM-dd-yyyy") + ".txt")
+                    .Any(f => File.ReadAllText(f).Contains("Error sending Discord alert"));
+            }
+            catch (IOException) { return false; } // still being written
         }
 
         [Test]
