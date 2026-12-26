@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MySEQ.client", "MySEQ.client.csproj", "{874224EA-A207-4C8A-8BB4-76F473680C8F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MySEQ.client", "MySEQ.client.csproj", "{874224EA-A207-4C8A-8BB4-76F473680C8F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MySEQ.Tests", "tests\MySEQ.Tests.csproj", "{5B1D0F5E-6C0E-4C52-9E0B-3A4E2B7E6F11}"
 EndProject

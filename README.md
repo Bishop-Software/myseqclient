@@ -41,10 +41,10 @@ You need Visual Studio 2022 or its Build Tools, with MSBuild. Run these from the
 
 ```powershell
 msbuild MySEQ.client.sln -t:Restore -p:Configuration=Debug -p:Platform=x86
-msbuild MySEQ.client.sln -v:minimal -p:Configuration=Debug -p:Platform=x86 -p:RunCodeAnalysis=false -p:OutputPath=bin/Debug/
+msbuild MySEQ.client.sln -v:minimal -p:Configuration=Debug -p:Platform=x86
 ```
 
-The program is then in `bin\Debug`. Always pass `OutputPath`, because the build otherwise writes outside the repository. Only x86 is supported.
+The program is then in `bin\Debug`. Only x86 is supported.
 
 ## Test
 
