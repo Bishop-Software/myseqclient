@@ -356,6 +356,36 @@ namespace MySEQ.Tests
             }
         }
 
+        [TestCase(DialogResult.Yes)]
+        [TestCase(DialogResult.No)]
+        public void Saving_a_label_turns_on_the_layer_it_is_in(DialogResult answer)
+        {
+            Settings.Instance.ShowLayer3 = false;
+            Zone("qeynos");
+            using (var boxes = new MessageBoxes(main, answer))
+            using (var timer = new System.Windows.Forms.Timer { Interval = 30 })
+            {
+                timer.Tick += (sender, e) =>
+                {
+                    foreach (frmAddMapText window in Application.OpenForms.OfType<frmAddMapText>())
+                        window.DialogResult = DialogResult.OK;
+                };
+                timer.Start();
+                main.addMapText("Bank");
+                Assert.That(boxes.Count, Is.EqualTo(1));
+            }
+
+            bool saved = answer == DialogResult.Yes;
+            Assert.That(Settings.Instance.ShowLayer3, Is.EqualTo(saved));
+            Assert.That(((ToolStripMenuItem)Get("mnuShowLayer3")).Checked, Is.EqualTo(saved));
+            Assert.That(Labels().Contains("Bank"), Is.EqualTo(saved));
+            Assert.That(Labels().Contains("label_3"), Is.EqualTo(saved));
+
+            Zone("nomap");
+            Zone("qeynos");
+            Assert.That(Labels().Contains("Bank"), Is.EqualTo(saved));
+        }
+
         [Test]
         public void A_label_file_that_does_not_exist_is_created()
         {

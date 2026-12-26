@@ -38,6 +38,9 @@ namespace myseq
 
     public class EQData
     {
+        /// <summary>The highest level the server can send.</summary>
+        public const int MaxLevel = 255;
+
 
         // player details
 
@@ -1731,8 +1734,8 @@ namespace myseq
                             int diff = playerinfo.Level - si.Level;
                             f1.gconLevel -= diff;
                         }
-                        if (f1.gconLevel > 105)
-                            f1.gconLevel = 105;
+                        if (f1.gconLevel > MaxLevel)
+                            f1.gconLevel = MaxLevel;
                         if (f1.gconLevel < 1)
                             f1.gconLevel = -1;
                         if (f1.gconLevel == -1)

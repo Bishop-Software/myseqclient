@@ -212,6 +212,9 @@ namespace myseq
 
             SMTPSettings.Instance.Load(PrefsFile("myseq.xml"));
             DiscordSettings.Instance.Load(PrefsFile("discord.xml"));
+            if (string.IsNullOrEmpty(DiscordSettings.Instance.DiscordWebhookUrl))
+                Settings.Instance.DiscordAlerts = false;
+            ShowDiscordAlerts();
 
             mapCon = mapPane.mapCon;
             
@@ -385,8 +388,6 @@ namespace myseq
             Settings.Instance.CollectMobTrails = false;
 
             Settings.Instance.EmailAlerts = false;
-
-            Settings.Instance.DiscordAlerts = false;
 
             Settings.Instance.DepthFilter = false;
 
@@ -1683,7 +1684,18 @@ namespace myseq
 
         }
 
-        public void addMapText(string textToAdd) => mapLabels.Add(textToAdd, alertX, alertY, alertZ);
+        public void addMapText(string textToAdd)
+        {
+            bool saved = mapLabels.Add(textToAdd, alertX, alertY, alertZ);
+
+            // Without its layer the new label would be gone the next time the map loads
+            if (saved && maps.LabelFile.EndsWith("_3.txt") && !Settings.Instance.ShowLayer3)
+            {
+                Settings.Instance.ShowLayer3 = true;
+                settingMenu.Update();
+                ReloadMap();
+            }
+        }
 
         /// <summary>Asks for a name. Returns true and changes the name when one is entered.</summary>
         public bool dialogBox(string titleText, string labelText, ref string name)
@@ -2202,6 +2214,9 @@ namespace myseq
         }
         private void toolStripScale_DropDownClosed(object sender, EventArgs e)
         {
+            if (toolStripScale.SelectedItem == null)
+                return; // the list was only opened and closed
+
             string Str = this.toolStripScale.SelectedItem.ToString();
             Str = Str.Replace("%", "");
             
@@ -2315,16 +2330,14 @@ namespace myseq
                 Settings.Instance.DiscordAlerts = true;
             }
 
-            this.toolStripDiscordAlerts.Checked = Settings.Instance.DiscordAlerts;
+            ShowDiscordAlerts();
+        }
 
-            if (Settings.Instance.DiscordAlerts)
-            {
-                toolStripDiscordAlerts.ToolTipText = "Disable Discord Alerts";
-            }
-            else
-            {
-                toolStripDiscordAlerts.ToolTipText = "Enable Discord Alerts";
-            }
+        private void ShowDiscordAlerts()
+        {
+            bool on = Settings.Instance.DiscordAlerts;
+            toolStripDiscordAlerts.Checked = on;
+            toolStripDiscordAlerts.ToolTipText = on ? "Disable Discord Alerts" : "Enable Discord Alerts";
         }
 
         private void toolStripZPos_KeyPress(object sender, KeyPressEventArgs e)
@@ -2362,125 +2375,46 @@ namespace myseq
             characterMenu.StartNewReply();
         }
 
-        private void toolStripLevel_TextUpdate(object sender, EventArgs e)
-        {
-            string Str = this.toolStripLevel.Text.Trim();
-
-            long Num;
-            bool validnum = true;
-            if (Str.Length > 0)
-            {
-                bool isNum = long.TryParse(Str, out Num);
-
-                if (isNum)
-                {
-                    if (Num < 1 || Num > 105)
-                    {
-                        validnum = false;
-                    }
-                }
-            }
-
-
-            if (!validnum)
-            {
-                MessageBox.Show("1. Enter a number between 1-105 or select Auto");
-            }
-        }
-
         private void toolStripLevel_Leave(object sender, EventArgs e)
         {
-            string Str = this.toolStripLevel.Text.Trim();
+            string current = Settings.Instance.LevelOverride == -1 ? "Auto" : Settings.Instance.LevelOverride.ToString();
+            string text = toolStripLevel.Text.Trim();
 
-            long Num;
-            bool validnum = true;
-            if (Str.Length > 0)
-            {
-                bool isNum = long.TryParse(Str, out Num);
+            if (text == current || SetConLevel(text))
+                return;
 
-                if (isNum)
-                {
-                    if (Num < 1 || Num > 105)
-                    {
-                        validnum = false;
-                    }
-                } else {
-                    if (Str != "Auto")
-                    {
-                        validnum = false;
-                    }
-                    else
-                    {
-                        Settings.Instance.LevelOverride = -1;
-                        this.gconLevel = -1;
-                    }
-                }
-            }
+            toolStripLevel.Text = current;
+            if (text.Length > 0)
+                MessageBox.Show("Enter a number between 1 and " + EQData.MaxLevel + ", or Auto");
+        }
 
-            if (!validnum)
-            {
-                MessageBox.Show("2. Enter a number between 1-105 or Auto");
-            } else {
-                this.gConBaseName = "";
-            }
+        /// <summary>Uses a level for the con colors, or the player's own level for "Auto". Returns false when it is neither.</summary>
+        private bool SetConLevel(string text)
+        {
+            int level = -1;
+            if (!text.Equals("Auto", StringComparison.OrdinalIgnoreCase)
+                && !(int.TryParse(text, out level) && level >= 1 && level <= EQData.MaxLevel))
+                return false;
+
+            gConBaseName = "";
+            gconLevel = level; // the next reply from the server updates the colors
+            Settings.Instance.LevelOverride = level;
+            return true;
         }
 
         private void toolStripLevel_DropDownClosed(object sender, EventArgs e)
         {
-            string Str = this.toolStripLevel.SelectedItem.ToString();
-
-            long Num;
-
-            if (Str.Length > 0)
-            {
-                bool isNum = long.TryParse(Str, out Num);
-                this.gConBaseName = "";
-                if (isNum)
-                {
-                    if (Num >= 1 && Num <= 105)
-                    {
-                        //Do Stuff
-                        Settings.Instance.LevelOverride = (int)Num;
-                        this.gconLevel = (int)Num;
-                    }
-                }
-                else
-                {
-                    if (Str == "Auto")
-                    {
-                        Settings.Instance.LevelOverride = -1;
-                        this.gconLevel = (int)Num;
-                    }
-                }
-            }
+            if (toolStripLevel.SelectedItem != null) // nothing is chosen when the list is only opened and closed
+                SetConLevel(toolStripLevel.SelectedItem.ToString());
         }
 
         private void toolStripLevel_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (e.KeyChar == (char)Keys.Enter)
             {
-                string Str = this.toolStripLevel.Text.Trim();
-
-                long Num;
-
-                if (Str.Length > 0)
-                {
-                    bool isNum = long.TryParse(Str, out Num);
-
-                    if (isNum)
-                    {
-                        if (Num >= 1 && Num <= 105)
-                        {
-                            //do stuff
-                            Settings.Instance.LevelOverride = (int)Num;
-                            this.gconLevel = (int)Num;
-                        }
-                    }
-                }
-                this.toolStripScale.Focus();
-
+                SetConLevel(toolStripLevel.Text.Trim());
+                toolStripScale.Focus(); // leaving the box says so when the level is wrong
                 e.Handled = true;
-
             }
         }
 
