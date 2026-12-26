@@ -163,7 +163,7 @@ namespace myseq
                 if (FindMatches(filters.globalAlert, matchmobname, Settings.Instance.NoneOnAlert,
                     Settings.Instance.TalkOnAlert, "Rare Mob",
                     Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
-                    Settings.Instance.BeepOnAlert, MatchFullTextA, FullName: fullmobname))
+                    Settings.Instance.BeepOnAlert, MatchFullTextA, DiscordOnMatch: Settings.Instance.DiscordAlerts, FullName: fullmobname))
                 {
                     alert = true;
                     si.isAlert = true;
