@@ -841,7 +841,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Global Alert Filters","Add name to Hunt list:",mobname))
+            if (f1.dialogBox("Add to Global Alert Filters","Add name to Hunt list:",ref mobname))
 
             {
 
@@ -859,7 +859,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Caution list:", mobname))
+            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Caution list:", ref mobname))
 
             {
 
@@ -879,7 +879,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Danger list:", mobname))
+            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Danger list:", ref mobname))
 
             {
 
@@ -899,7 +899,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Rare list:", mobname))
+            if (f1.dialogBox("Add to Global Alert Filters", "Add name to Rare list:", ref mobname))
 
             {
 
@@ -919,7 +919,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Zone Hunt Alert Filters", "Add name to Hunt list:", mobname))
+            if (f1.dialogBox("Add to Zone Hunt Alert Filters", "Add name to Hunt list:", ref mobname))
 
             {
 
@@ -939,7 +939,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Zone Caution Alert Filters", "Add name to Caution list:", mobname))
+            if (f1.dialogBox("Add to Zone Caution Alert Filters", "Add name to Caution list:", ref mobname))
 
             {
 
@@ -959,7 +959,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", mobname))
+            if (f1.dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", ref mobname))
 
             {
 
@@ -979,7 +979,7 @@ namespace myseq
 
         {
 
-            if (f1.dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", mobname))
+            if (f1.dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", ref mobname))
 
             {
 
@@ -996,7 +996,7 @@ namespace myseq
         private void addZoneEmailAlertFilter_Click(object sender, EventArgs e)
         {
 
-            if (f1.dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", mobname))
+            if (f1.dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", ref mobname))
             {
 
                 filters.AddToAlerts(filters.emailAlert, mobname);
