@@ -578,6 +578,52 @@ namespace MySEQ.Tests
             Assert.That(Mob(8).isLookup, Is.False);
         }
 
+        [Test]
+        public void A_level_search_marks_only_that_level([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_rat00", level: 50));
+            Send(Spawn(8, "a_snake00", level: 5));
+            eq.MarkLookups(box + ":l:50");
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        [Test]
+        public void A_filter_search_hides_the_mobs_it_finds([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups(box + ":rat", filterMob: true);
+
+            Assert.That(Mob(7).hidden, Is.True);
+            Assert.That(Mob(8).hidden, Is.False);
+        }
+
+        [Test]
+        public void The_last_search_box_that_matches_wins()
+        {
+            Send(Spawn(7, "a_rat00"));
+            eq.MarkLookups("4:rat");
+            eq.MarkLookups("1:rat", filterMob: true);
+
+            Assert.That(Mob(7).lookupNumber, Is.EqualTo("5"));
+            Assert.That(Mob(7).hidden, Is.False);
+        }
+
+        [Test]
+        public void An_empty_search_clears_only_its_own_box()
+        {
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups("0:rat");
+            eq.MarkLookups("1:snake");
+            eq.MarkLookups("0:");
+
+            Assert.That(Mob(7).isLookup, Is.False);
+            Assert.That(Mob(8).lookupNumber, Is.EqualTo("2"));
+        }
+
         #endregion
 
         #region Changes to a known spawn
