@@ -3,7 +3,7 @@ using System.Collections;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -34,7 +34,7 @@ namespace MySEQ.Tests
             Settings.Instance.saveSpawnTimers = false;
 
             // The real constructor loads the user's settings, so only run the parts that build the toolbar.
-            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
             eq = new EQData(Settings.Instance);
             Set("settings", Settings.Instance);

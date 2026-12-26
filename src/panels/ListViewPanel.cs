@@ -1055,7 +1055,7 @@ namespace myseq
 
                 string searchURL = String.Format(settings.SearchString, searchname);
 
-                System.Diagnostics.Process.Start(searchURL);
+                WebLink.Open(searchURL);
 
             }
 

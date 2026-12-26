@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using myseq;
 using NUnit.Framework;
@@ -27,7 +27,7 @@ namespace MySEQ.Tests
             mapCon.UseSettings(Settings.Instance);
 
             // The real constructor loads the user's settings, so build the form without running it.
-            var main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            var main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
             Set(main, "settings", Settings.Instance);
             Set(main, "eq", eq);

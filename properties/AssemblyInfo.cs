@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 
 
@@ -105,6 +106,9 @@ using System.Runtime.InteropServices;
 //       documentation for more information on this.
 
 //
+
+// The project file turns off the generated assembly info, which would have this in it.
+[assembly: SupportedOSPlatform("windows7.0")]
 
 [assembly: AssemblyDelaySign(false)]
 

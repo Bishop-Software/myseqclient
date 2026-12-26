@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -13,16 +14,17 @@ namespace myseq
         private static void Main()
         {
             // The client runs as a copy with a random name
-            AppDomain app = AppDomain.CurrentDomain;
-            if (!app.FriendlyName.EndsWith(".bin", StringComparison.Ordinal))
+            string program = Environment.ProcessPath;
+            if (!IsCopy(program))
             {
-                string copy = CreateCopy(app.BaseDirectory, app.FriendlyName);
+                string copy = CreateCopy(AppContext.BaseDirectory, Path.GetFileName(program));
                 Process.Start(new ProcessStartInfo(copy) { UseShellExecute = false });
                 Environment.Exit(0);
             }
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetDefaultFont(DefaultFont); // the windows were laid out with it
             try { Application.Run(new frmMain()); }
             catch (Exception e)
             {
@@ -31,6 +33,13 @@ namespace myseq
                 Application.Exit();
             }
         }
+
+        public static Font DefaultFont => new Font("Microsoft Sans Serif", 8.25f);
+
+        /// <summary>
+        /// Whether this is the copy. AppDomain.FriendlyName does not tell: it is "MySEQ" whatever the file is called.
+        /// </summary>
+        public static bool IsCopy(string program) => program.EndsWith(".bin", StringComparison.Ordinal);
 
         /// <summary>Copies the program to a randomly named .bin file in the same folder, and deletes older copies.</summary>
         public static string CreateCopy(string folder, string exeName)

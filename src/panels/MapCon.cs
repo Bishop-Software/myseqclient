@@ -313,8 +313,10 @@ namespace myseq {
 
         private int update_ticks = 1;
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int UpdateSteps { get { return update_steps; } set { update_steps = value; } }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int UpdateTicks { get { return update_ticks; } set { update_ticks = value; } }
 
         private Settings settings;

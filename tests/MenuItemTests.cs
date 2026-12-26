@@ -277,8 +277,12 @@ namespace MySEQ.Tests
             new[] { main.SpawnList, main.SpawnTimerList, main.GroundItemList }.Select(l => l.listView.GridLines).ToArray();
 
         /// <summary>Whether a control was told to show, although the form around it is hidden.</summary>
-        private bool IsShown(string name) => (bool)typeof(Control).GetMethod("GetState", Any, null, new[] { typeof(int) }, null)
-            .Invoke(typeof(frmMain).GetField(name, Any).GetValue(main), new object[] { 2 });
+        private bool IsShown(string name)
+        {
+            MethodInfo getState = typeof(Control).GetMethods(Any).Single(m => m.Name == "GetState");
+            object visible = Enum.ToObject(getState.GetParameters()[0].ParameterType, 2);
+            return (bool)getState.Invoke(typeof(frmMain).GetField(name, Any).GetValue(main), new[] { visible });
+        }
 
         #endregion
     }

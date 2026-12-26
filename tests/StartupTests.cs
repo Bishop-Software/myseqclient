@@ -301,6 +301,15 @@ namespace MySEQ.Tests
             Assert.That(File.Exists(first), Is.False);
         }
 
+        [TestCase(@"C:\MySEQ\MySEQ.exe", false)]
+        [TestCase(@"C:\MySEQ\aB3x.bin", true)]
+        public void Only_the_copy_runs_without_making_another(string program, bool isCopy) =>
+            Assert.That(Program.IsCopy(program), Is.EqualTo(isCopy));
+
+        [Test]
+        public void Links_open_in_the_browser() =>
+            Assert.That(WebLink.StartInfo("https://example.invalid/").UseShellExecute, Is.True);
+
         #region Helpers
 
         private static readonly string[] DefaultLayout = { "Document", "DockLeft", "DockLeft", "DockLeft" };

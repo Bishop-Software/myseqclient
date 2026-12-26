@@ -221,7 +221,7 @@ namespace myseq {
 
         {
 
-            System.Diagnostics.Process.Start("http://www.showeq.net/forums/forum.php");
+            WebLink.Open("http://www.showeq.net/forums/forum.php");
 
         }
 
@@ -231,7 +231,7 @@ namespace myseq {
 
         {
 
-            System.Diagnostics.Process.Start("http://dockpanelsuite.sourceforge.net");
+            WebLink.Open("http://dockpanelsuite.sourceforge.net");
 
         }
 

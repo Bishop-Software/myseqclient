@@ -87,7 +87,8 @@ namespace myseq
         {
             // Map files always use a decimal point, whatever the language of Windows
             if (file.EndsWith(".map"))
-                return String.Format(CultureInfo.InvariantCulture, "P,{0},{1},{2:f0},{3:f0},{4:f0}", text, color.Name, x, y, z);
+                return String.Format(CultureInfo.InvariantCulture, "P,{0},{1},{2},{3},{4}", text, color.Name,
+                    NumberText.Fixed(x, 0, CultureInfo.InvariantCulture), NumberText.Fixed(y, 0, CultureInfo.InvariantCulture), NumberText.Fixed(z, 0, CultureInfo.InvariantCulture));
 
             return String.Format(CultureInfo.InvariantCulture, "P {0:f4}, {1:f4}, {2:f4}, {3}, {4}, {5}, {6}, {7}",
                 x * -1, y * -1, z, color.R, color.G, color.B, size, text.Replace(" ", "_"));

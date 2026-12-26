@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -31,7 +31,7 @@ namespace MySEQ.Tests
             Settings.Instance.saveSpawnTimers = false;
 
             // The real constructor loads the user's settings, so build the form without running it.
-            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
             Set("settings", Settings.Instance);
         }

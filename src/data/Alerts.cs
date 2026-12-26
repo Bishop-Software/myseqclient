@@ -21,8 +21,8 @@ namespace myseq
             this.settings = settings;
         }
 
-        [DllImport("winmm.dll")]
-        public static extern long PlaySound(string lpszName, long hModule, long dwFlags);
+        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+        public static extern bool PlaySound(string lpszName, IntPtr hModule, uint dwFlags);
 
         [DllImport("kernel32.dll", ExactSpelling = true)]
         internal static extern bool Beep(uint freq, uint dur);
@@ -516,7 +516,7 @@ namespace myseq
 
         private static void PlaySnd()
         {
-            PlaySound(sndFile, 0, 0);
+            PlaySound(sndFile, IntPtr.Zero, 0);
         }
     }
 

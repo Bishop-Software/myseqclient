@@ -297,10 +297,11 @@ namespace Structures
 
         private static string DecryptOldPassword(string message)
         {
-            string key = Assembly.GetExecutingAssembly().GetType().GUID.ToString();
+            // Older versions used the GUID of a .NET Framework class, which is different in later versions of .NET.
+            const string key = "02639d71-0935-35e8-9d1b-9dd1a2a34627";
 
-            using (var hash = new MD5CryptoServiceProvider())
-            using (var service = new TripleDESCryptoServiceProvider())
+            using (var hash = MD5.Create())
+            using (var service = TripleDES.Create())
             {
                 service.Key = hash.ComputeHash(Encoding.UTF8.GetBytes(key));
                 service.Mode = CipherMode.ECB;

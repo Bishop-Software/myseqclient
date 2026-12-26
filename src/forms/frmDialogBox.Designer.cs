@@ -133,14 +133,6 @@ namespace myseq
 
         private System.Windows.Forms.Button button2;
 
-
-
-        public string dlgLabel { get { return label1.Text; } set { label1.Text = value; } }
-
-        public string dlgTextBox { get { return textBox1.Text; } set { textBox1.Text = value; } }
-
-        public string dlgTitle { get { return this.Text; } set { this.Text = value; } }
-
     }
 
 }
