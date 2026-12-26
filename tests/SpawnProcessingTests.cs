@@ -1,0 +1,608 @@
+using System;
+using System.Collections;
+using System.Drawing;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+using myseq;
+using NUnit.Framework;
+using Structures;
+
+namespace MySEQ.Tests
+{
+    /// <summary>Sends spawn records to EQData.ProcessSpawns and checks the stored mob and its list row.</summary>
+    [TestFixture]
+    [Apartment(ApartmentState.STA)]
+    public class SpawnProcessingTests
+    {
+        private const byte Player = 0, Npc = 1, Corpse = 2;
+        private const int InvisibleMan = 127;
+
+        // Columns of the spawn list
+        private const int Level = 1, Class = 2, Primary = 3, Offhand = 4, Race = 5, Owner = 6, LastName = 7,
+            Speed = 10, SpawnId = 11, X = 13, Y = 14, Z = 15, Distance = 16;
+
+        private TempFolder folder;
+        private SettingsSnapshot settings;
+        private EQData eq;
+        private frmMain main;
+        private Filters filters;
+        private ListViewPanel spawnList;
+        private ListViewPanel groundItemList;
+        private ToolStripTextBox[] searchBoxes;
+
+        [SetUp]
+        public void SetUp()
+        {
+            folder = new TempFolder();
+            folder.Write("Classes.txt", "Unknown", "Warrior", "Cleric");
+            folder.Write("Races.txt", "Unknown", "Human", "Barbarian");
+            folder.Write("GroundItems.ini", "[Items]", "IT10400_ACTORDEF=Fiery Sword", "IT10500_ACTORDEF=Round Shield");
+
+            settings = new SettingsSnapshot();
+            Settings.Instance.CfgDir = Settings.Instance.LogDir = Settings.Instance.TimerDir = folder.Path;
+            Settings.Instance.SaveSpawnLogs = Settings.Instance.EmailAlerts = Settings.Instance.DiscordAlerts = false;
+
+            eq = new EQData();
+            eq.InitLookups();
+            eq.LoadSpawnInfo();
+            eq.playerinfo.Name = "Tester";
+            eq.playerinfo.Level = 50;
+
+            // The real constructor loads the user's settings, so build the form without running it.
+            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            GC.SuppressFinalize(main);
+            FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            levelBox.SetValue(main, Activator.CreateInstance(levelBox.FieldType));
+            searchBoxes = Enumerable.Range(0, 6).Select(i => new ToolStripTextBox()).ToArray();
+            main.toolStripLookupBox = searchBoxes[0];
+            main.toolStripLookupBox1 = searchBoxes[1];
+            main.toolStripLookupBox2 = searchBoxes[2];
+            main.toolStripLookupBox3 = searchBoxes[3];
+            main.toolStripLookupBox4 = searchBoxes[4];
+            main.toolStripLookupBox5 = searchBoxes[5];
+            eq.fillConColors(main);
+
+            filters = new Filters();
+            spawnList = new ListViewPanel(0);
+            spawnList.listView.BackColor = Color.Black;
+            groundItemList = new ListViewPanel(2);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            spawnList.Dispose();
+            groundItemList.Dispose();
+            foreach (ToolStripTextBox box in searchBoxes)
+                box.Dispose();
+            settings.Dispose();
+            folder.Dispose();
+        }
+
+        #region Helpers
+
+        private static SPAWNINFO Spawn(uint id, string name, byte type = Npc, byte level = 50, byte @class = 1, int race = 1,
+            uint owner = 0, int primary = 0, int offhand = 0, string lastName = "", float speed = 0, float x = 0, float y = 0, float z = 0)
+        {
+            byte[] record = new RecordBuilder(SPAWNINFO.PacketType.Spawn).Name(name).Position(x, y, z)
+                .Put(46, BitConverter.GetBytes(speed)).Put(50, BitConverter.GetBytes(id)).Put(54, BitConverter.GetBytes(owner))
+                .Put(58, type, @class).Put(60, BitConverter.GetBytes(race)).Put(64, level)
+                .Put(66, BitConverter.GetBytes(primary)).Put(70, BitConverter.GetBytes(offhand))
+                .Put(74, Encoding.ASCII.GetBytes(lastName)).Build();
+            var si = new SPAWNINFO();
+            si.frombytes(record, 0);
+            return si;
+        }
+
+        private void Send(SPAWNINFO si, bool updateHidden = false) =>
+            eq.ProcessSpawns(si, main, spawnList, filters, null, new RegexHelper(), updateHidden);
+
+        /// <summary>Sends a change to a known mob. Most details are only looked at every tenth time or so.</summary>
+        private void SendChange(SPAWNINFO si)
+        {
+            Mob(si.SpawnID).refresh = 100;
+            Send(si);
+        }
+
+        private SPAWNINFO Mob(uint id) => (SPAWNINFO)eq.GetMobsReadonly()[id];
+
+        private string Column(uint id, int column) => Mob(id).listitem.SubItems[column].Text;
+
+        private string[] Listed() => spawnList.listView.Items.Cast<ListViewItem>().Select(i => i.SubItems[SpawnId].Text).ToArray();
+
+        private void EndOfReply()
+        {
+            eq.ProcessSpawnList(spawnList);
+            eq.checkMobs(spawnList, groundItemList);
+        }
+
+        private static void SetShow(string setting, bool value) => typeof(Settings).GetProperty(setting).SetValue(Settings.Instance, value);
+
+        private static bool Flag(SPAWNINFO mob, string flag) => (bool)typeof(SPAWNINFO).GetField(flag).GetValue(mob);
+
+        private ArrayList FilterList(string name) => (ArrayList)typeof(Filters).GetField(name).GetValue(filters);
+
+        #endregion
+
+        #region New spawns
+
+        [Test]
+        public void A_new_spawn_is_stored_and_listed_with_its_details()
+        {
+            eq.playerinfo.X = 10;
+            eq.playerinfo.Y = 20;
+            eq.playerinfo.Z = 5;
+
+            Send(Spawn(7, "a_large_rat00", level: 12, @class: 2, race: 2, primary: 10400, offhand: 10500,
+                lastName: "of Doom", speed: 1.5f, x: 13, y: 24, z: 5));
+            EndOfReply();
+
+            Assert.That(Listed(), Is.EqualTo(new[] { "7" }));
+            Assert.That(Mob(7).listitem.Text, Is.EqualTo("a large rat00"));
+            Assert.That(Column(7, Level), Is.EqualTo("12"));
+            Assert.That(Column(7, Class), Is.EqualTo("Cleric"));
+            Assert.That(Column(7, Primary), Is.EqualTo("Fiery Sword"));
+            Assert.That(Column(7, Offhand), Is.EqualTo("Round Shield"));
+            Assert.That(Column(7, Race), Is.EqualTo("Barbarian"));
+            Assert.That(Column(7, Owner), Is.Empty);
+            Assert.That(Column(7, LastName), Is.EqualTo("of Doom"));
+            Assert.That(Column(7, Speed), Is.EqualTo(1.5f.ToString()));
+            Assert.That(Column(7, X), Is.EqualTo(13f.ToString("#.000")));
+            Assert.That(Column(7, Y), Is.EqualTo(24f.ToString("#.000")));
+            Assert.That(Column(7, Z), Is.EqualTo(5f.ToString("#.000")));
+            Assert.That(Column(7, Distance), Is.EqualTo(5f.ToString("#.000")));
+        }
+
+        [Test]
+        public void A_spawn_without_a_name_is_ignored()
+        {
+            Send(Spawn(7, ""));
+            Assert.That(eq.GetMobsReadonly(), Is.Empty);
+        }
+
+        [Test]
+        public void A_repeated_spawn_is_listed_once()
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                Send(Spawn(7, "a_rat00"));
+                EndOfReply();
+            }
+            Assert.That(Listed(), Is.EqualTo(new[] { "7" }));
+        }
+
+        #endregion
+
+        #region Types
+
+        [Test]
+        public void A_player()
+        {
+            Send(Spawn(7, "Someone", Player));
+            Assert.That(Mob(7).IsPlayer(), Is.True);
+            Assert.That(Mob(7).isCorpse, Is.False);
+        }
+
+        [TestCase("a_rat's_corpse00", false, false)]
+        [TestCase("Someone's corpse0", true, false)]
+        [TestCase("Tester's corpse0", true, true)]
+        public void A_corpse(string name, bool isPlayer, bool isMine)
+        {
+            Send(Spawn(7, name, Corpse));
+            Assert.That(Mob(7).isCorpse, Is.True);
+            Assert.That(Mob(7).IsPlayer(), Is.EqualTo(isPlayer));
+            Assert.That(Mob(7).m_isMyCorpse, Is.EqualTo(isMine));
+        }
+
+        [TestCase("Someones_Mount00", "", "isMount")]
+        [TestCase("Someone`s_familiar00", "", "isFamiliar")]
+        [TestCase("Hired_Help00", "Someone's Mercenary", "isMerc")]
+        public void A_mount_familiar_or_mercenary(string name, string lastName, string flag)
+        {
+            Send(Spawn(7, name, lastName: lastName));
+            foreach (string other in new[] { "isMount", "isFamiliar", "isMerc" })
+                Assert.That(Flag(Mob(7), other), Is.EqualTo(other == flag), other);
+        }
+
+        [TestCase("_controller00", 50, 1)]
+        [TestCase("a_trigger00", 1, 1)]
+        [TestCase("a_trigger00", 50, 62)]
+        public void An_invisible_man_is_an_event_controller(string name, int level, int @class)
+        {
+            Send(Spawn(7, name, level: (byte)level, @class: (byte)@class, race: InvisibleMan));
+            Assert.That(Mob(7).isEventController, Is.True);
+            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.DarkOrchid));
+        }
+
+        [Test]
+        public void An_LDoN_object()
+        {
+            Send(Spawn(7, "a_chest00", @class: 62));
+            Assert.That(Mob(7).isLDONObject, Is.True);
+            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
+        }
+
+        [Test]
+        public void A_pet_shows_its_owner()
+        {
+            Send(Spawn(1, "Someone", Player));
+            Send(Spawn(2, "Gobab", owner: 1));
+            Assert.That(Mob(2).isPet, Is.True);
+            Assert.That(Column(2, Owner), Is.EqualTo("Someone"));
+        }
+
+        [Test]
+        public void A_mob_owned_by_an_npc_is_not_a_pet()
+        {
+            Send(Spawn(1, "an_orc_shaman00"));
+            Send(Spawn(2, "a_wolf00", owner: 1));
+            Assert.That(Mob(2).isPet, Is.False);
+            Assert.That(Column(2, Owner), Is.EqualTo("an orc shaman00"));
+        }
+
+        [Test]
+        public void A_pet_that_arrives_before_its_owner_is_recognised_later()
+        {
+            Send(Spawn(2, "Gobab", owner: 1));
+            Assert.That(Mob(2).isPet, Is.False);
+
+            Send(Spawn(1, "Someone", Player));
+            SendChange(Spawn(2, "Gobab", owner: 1));
+
+            Assert.That(Mob(2).isPet, Is.True);
+            Assert.That(Column(2, Owner), Is.EqualTo("Someone"));
+        }
+
+        #endregion
+
+        #region Colours
+
+        [TestCase(1, "Gray")]
+        [TestCase(50, "White")]
+        [TestCase(53, "Yellow")]
+        [TestCase(54, "Red")]
+        [TestCase(80, "Red")]
+        public void The_row_has_the_con_colour(int level, string colour)
+        {
+            Send(Spawn(7, "a_rat00", level: (byte)level));
+            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+        }
+
+        [TestCase(50, "Black")]
+        [TestCase(53, "Goldenrod")]
+        public void White_and_yellow_are_darkened_on_a_white_list(int level, string colour)
+        {
+            spawnList.listView.BackColor = Color.White;
+            Send(Spawn(7, "a_rat00", level: (byte)level));
+            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+        }
+
+        #endregion
+
+        #region Hidden spawns
+
+        private static readonly object[] HiddenTypes =
+        {
+            new object[] { "ShowPlayers", "Someone", Player, 0u, 1 },
+            new object[] { "ShowNPCs", "a_rat00", Npc, 0u, 1 },
+            new object[] { "ShowCorpses", "a_rat's_corpse00", Corpse, 0u, 1 },
+            new object[] { "ShowPCCorpses", "Someone's corpse0", Corpse, 0u, 1 },
+            new object[] { "ShowMyCorpse", "Tester's corpse0", Corpse, 0u, 1 },
+            new object[] { "ShowMounts", "Someones_Mount00", Npc, 0u, 1 },
+            new object[] { "ShowFamiliars", "Someone`s_familiar00", Npc, 0u, 1 },
+            new object[] { "ShowPets", "Gobab", Npc, 1u, 1 },
+            new object[] { "ShowInvis", "_controller00", Npc, 0u, InvisibleMan },
+        };
+
+        [TestCaseSource(nameof(HiddenTypes))]
+        public void A_new_spawn_of_a_hidden_type_is_stored_but_not_listed(string setting, string name, byte type, uint owner, int race)
+        {
+            Send(Spawn(1, "Owner", Player));
+            SetShow(setting, false);
+
+            Send(Spawn(7, name, type, owner: owner, race: race));
+            EndOfReply();
+
+            Assert.That(Mob(7).hidden, Is.True);
+            Assert.That(Listed(), Is.EqualTo(new[] { "1" }));
+        }
+
+        [TestCaseSource(nameof(HiddenTypes))]
+        public void Turning_a_type_off_and_on_removes_and_restores_its_row(string setting, string name, byte type, uint owner, int race)
+        {
+            Send(Spawn(1, "Owner", Player));
+            Send(Spawn(7, name, type, owner: owner, race: race));
+            EndOfReply();
+            Assert.That(Listed(), Does.Contain("7"));
+
+            SetShow(setting, false);
+            Send(Spawn(7, name, type, owner: owner, race: race), updateHidden: true);
+            EndOfReply();
+            Assert.That(Listed(), Does.Not.Contain("7"));
+
+            SetShow(setting, true);
+            Send(Spawn(7, name, type, owner: owner, race: race), updateHidden: true);
+            EndOfReply();
+            Assert.That(Listed(), Does.Contain("7"));
+        }
+
+        #endregion
+
+        #region Alerts
+
+        [TestCase("hunt", "isHunt", "[H]")]
+        [TestCase("globalHunt", "isHunt", "[H]")]
+        [TestCase("caution", "isCaution", "[C]")]
+        [TestCase("globalCaution", "isCaution", "[C]")]
+        [TestCase("danger", "isDanger", "[D]")]
+        [TestCase("globalDanger", "isDanger", "[D]")]
+        [TestCase("alert", "isAlert", "[R]")]
+        [TestCase("globalAlert", "isAlert", "[R]")]
+        public void A_match_is_flagged_and_marked_in_bold(string list, string flag, string mark)
+        {
+            FilterList(list).Add("large rat");
+            Send(Spawn(7, "a_large_rat00"));
+            Send(Spawn(8, "a_snake00"));
+
+            foreach (string other in new[] { "isHunt", "isCaution", "isDanger", "isAlert" })
+                Assert.That(Flag(Mob(7), other), Is.EqualTo(other == flag), other);
+            Assert.That(Mob(7).listitem.Text, Is.EqualTo($" {mark} a large rat00  {mark}"));
+            Assert.That(Mob(7).listitem.Font.Bold, Is.True);
+
+            Assert.That(Flag(Mob(8), flag), Is.False);
+            Assert.That(Mob(8).listitem.Text, Is.EqualTo("a snake00"));
+        }
+
+        [Test]
+        public void Only_the_first_matching_list_counts()
+        {
+            foreach (string list in new[] { "alert", "danger", "caution", "hunt" })
+                FilterList(list).Add("a rat");
+            Send(Spawn(7, "a_rat00"));
+
+            Assert.That(Mob(7).isHunt, Is.True);
+            Assert.That(Mob(7).isCaution || Mob(7).isDanger || Mob(7).isAlert, Is.False);
+        }
+
+        [TestCase("primaryItem", 10400, 0)]
+        [TestCase("offhandItem", 0, 10400)]
+        public void A_held_item_can_match(string list, int primary, int offhand)
+        {
+            FilterList(list).Add("Fiery Sword");
+            Send(Spawn(7, "a_rat00", primary: primary, offhand: offhand));
+            Send(Spawn(8, "a_rat01", primary: offhand, offhand: primary));
+
+            Assert.That(Mob(7).isHunt, Is.True);
+            Assert.That(Mob(8).isHunt, Is.False);
+        }
+
+        [Test]
+        public void Full_text_matching_needs_the_whole_name()
+        {
+            Settings.Instance.MatchFullTextH = true;
+            eq.LoadSpawnInfo();
+            filters.hunt.Add("a rat");
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_rat_king00"));
+
+            Assert.That(Mob(7).isHunt, Is.True);
+            Assert.That(Mob(8).isHunt, Is.False);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Corpses_match_only_when_corpse_alerts_are_on(bool corpseAlerts)
+        {
+            Settings.Instance.CorpseAlerts = corpseAlerts;
+            filters.hunt.Add("a rat");
+            Send(Spawn(7, "a_rat's_corpse00", Corpse));
+            Assert.That(Mob(7).isHunt, Is.EqualTo(corpseAlerts));
+        }
+
+        [TestCase("Someones_Mount00", "", 0u, 1, 1)]
+        [TestCase("Someone`s_familiar00", "", 0u, 1, 1)]
+        [TestCase("Some_Help00", "Someone's Mercenary", 0u, 1, 1)]
+        [TestCase("Some_Pet00", "", 1u, 1, 1)]
+        [TestCase("_Some_controller00", "", 0u, 1, InvisibleMan)]
+        [TestCase("Some_chest00", "", 0u, 62, 1)]
+        public void Types_that_never_match(string name, string lastName, uint owner, int @class, int race)
+        {
+            Send(Spawn(1, "Owner", Player));
+            filters.hunt.Add("Some");
+            Send(Spawn(7, name, lastName: lastName, owner: owner, @class: (byte)@class, race: race));
+            Assert.That(Mob(7).isHunt, Is.False);
+        }
+
+        #endregion
+
+        #region Mob search
+
+        [Test]
+        public void A_search_box_marks_matching_spawns([Range(0, 5)] int box)
+        {
+            searchBoxes[box].Text = "LARGE";
+            Send(Spawn(7, "a_large_rat00"));
+            Send(Spawn(8, "a_snake00"));
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        [Test]
+        public void The_search_box_hint_is_not_a_search()
+        {
+            foreach (ToolStripTextBox box in searchBoxes)
+                box.Text = "Mob Search";
+            Send(Spawn(7, "Mob_Search00"));
+            Assert.That(Mob(7).isLookup, Is.False);
+        }
+
+        [Test]
+        public void A_search_that_is_not_a_valid_pattern_does_not_lose_spawns()
+        {
+            searchBoxes[0].Text = "(";
+            Send(Spawn(7, "a_rat00"));
+            Assert.That(Mob(7), Is.Not.Null);
+        }
+
+        [Test]
+        public void An_alert_filter_that_is_not_a_valid_pattern_does_not_lose_spawns()
+        {
+            filters.hunt.Add("a rat (");
+            filters.hunt.Add("a snake");
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            Assert.That(Mob(7).isHunt, Is.False);
+            Assert.That(Mob(8).isHunt, Is.True);
+        }
+
+        [Test]
+        public void A_search_marks_spawns_already_on_the_map([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_large_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups(box + ":LARGE_RAT");
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(7).lookupNumber, Is.EqualTo((box + 1).ToString()));
+            Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        [Test]
+        public void An_invalid_pattern_is_searched_as_plain_text([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_rat_(large)00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups(box + ":(LARGE");
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        #endregion
+
+        #region Changes to a known spawn
+
+        [Test]
+        public void Changed_details_are_shown()
+        {
+            Send(Spawn(7, "a_rat00", level: 50, primary: 10400));
+            SendChange(Spawn(7, "a_rat00", level: 54, @class: 2, race: 2, offhand: 10500));
+
+            Assert.That(Column(7, Level), Is.EqualTo("54"));
+            Assert.That(Column(7, Class), Is.EqualTo("Cleric"));
+            Assert.That(Column(7, Race), Is.EqualTo("Barbarian"));
+            Assert.That(Column(7, Primary), Is.Empty);
+            Assert.That(Column(7, Offhand), Is.EqualTo("Round Shield"));
+            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Red));
+        }
+
+        [Test]
+        public void Changed_details_are_picked_up_within_twelve_updates()
+        {
+            Send(Spawn(7, "a_rat00", level: 50));
+            for (int i = 0; i < 12; i++)
+                Send(Spawn(7, "a_rat00", level: 51));
+            Assert.That(Mob(7).Level, Is.EqualTo(51));
+        }
+
+        [Test]
+        public void A_new_name_keeps_the_alert_marks()
+        {
+            filters.hunt.Add("a rat");
+            Send(Spawn(7, "a_rat00"));
+            SendChange(Spawn(7, "a_fat_rat00"));
+            Assert.That(Mob(7).Name, Is.EqualTo("a_fat_rat00"));
+            Assert.That(Mob(7).listitem.Text, Is.EqualTo(" [H] a fat rat00  [H]"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_mob_that_dies_becomes_a_corpse(bool corpseAlerts)
+        {
+            Settings.Instance.CorpseAlerts = corpseAlerts;
+            filters.hunt.Add("a rat");
+            Send(Spawn(7, "a_rat00"));
+            SendChange(Spawn(7, "a_rat's_corpse00", Corpse));
+
+            Assert.That(Mob(7).isCorpse, Is.True);
+            Assert.That(Mob(7).isHunt, Is.EqualTo(corpseAlerts));
+            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
+            Assert.That(Mob(7).listitem.Text, Does.Contain("a rat's corpse00"));
+        }
+
+        [Test]
+        public void Every_update_moves_the_mob_on_the_map()
+        {
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(7, "a_rat00", x: 1, y: 2, z: 3));
+            Assert.That(new[] { Mob(7).X, Mob(7).Y, Mob(7).Z }, Is.EqualTo(new float[] { 1, 2, 3 }));
+
+            Send(Spawn(7, "a_rat00", x: 1, y: 5, z: 6));
+            Assert.That(new[] { Mob(7).X, Mob(7).Y, Mob(7).Z }, Is.EqualTo(new float[] { 1, 5, 6 }));
+        }
+
+        [Test]
+        public void Only_the_selected_mob_updates_its_position_in_the_list()
+        {
+            Send(Spawn(7, "a_rat00", x: 100, y: 100, z: 100));
+            Send(Spawn(8, "a_snake00", x: 100, y: 100, z: 100));
+            eq.selectedID = 7;
+            Send(Spawn(7, "a_rat00", x: 3, y: 4));
+            Send(Spawn(8, "a_snake00", x: 3, y: 4));
+
+            Assert.That(Mob(7).X, Is.EqualTo(3));
+            Assert.That(Column(7, X), Is.EqualTo("3"));
+            Assert.That(Column(7, Y), Is.EqualTo("4"));
+            Assert.That(Column(7, Z), Is.EqualTo("0"));
+            Assert.That(Column(7, Distance), Is.EqualTo(5f.ToString("#.000")));
+            Assert.That(Column(8, X), Is.EqualTo(100f.ToString("#.000")));
+        }
+
+        [Test]
+        public void The_selected_mob_updates_its_speed_in_the_list()
+        {
+            Send(Spawn(7, "a_rat00"));
+            eq.selectedID = 7;
+            Send(Spawn(7, "a_rat00", speed: 2));
+            Assert.That(Column(7, Speed), Is.EqualTo("2"));
+        }
+
+        [Test]
+        public void Other_mobs_update_their_speed_with_their_other_details()
+        {
+            Send(Spawn(7, "a_rat00"));
+            SendChange(Spawn(7, "a_rat00", speed: 2));
+            Assert.That(Column(7, Speed), Is.EqualTo("2"));
+        }
+
+        #endregion
+
+        #region Spawns that leave
+
+        [Test]
+        public void A_spawn_that_is_no_longer_sent_is_removed_after_a_while()
+        {
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            EndOfReply();
+            EndOfReply();
+            Assert.That(Listed(), Does.Contain("7"), "one missed reply is not enough");
+
+            for (int i = 0; i < 20; i++)
+            {
+                Send(Spawn(8, "a_snake00"));
+                EndOfReply();
+            }
+
+            Assert.That(Listed(), Is.EqualTo(new[] { "8" }));
+            Assert.That(Mob(7), Is.Null);
+        }
+
+        #endregion
+    }
+}
