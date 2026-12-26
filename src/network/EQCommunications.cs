@@ -94,18 +94,40 @@ namespace myseq
 
         private frmMain f1; // TODO: get rid of this
 
+        private readonly Control window;
+
+        /// <summary>
+        /// The socket calls back on its own threads. Everything it changes is also used to draw
+        /// the map and lists, so run it on the window's thread, one step at a time. This waits
+        /// until it is done, because the socket reuses its buffer for the next read.
+        /// </summary>
+        private void RunOnWindowThread(CSocketClient pSocket, Action action)
+        {
+            if (!window.IsHandleCreated)
+                return;
+
+            window.Invoke((Action)(() =>
+            {
+                // Ignore a connection that was closed or replaced while this was waiting.
+                if (pSocket == pSocketClient)
+                    action();
+            }));
+        }
+
         public void UpdateHidden()
         {
             update_hidden = true;
         }
 
-        public EQCommunications(EQData eq,frmMain f1)
+        public EQCommunications(EQData eq,frmMain f1,Control window = null)
 
         {
 
             this.eq = eq;
 
             this.f1 = f1;
+
+            this.window = window ?? f1;
 
         }
 
@@ -213,7 +235,7 @@ namespace myseq
 
             // Process the packet
 
-            try {ProcessPacket(pSocket.GetRawBuffer, iNumberOfBytes);}
+            try {RunOnWindowThread(pSocket, () => ProcessPacket(pSocket.GetRawBuffer, iNumberOfBytes));}
 
             catch (Exception pException) {LogLib.WriteLine("Error with ProcessPacket: " + pException.Message);}
 
@@ -232,15 +254,13 @@ namespace myseq
         {
 
             try {
-
-                if (f1 != null)
-
-                    f1.StopListening();
-
-                else
-
-                    StopListening();
-
+                RunOnWindowThread(pSocket, () =>
+                {
+                    if (f1 != null)
+                        f1.StopListening();
+                    else
+                        StopListening();
+                });
             }
 
             catch (Exception pException) {LogLib.WriteLine("Error with CloseHandler(): " + pException.Message);}
