@@ -6,6 +6,7 @@
     <Platform>x86</Platform>
     <PlatformTarget>x86</PlatformTarget>
     <RootNamespace>MySEQ.Tests</RootNamespace>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

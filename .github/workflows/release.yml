@@ -52,14 +52,11 @@ jobs:
         shell: pwsh
         run: msbuild MySEQ.client.sln -t:Restore -nologo -v:minimal -p:Configuration=Release -p:Platform=x86
 
-      # OutputPath is overridden because the project's x86 configurations
-      # write to a Program Files folder outside the repo.
       - name: Build
         shell: pwsh
         run: >-
           msbuild MySEQ.client.sln -m -nologo -v:minimal
-          -p:Configuration=Release -p:Platform=x86 -p:RunCodeAnalysis=false
-          -p:OutputPath=bin/Release/
+          -p:Configuration=Release -p:Platform=x86
 
       - name: Upload Release build artifact
         uses: actions/upload-artifact@v4

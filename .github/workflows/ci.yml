@@ -30,14 +30,11 @@ jobs:
         shell: pwsh
         run: msbuild MySEQ.client.sln -t:Restore -nologo -v:minimal -p:Configuration=${{ matrix.build_type }} -p:Platform=x86
 
-      # OutputPath is overridden because the project's x86 configurations
-      # write to a Program Files folder outside the repo.
       - name: Build
         shell: pwsh
         run: >-
           msbuild MySEQ.client.sln -m -nologo -v:minimal
-          -p:Configuration=${{ matrix.build_type }} -p:Platform=x86 -p:RunCodeAnalysis=false
-          -p:OutputPath=bin/${{ matrix.build_type }}/
+          -p:Configuration=${{ matrix.build_type }} -p:Platform=x86
 
       - name: Test
         shell: pwsh
