@@ -14,8 +14,6 @@ using System.Windows.Forms;
 
 using System.ComponentModel;
 
-using WeifenLuo.WinFormsUI;
-
 using System.Text.RegularExpressions;
 
 using System.Runtime.InteropServices;

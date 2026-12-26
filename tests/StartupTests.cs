@@ -90,6 +90,15 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void A_layout_saved_by_docking_library_2_5_is_used()
+        {
+            File.Copy(Path.Combine(TestContext.CurrentContext.TestDirectory, "OldSettings", "positions.xml"), prefs.File("positions.xml"));
+
+            using (frmMain main = Start())
+                Assert.That(Layout(main), Is.EqualTo(new[] { "Document", "DockRight", "DockBottomAutoHide", "DockBottom" }));
+        }
+
+        [Test]
         public void Layout_window_and_settings_are_the_same_after_a_restart()
         {
             string[] moved = { "Document", "DockRight", "DockBottom", "Hidden" };
