@@ -699,5 +699,39 @@ namespace MySEQ.Tests
         }
 
         #endregion
+
+        #region Alert delay
+
+        [Test]
+        public void Refreshing_the_spawn_list_only_mutes_alerts_for_the_usual_delay()
+        {
+            Settings.Instance.saveSpawnTimers = false; // no zone is loaded here
+            using (var delay = new System.Timers.Timer(60000))
+            {
+                SetPrivate(main, "eq", eq);
+                SetPrivate(main, "map", new EQMap());
+                SetPrivate(main, "timDelayAlerts", delay);
+                eq.alerts.EnablePlayAlerts();
+
+                CallPrivate("mnuRefreshSpawnList_Click");
+                Assert.That(AlertsPlay(), Is.False, "muted while the list fills again");
+                Assert.That(delay.Enabled, Is.True, "the delay that turns alerts back on is running");
+
+                CallPrivate("timDelayPlay_Tick");
+                Assert.That(AlertsPlay(), Is.True);
+                Assert.That(delay.Enabled, Is.False);
+            }
+        }
+
+        private bool AlertsPlay() =>
+            (bool)typeof(Alerts).GetField("playAlerts", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(eq.alerts);
+
+        private void CallPrivate(string handler) =>
+            typeof(frmMain).GetMethod(handler, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(main, new object[] { null, EventArgs.Empty });
+
+        private static void SetPrivate(frmMain form, string field, object value) =>
+            typeof(frmMain).GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(form, value);
+
+        #endregion
     }
 }

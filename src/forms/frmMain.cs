@@ -5710,6 +5710,9 @@ namespace myseq
         private void mnuRefreshSpawnList_Click(object sender, System.EventArgs e) 
 
         {
+            // Alerts come back on when the delay ends.
+            timDelayAlerts.Start();
+
             eq.alerts.DisablePlayAlerts();
 
             eq.mobsTimers.ResetTimers();
