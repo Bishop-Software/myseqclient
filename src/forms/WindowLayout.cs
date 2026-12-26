@@ -1,0 +1,135 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+using Structures;
+using WeifenLuo.WinFormsUI.Docking;
+
+namespace myseq
+{
+    /// <summary>Saves and restores the place of the main window and of the panels docked in it.</summary>
+    public sealed class WindowLayout
+    {
+        private readonly frmMain main;
+        private readonly DockPanel dockPanel;
+
+        public WindowLayout(frmMain main, DockPanel dockPanel)
+        {
+            this.main = main;
+            this.dockPanel = dockPanel;
+        }
+
+        /// <summary>Loads the panels from the first file that exists, or shows them in their default places.</summary>
+        public void LoadPanels(params string[] files)
+        {
+            string file = files.FirstOrDefault(File.Exists);
+            if (file != null)
+            {
+                try
+                {
+                    dockPanel.LoadFromXml(file, FindPanel);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    // It might be a bad or incompatible file
+                    LogLib.WriteLine("Error loading the window layout from " + file + ": ", ex);
+                }
+            }
+
+            main.mapPane.Show(dockPanel, DockState.Document);
+            main.SpawnList.Show(dockPanel, DockState.DockLeft);
+            main.SpawnTimerList.Show(dockPanel, DockState.DockTop);
+            main.GroundItemList.Show(dockPanel, DockState.DockBottom);
+            main.SpawnTimerList.DockState = DockState.DockLeft;
+            main.GroundItemList.DockState = DockState.DockLeft;
+        }
+
+        public void SavePanels(string file)
+        {
+            using (MemoryStream positions = new MemoryStream())
+            {
+                dockPanel.SaveAsXml(positions, Encoding.Unicode);
+                SettingsFile.Write(file, positions.ToArray());
+            }
+        }
+
+        private IDockContent FindPanel(string name)
+        {
+            switch (name)
+            {
+                case "SpawnList": return main.SpawnList;
+                case "SpawnTimerList": return main.SpawnTimerList;
+                case "GroundSpawnList": return main.GroundItemList;
+                default: return main.mapPane;
+            }
+        }
+
+        /// <summary>Puts the main window where the settings say it was.</summary>
+        public void RestoreWindow()
+        {
+            Settings s = Settings.Instance;
+
+            // The screen it was on may be gone
+            if (s.WindowsPosition == FormStartPosition.Manual)
+                MoveWindowOnScreen();
+
+            if (s.WindowState == FormWindowState.Maximized)
+            {
+                main.Location = s.WindowsLocation;
+                main.StartPosition = FormStartPosition.Manual;
+                main.WindowState = FormWindowState.Maximized;
+            }
+            else
+            {
+                main.WindowState = s.WindowState;
+                main.Size = s.WindowsSize;
+                main.Location = s.WindowsLocation;
+                main.StartPosition = s.WindowsPosition;
+            }
+        }
+
+        /// <summary>Copies the place of the main window to the settings.</summary>
+        public void RememberWindow()
+        {
+            if (main.WindowState == FormWindowState.Minimized)
+                main.WindowState = FormWindowState.Normal;
+
+            Settings s = Settings.Instance;
+            s.WindowState = main.WindowState;
+            s.WindowsPosition = FormStartPosition.Manual;
+
+            if (main.WindowState == FormWindowState.Maximized)
+            {
+                s.WindowsSize = main.RestoreBounds.Size;
+                s.WindowsLocation = main.RestoreBounds.Location;
+                return;
+            }
+
+            s.WindowsSize = main.Size;
+            s.WindowsLocation = main.Location;
+            MoveWindowOnScreen();
+
+            if (!IsOnScreen(s.OptionsWindowsLocation, s.OptionsWindowsSize))
+            {
+                s.OptionsWindowsLocation = new Point(20, 20);
+                s.OptionsWindowsSize = new Size(296, 480);
+            }
+        }
+
+        private static void MoveWindowOnScreen()
+        {
+            Settings s = Settings.Instance;
+            if (!IsOnScreen(s.WindowsLocation, s.WindowsSize))
+            {
+                s.WindowsLocation = new Point(20, 20);
+                s.WindowsSize = new Size(800, 600);
+            }
+        }
+
+        private static bool IsOnScreen(Point location, Size size) =>
+            Screen.AllScreens.Any(screen => screen.WorkingArea.IntersectsWith(new Rectangle(location, size)));
+    }
+}

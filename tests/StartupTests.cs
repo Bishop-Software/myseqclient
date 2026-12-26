@@ -1,0 +1,259 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
+using myseq;
+using NUnit.Framework;
+using Structures;
+using WeifenLuo.WinFormsUI.Docking;
+
+namespace MySEQ.Tests
+{
+    /// <summary>Starts the main form with a settings folder of its own, saves the settings and starts it again.</summary>
+    [TestFixture]
+    [Apartment(ApartmentState.STA)]
+    public class StartupTests
+    {
+        private TempFolder prefs, folder;
+        private SettingsSnapshot settings;
+        private Settings originalSettings;
+        private SMTPSettings originalEmail;
+        private DiscordSettings originalDiscord;
+
+        [SetUp]
+        public void SetUp()
+        {
+            prefs = new TempFolder();
+            folder = new TempFolder();
+            originalSettings = Settings.Instance;
+            originalEmail = SMTPSettings.Instance;
+            originalDiscord = DiscordSettings.Instance;
+            settings = new SettingsSnapshot();
+            Settings s = Settings.Instance;
+            s.MapDir = s.CfgDir = s.FilterDir = s.LogDir = s.TimerDir = folder.Path;
+            s.AutoConnect = s.saveSpawnTimers = s.AlwaysOnTop = false;
+            s.WindowState = FormWindowState.Normal;
+            s.WindowsPosition = FormStartPosition.Manual;
+            s.WindowsLocation = OnScreen(30, 40);
+            s.WindowsSize = new Size(700, 500);
+            s.TitleBar = "Test title";
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Settings.Instance = originalSettings;
+            SMTPSettings.Instance = originalEmail;
+            DiscordSettings.Instance = originalDiscord;
+            settings.Dispose();
+            folder.Dispose();
+            prefs.Dispose();
+        }
+
+        [Test]
+        public void First_start_shows_the_default_layout()
+        {
+            using (frmMain main = Start())
+            {
+                Assert.That(Layout(main), Is.EqualTo(DefaultLayout));
+                Assert.That(main.Text, Is.EqualTo("Test title"));
+                Assert.That(main.TopMost, Is.False);
+            }
+        }
+
+        [TestCase("")]
+        [TestCase("this is not xml")]
+        [TestCase("<?xml version=\"1.0\"?><Other />")]
+        public void An_unreadable_layout_is_replaced_by_the_default_one(string text)
+        {
+            prefs.Write("positions.xml", text);
+
+            using (frmMain main = Start())
+                Assert.That(Layout(main), Is.EqualTo(DefaultLayout));
+        }
+
+        [Test]
+        public void A_cut_off_layout_is_replaced_by_the_default_one([Values(4, 2)] int part)
+        {
+            string file = Path.Combine(prefs.Path, "positions.xml");
+            using (frmMain main = Start())
+                main.savePrefs();
+            string text = File.ReadAllText(file);
+            File.WriteAllText(file, text.Substring(0, text.Length - text.Length / part), System.Text.Encoding.Unicode);
+
+            using (frmMain main = Start())
+                Assert.That(Layout(main), Is.EqualTo(DefaultLayout));
+        }
+
+        [Test]
+        public void Layout_window_and_settings_are_the_same_after_a_restart()
+        {
+            string[] moved = { "Document", "DockRight", "DockBottom", "Hidden" };
+            using (frmMain main = Start())
+            {
+                main.SpawnList.DockState = DockState.DockRight;
+                main.SpawnTimerList.DockState = DockState.DockBottom;
+                main.GroundItemList.DockState = DockState.Hidden;
+                main.Location = OnScreen(55, 66);
+                main.Size = new Size(640, 480);
+                main.SpawnList.listView.Columns[2].Width = 123;
+                Settings.Instance.RangeCircle = 321;
+                SMTPSettings.Instance.SmtpServer = "mail.example";
+                DiscordSettings.Instance.DiscordWebhookUrl = "https://discord.example/";
+                Assert.That(Layout(main), Is.EqualTo(moved));
+                main.savePrefs();
+            }
+
+            Assert.That(Directory.GetFiles(prefs.Path).Select(Path.GetFileName),
+                Is.EquivalentTo(new[] { "prefs.xml", "myseq.xml", "discord.xml", "positions.xml", "config.ini" }));
+            Settings.Instance.RangeCircle = 1;
+            Settings.Instance.WindowsLocation = new Point(1, 1);
+            SMTPSettings.Instance = null;
+            DiscordSettings.Instance = null;
+
+            using (frmMain main = Start())
+            {
+                Assert.That(Layout(main), Is.EqualTo(moved));
+                Assert.That(main.Location, Is.EqualTo(OnScreen(55, 66)));
+                Assert.That(main.Size, Is.EqualTo(new Size(640, 480)));
+                Assert.That(main.SpawnList.listView.Columns[2].Width, Is.EqualTo(123));
+                Assert.That(Settings.Instance.RangeCircle, Is.EqualTo(321));
+                Assert.That(SMTPSettings.Instance.SmtpServer, Is.EqualTo("mail.example"));
+                Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Is.EqualTo("https://discord.example/"));
+            }
+        }
+
+        [Test]
+        public void A_window_that_was_off_screen_when_saved_opens_on_screen()
+        {
+            using (frmMain main = Start())
+            {
+                main.Location = new Point(-20000, -20000);
+                Settings.Instance.OptionsWindowsLocation = new Point(-20000, -20000);
+                main.savePrefs();
+            }
+
+            using (frmMain main = Start())
+            {
+                Assert.That(main.Bounds, Is.EqualTo(new Rectangle(20, 20, 800, 600)));
+                Assert.That(Settings.Instance.OptionsWindowsLocation, Is.EqualTo(new Point(20, 20)));
+                Assert.That(Settings.Instance.OptionsWindowsSize, Is.EqualTo(new Size(296, 480)));
+            }
+        }
+
+        [Test]
+        public void A_window_saved_on_a_screen_that_is_gone_opens_on_screen()
+        {
+            Settings.Instance.WindowsLocation = new Point(-20000, -20000);
+
+            using (frmMain main = Start())
+                Assert.That(main.Bounds, Is.EqualTo(new Rectangle(20, 20, 800, 600)));
+        }
+
+        [Test]
+        public void Alerts_trails_and_the_depth_filter_are_off_after_starting()
+        {
+            Settings s = Settings.Instance;
+            s.EmailAlerts = s.DiscordAlerts = s.CollectMobTrails = s.DepthFilter = true;
+
+            using (Start())
+                Assert.That(new[] { s.EmailAlerts, s.DiscordAlerts, s.CollectMobTrails, s.DepthFilter }, Is.All.False);
+        }
+
+        [Test]
+        public void Lists_have_their_columns_and_fonts()
+        {
+            Settings s = Settings.Instance;
+            s.c1w = 101; s.c9w = 109; s.c10w = 110; s.c11w = 111; s.c12w = 112; s.c13w = 113;
+            s.ListFontName = "Arial";
+            s.ListFontSize = 11;
+            s.ListFontStyle = FontStyle.Bold;
+            s.MapLabelFontName = "Arial";
+            s.MapLabelFontSize = 10;
+            s.TargetInfoFontName = "Arial";
+            s.TargetInfoFontSize = 13;
+
+            using (frmMain main = Start())
+            {
+                Assert.That(Columns(main.SpawnTimerList), Is.EqualTo("Spawn Name 101, Remain 110, Interval 110, Zone 110, " +
+                    "X 112, Y 111, Z 113, Count 109, Spawn Time 110, Kill Time 110, Next Spawn 110"));
+                Assert.That(Columns(main.GroundItemList), Is.EqualTo("Description 101, Name 101, Spawn Time 110, X 112, Y 111, Z 113"));
+                Assert.That(main.SpawnList.listView.Columns, Has.Count.EqualTo(17));
+                foreach (ListViewPanel list in new[] { main.SpawnList, main.SpawnTimerList, main.GroundItemList })
+                {
+                    Assert.That(list.listView.Font, Is.EqualTo(new Font("Arial", 11, FontStyle.Bold)));
+                    Assert.That(list.HideOnClose, Is.True);
+                }
+                Assert.That(new[] { main.SpawnList.TabText, main.SpawnTimerList.TabText, main.GroundItemList.TabText },
+                    Is.EqualTo(new[] { "Spawn List", "Spawn Timer List", "Ground Items" }));
+                Assert.That(new[] { main.mapCon.drawFont.Size, main.mapCon.drawFont1.Size, main.mapCon.drawFont3.Size },
+                    Is.EqualTo(new[] { 10f, 9f, 11f }).Within(0.01));
+                Assert.That(main.mapCon.lblMobInfo.Font.Size, Is.EqualTo(13));
+                Assert.That(main.mapCon.lblGameClock.Font.Bold, Is.True);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Missing_data_folders_are_replaced_by_the_ones_next_to_the_program(bool set)
+        {
+            Settings s = Settings.Instance;
+            s.MapDir = s.FilterDir = s.CfgDir = s.LogDir = set ? Path.Combine(folder.Path, "gone") : "";
+
+            DataFolders.ReplaceMissing(prefs.Path);
+
+            Assert.That(new[] { s.MapDir, s.FilterDir, s.CfgDir, s.LogDir, s.TimerDir }, Is.EqualTo(new[]
+            {
+                Path.Combine(prefs.Path, "maps"), Path.Combine(prefs.Path, "filters"),
+                Path.Combine(prefs.Path, "cfg"), Path.Combine(prefs.Path, "logs"), folder.Path,
+            }));
+            Assert.That(Directory.GetDirectories(prefs.Path), Has.Length.EqualTo(4));
+        }
+
+        [Test]
+        public void Program_runs_as_a_randomly_named_copy()
+        {
+            folder.Write("MySEQ.exe", "the program");
+            folder.Write("Old1.bin", "an old copy");
+            string running = folder.Write("Old2.bin", "a copy that is still running");
+            string first, second;
+            using (File.OpenRead(running))
+            {
+                first = Program.CreateCopy(folder.Path, "MySEQ.exe");
+                Assert.That(Directory.GetFiles(folder.Path, "*.bin"), Is.EquivalentTo(new[] { running, first }));
+                Thread.Sleep(50); // the names depend on the time
+                second = Program.CreateCopy(folder.Path, "MySEQ.exe");
+            }
+
+            Assert.That(Path.GetFileName(first), Does.Match("^[a-zA-Z0-9]{4,15}[.]bin$"));
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(File.ReadAllText(second), Is.EqualTo(File.ReadAllText(Path.Combine(folder.Path, "MySEQ.exe"))));
+            Assert.That(File.Exists(first), Is.False);
+        }
+
+        #region Helpers
+
+        private static readonly string[] DefaultLayout = { "Document", "DockLeft", "DockLeft", "DockLeft" };
+
+        private frmMain Start() => (frmMain)Activator.CreateInstance(typeof(frmMain), prefs.Path);
+
+        private static Point OnScreen(int x, int y)
+        {
+            Rectangle area = Screen.PrimaryScreen.WorkingArea;
+            return new Point(area.X + x, area.Y + y);
+        }
+
+        private static string[] Layout(frmMain main) => new DockContent[]
+        {
+            main.mapPane, main.SpawnList, main.SpawnTimerList, main.GroundItemList
+        }.Select(p => p.DockState.ToString()).ToArray();
+
+        private static string Columns(ListViewPanel list) =>
+            string.Join(", ", list.listView.Columns.Cast<ColumnHeader>().Select(c => c.Text + " " + c.Width));
+
+        #endregion
+    }
+}

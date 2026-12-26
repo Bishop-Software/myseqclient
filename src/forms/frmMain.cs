@@ -92,10 +92,12 @@ namespace myseq
         private MapLabels mapLabels;
 
         /// <summary>Settings that are not in prefs.xml, such as the depth filter of each zone.</summary>
-        private string configIni = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ", "config.ini");
+        private readonly string configIni;
 
-        private DeserializeDockContent m_deserializeDockContent;
+        /// <summary>The folder with the settings files.</summary>
+        private readonly string prefsFolder;
+
+        private WindowLayout layout;
         public int gLastconLevel = -1;
         public int gconLevel = -1;
         public string gConBaseName = "";
@@ -134,16 +136,20 @@ namespace myseq
 
         }
 
-        public frmMain()         
-
+        public frmMain() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ"))
         {
+        }
+
+        /// <param name="prefsFolder">The folder with the settings files. Tests use one of their own.</param>
+        public frmMain(string prefsFolder)
+        {
+            this.prefsFolder = prefsFolder;
+            configIni = Path.Combine(prefsFolder, "config.ini");
 
             // This shuts up the error messages when running under a debugger
 
             Control.CheckForIllegalCrossThreadCalls = false;
 
-            m_deserializeDockContent = new DeserializeDockContent(GetContentFromPersistString);
-        
             eq = new EQData();
 
             comm = new EQCommunications(eq,this);
@@ -154,36 +160,18 @@ namespace myseq
             CreateMobSearchBoxes();
             CreateCharacterMenu();
             CreateMapLoader();
+            layout = new WindowLayout(this, dockPanel);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
-            String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-            String newFile = Path.Combine(myPath, "prefs.xml");
-
-            if (File.Exists(newFile))
-                LoadPrefs(newFile);
-            else
-                LoadPrefs("prefs.xml");
+            LoadPrefs(PrefsFile("prefs.xml"));
 
             LogLib.WriteLine("MySEQ Open Version: " + Version, LogLevel.Info);
             
-           // Version = Application.ProductVersion.ToString().Substring(0, Application.ProductVersion.Length - 2);
-
             LogLib.WriteLine("Loaded Prefs.Xml", LogLevel.Info);
 
-            String newSMTPFile = Path.Combine(myPath, "myseq.xml");
-            String newDiscordFile = Path.Combine(myPath, "discord.xml");
-
-            if (File.Exists(newSMTPFile))
-                SMTPSettings.Instance.Load(newSMTPFile);
-            else
-                SMTPSettings.Instance.Load("myseq.xml");
-
-            if (File.Exists(newDiscordFile))
-                DiscordSettings.Instance.Load(newDiscordFile);
-            else
-                DiscordSettings.Instance.Load("discord.xml");
+            SMTPSettings.Instance.Load(PrefsFile("myseq.xml"));
+            DiscordSettings.Instance.Load(PrefsFile("discord.xml"));
 
             mapCon = mapPane.mapCon;
             
@@ -236,79 +224,10 @@ namespace myseq
 
             LogLib.WriteLine("Loading Position.Xml", LogLevel.Info);
 
-            String configFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml");
-
-            // This in the application data folder.
-            String newConfigFile = Path.Combine(myPath, "positions.xml");
-
-            if (File.Exists(configFile))
-            {
-                try
-                {
-                    dockPanel.LoadFromXml(configFile, m_deserializeDockContent);
-                }
-
-                catch (Exception ex)
-                {
-                    LogLib.WriteLine("Error loading config from positions.xml: ", ex);
-
-                    // Re-Set up initial windows - might have bad or incompatible positions file
-                    mapPane.Show(dockPanel, DockState.Document);
-
-                    SpawnList.Show(dockPanel, DockState.DockLeft);
-
-                    SpawnTimerList.Show(dockPanel, DockState.DockTop);
-
-                    GroundItemList.Show(dockPanel, DockState.DockBottom);
-
-                    SpawnTimerList.DockState = DockState.DockLeft;
-
-                    GroundItemList.DockState = DockState.DockLeft;
-
-                }
-            }
-            else if (File.Exists(newConfigFile))
-            {
-                try
-                {
-                    dockPanel.LoadFromXml(newConfigFile, m_deserializeDockContent);
-                }
-
-                catch (Exception ex)
-                {
-                    LogLib.WriteLine("Error loading config from AppData positions.xml: ", ex);
-
-                    // Re-Set up initial windows - might have bad or incompatible positions file
-                    mapPane.Show(dockPanel, DockState.Document);
-
-                    SpawnList.Show(dockPanel, DockState.DockLeft);
-
-                    SpawnTimerList.Show(dockPanel, DockState.DockTop);
-
-                    GroundItemList.Show(dockPanel, DockState.DockBottom);
-
-                    SpawnTimerList.DockState = DockState.DockLeft;
-
-                    GroundItemList.DockState = DockState.DockLeft;
-
-                }
-            }
-            else
-            {
-                // Set up initial windows, when no previous window layout exists
-                mapPane.Show(dockPanel, DockState.Document);
-
-                SpawnList.Show(dockPanel, DockState.DockLeft);
-
-                SpawnTimerList.Show(dockPanel, DockState.DockTop);
-
-                GroundItemList.Show(dockPanel, DockState.DockBottom);
-
-                SpawnTimerList.DockState = DockState.DockLeft;
-
-                GroundItemList.DockState = DockState.DockLeft;
-
-            }
+            // Older versions kept the layout next to the program
+            layout.LoadPanels(
+                Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml"),
+                Path.Combine(prefsFolder, "positions.xml"));
 
             if (Settings.Instance.AlwaysOnTop)
             {
@@ -317,95 +236,10 @@ namespace myseq
             }
 
             AddSpawnListColumns();
-            LoadSpawnListWidths(Path.Combine(myPath, "config.ini"));
-
-            // Set the Font, Size, Style for the Spawn List Window
-
-            try {SpawnList.listView.Font = new Font(Settings.Instance.ListFontName, Settings.Instance.ListFontSize, Settings.Instance.ListFontStyle);}
-
-            catch (Exception ex) {LogLib.WriteLine("Error setting spawn list font: ", ex);}
-
-            
-
-            // Add the Columns to the Spawn Timer Window
-
-            SpawnTimerList.ColumnsAdd("Spawn Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Remain", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Interval", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Zone", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Count", Settings.Instance.c9w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Kill Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            SpawnTimerList.ColumnsAdd("Next Spawn", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-
-
-            // Set the Font, Size, Style for the Spawn List Timer Window
-
-            try { SpawnTimerList.listView.Font = new Font(Settings.Instance.ListFontName, Settings.Instance.ListFontSize, Settings.Instance.ListFontStyle); }
-
-            catch (Exception ex) { LogLib.WriteLine("Error setting spawn timer list font: ", ex); }
-
-
-            GroundItemList.ColumnsAdd("Description", Settings.Instance.c1w, HorizontalAlignment.Left);
-
-            GroundItemList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
-
-            GroundItemList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
-
-            GroundItemList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
-
-            GroundItemList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
-
-            GroundItemList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
-
-           
-
-
-            // Set the Font, Size, Style for the Spawn List Window
-
-            try { GroundItemList.listView.Font = new Font(Settings.Instance.ListFontName, Settings.Instance.ListFontSize, Settings.Instance.ListFontStyle); }
-
-            catch (Exception ex) { LogLib.WriteLine("Error setting ground item list font: ", ex); }
-
-
-
-            // Set the Font, Size, Style for the Map Labels
-
-            try { 
-                mapCon.drawFont = new Font(Settings.Instance.MapLabelFontName, Settings.Instance.MapLabelFontSize, Settings.Instance.MapLabelFontStyle);
-                mapCon.drawFont1 = new Font(Settings.Instance.MapLabelFontName, Settings.Instance.MapLabelFontSize * 0.9f, Settings.Instance.MapLabelFontStyle);
-                mapCon.drawFont3 = new Font(Settings.Instance.MapLabelFontName, Settings.Instance.MapLabelFontSize * 1.1f, Settings.Instance.MapLabelFontStyle);
-            }
-
-            catch (Exception ex) { LogLib.WriteLine("Error setting map label font: ", ex); }
-
-
-
-            // Set the Font, Size, Style to the Spawn Info Window
-
-            try {
-
-                mapCon.lblMobInfo.Font = new Font(Settings.Instance.TargetInfoFontName, Settings.Instance.TargetInfoFontSize, Settings.Instance.TargetInfoFontStyle);
-
-                mapCon.lblGameClock.Font = new Font(Settings.Instance.TargetInfoFontName, Settings.Instance.TargetInfoFontSize, FontStyle.Bold);
-
-            }
-
-            catch (Exception ex) { LogLib.WriteLine("Error setting Target Info font: ", ex); }
+            AddSpawnTimerListColumns();
+            AddGroundItemListColumns();
+            LoadSpawnListWidths(configIni);
+            SetFonts();
 
             toolStripVersion.Text = Version;
 
@@ -431,54 +265,12 @@ namespace myseq
 
         }
 
-        [STAThread]
-
-        static void Main() 
+        /// <summary>The path of a settings file. Older versions kept these next to the program.</summary>
+        private string PrefsFile(string name)
         {
-            AppDomain root = AppDomain.CurrentDomain;
-            if (root.FriendlyName.Substring(root.FriendlyName.Length - 4) != ".bin")
-            {
-                string[] bins = System.IO.Directory.GetFiles(root.BaseDirectory, "*.bin");
-                foreach (string deletefile in bins)
-                {
-                    // A copy that is still running can't be deleted, so leave it.
-                    try { System.IO.File.Delete(deletefile); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
-                }
-                Random rnd = new Random();
-                int file_name_len = rnd.Next(4, 16);
-                const string pool = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-                StringBuilder str_build = new StringBuilder();
-                for (var i = 0; i < file_name_len; i++)
-                {
-                    var letter = pool[rnd.Next(0, pool.Length)];
-                    str_build.Append(letter);
-                }
-                str_build.Append(".bin");
-                string filename = str_build.ToString();
-                string new_file_path = Path.Combine(root.BaseDirectory, filename);
-                File.Copy(Path.Combine(root.BaseDirectory, root.FriendlyName), new_file_path);
-                System.Diagnostics.Process p = new System.Diagnostics.Process();
-                p.StartInfo.FileName = new_file_path;
-                p.StartInfo.UseShellExecute = false;
-                p.Start();
-                System.Environment.Exit(0);
-            }
-
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            try {Application.Run(new frmMain());}
-            catch (Exception e) 
-            {
-                string s = "Uncaught exception in Main(): " + e.Message;
-                LogLib.WriteLine(s);
-                MessageBox.Show(s);
-                Application.Exit();
-            }
+            string file = Path.Combine(prefsFolder, name);
+            return File.Exists(file) ? file : name;
         }
-
-        
 
         private void frmMain_Closing(object sender, CancelEventArgs e) 
 
@@ -719,22 +511,7 @@ namespace myseq
 
             SetGridInterval();
 
-            // restore the normal windows state, if we were closed maximized
-            if (Settings.Instance.WindowState == FormWindowState.Maximized)
-            {
-                this.Location = Settings.Instance.WindowsLocation;
-                //this.Size = Settings.Instance.WindowsSize;
-                this.StartPosition = FormStartPosition.Manual;
-                this.WindowState = FormWindowState.Maximized;
-            }
-            else
-            {
-                this.WindowState = Settings.Instance.WindowState;
-                this.Size = Settings.Instance.WindowsSize;
-                this.Location = Settings.Instance.WindowsLocation;
-                this.StartPosition = Settings.Instance.WindowsPosition;
-            }
-            
+            layout.RestoreWindow();
 
             if (Settings.Instance.TitleBar.ToString().Length > 0)
 
@@ -962,85 +739,7 @@ namespace myseq
 
 
 
-            if (Settings.Instance.MapDir == string.Empty || !Directory.Exists(Settings.Instance.MapDir))
-
-            {
-
-                //MessageBox.Show(String.Format("Map folder not found: {0} Setting to default.", Settings.Instance.MapDir), "Map Folder Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-                // Slartibartfast - using .\ fails when the working directory is changed by eg loading a map manually
-
-                //Settings.Instance.MapDir = @".\maps";
-
-                Settings.Instance.MapDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "maps");
-
-                if (!Directory.Exists(Settings.Instance.MapDir)) Directory.CreateDirectory(Settings.Instance.MapDir);
-
-            }
-
-            if (Settings.Instance.FilterDir == string.Empty || !Directory.Exists(Settings.Instance.FilterDir))
-
-            {
-
-                //MessageBox.Show(String.Format("Filter folder not found: {0} Setting to default.", Settings.Instance.FilterDir), "Filter Folder Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-                // Slartibartfast - using .\ fails when the working directory is changed by eg loading a map manually
-
-                //Settings.Instance.FilterDir = @".\filters";
-
-                Settings.Instance.FilterDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "filters");
-
-                if (!Directory.Exists(Settings.Instance.FilterDir)) Directory.CreateDirectory(Settings.Instance.FilterDir);
-
-            }
-
-            if (Settings.Instance.CfgDir == string.Empty || !Directory.Exists(Settings.Instance.CfgDir))
-
-            {
-
-                //MessageBox.Show(String.Format("Config folder not found: {0} Setting to default.", Settings.Instance.CfgDir), "Config Folder Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-                // Slartibartfast - using .\ fails when the working directory is changed by eg loading a map manually
-
-                //Settings.Instance.CfgDir = @".\cfg";
-
-                Settings.Instance.CfgDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cfg");
-
-                if (!Directory.Exists(Settings.Instance.CfgDir)) Directory.CreateDirectory(Settings.Instance.CfgDir);
-
-            }
-
-            if (Settings.Instance.LogDir == string.Empty || !Directory.Exists(Settings.Instance.LogDir))
-
-            {
-
-                //MessageBox.Show(String.Format("Log folder not found: {0} Setting to default.", Settings.Instance.LogDir), "Log Folder Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-                // Slartibartfast - using .\ fails when the working directory is changed by eg loading a map manually
-
-                //Settings.Instance.LogDir = @".\logs";
-
-                Settings.Instance.LogDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
-
-                if (!Directory.Exists(Settings.Instance.LogDir)) Directory.CreateDirectory(Settings.Instance.LogDir);
-
-            }
-
-            if (Settings.Instance.TimerDir == string.Empty || !Directory.Exists(Settings.Instance.TimerDir))
-
-            {
-
-                //MessageBox.Show(String.Format("Spawn Timer folder not found: {0} Setting to default.", Settings.Instance.TimerDir), "Timers Folder Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-
-                // Slartibartfast - using .\ fails when the working directory is changed by eg loading a map manually
-
-                //Settings.Instance.TimerDir = @".\timers";
-
-                Settings.Instance.TimerDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "timers");
-
-                if (!Directory.Exists(Settings.Instance.TimerDir)) Directory.CreateDirectory(Settings.Instance.TimerDir);
-
-            }
+            DataFolders.ReplaceMissing(AppDomain.CurrentDomain.BaseDirectory);
 
             DrawOpts = Settings.Instance.DrawOptions;
 
@@ -1069,6 +768,58 @@ namespace myseq
             SpawnList.ColumnsAdd("Distance", Settings.Instance.c14w, HorizontalAlignment.Left);
         }
 
+        private void AddSpawnTimerListColumns()
+        {
+            SpawnTimerList.ColumnsAdd("Spawn Name", Settings.Instance.c1w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Remain", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Interval", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Zone", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Count", Settings.Instance.c9w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Kill Time", Settings.Instance.c10w, HorizontalAlignment.Left);
+            SpawnTimerList.ColumnsAdd("Next Spawn", Settings.Instance.c10w, HorizontalAlignment.Left);
+        }
+
+        private void AddGroundItemListColumns()
+        {
+            GroundItemList.ColumnsAdd("Description", Settings.Instance.c1w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Name", Settings.Instance.c1w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Spawn Time", Settings.Instance.c10w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("X", Settings.Instance.c12w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Y", Settings.Instance.c11w, HorizontalAlignment.Left);
+            GroundItemList.ColumnsAdd("Z", Settings.Instance.c13w, HorizontalAlignment.Left);
+        }
+
+        private void SetFonts()
+        {
+            Settings s = Settings.Instance;
+
+            try
+            {
+                foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
+                    list.listView.Font = new Font(s.ListFontName, s.ListFontSize, s.ListFontStyle);
+            }
+            catch (Exception ex) { LogLib.WriteLine("Error setting list font: ", ex); }
+
+            try
+            {
+                mapCon.drawFont = new Font(s.MapLabelFontName, s.MapLabelFontSize, s.MapLabelFontStyle);
+                mapCon.drawFont1 = new Font(s.MapLabelFontName, s.MapLabelFontSize * 0.9f, s.MapLabelFontStyle);
+                mapCon.drawFont3 = new Font(s.MapLabelFontName, s.MapLabelFontSize * 1.1f, s.MapLabelFontStyle);
+            }
+            catch (Exception ex) { LogLib.WriteLine("Error setting map label font: ", ex); }
+
+            try
+            {
+                mapCon.lblMobInfo.Font = new Font(s.TargetInfoFontName, s.TargetInfoFontSize, s.TargetInfoFontStyle);
+                mapCon.lblGameClock.Font = new Font(s.TargetInfoFontName, s.TargetInfoFontSize, FontStyle.Bold);
+            }
+            catch (Exception ex) { LogLib.WriteLine("Error setting Target Info font: ", ex); }
+        }
+
         // Kept in config.ini: adding a field to Settings stops existing prefs.xml files from loading.
         private void LoadSpawnListWidths(string configFile)
         {
@@ -1086,84 +837,20 @@ namespace myseq
         }
 
         public void savePrefs()
-
         {
-            String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-            
-            if (!Directory.Exists(myPath))
-                Directory.CreateDirectory(myPath);
-           
-            String strAppDir = AppDomain.CurrentDomain.BaseDirectory;
+            Directory.CreateDirectory(prefsFolder);
 
-            String oldposfile = Path.Combine(strAppDir, "positions.xml");
+            SaveSpawnListWidths(configIni);
 
-            String strPosFile = Path.Combine(myPath, "positions.xml");
+            layout.RememberWindow();
 
-            SaveSpawnListWidths(Path.Combine(myPath, "config.ini"));
-
-            if (this.WindowState == FormWindowState.Minimized)
-                this.WindowState = FormWindowState.Normal;
-
-            Settings.Instance.WindowState = this.WindowState;
-            Settings.Instance.WindowsPosition = FormStartPosition.Manual;
-
-            if (this.WindowState == FormWindowState.Maximized)
-            {
-                Settings.Instance.WindowsSize = this.RestoreBounds.Size;
-                Settings.Instance.WindowsLocation = this.RestoreBounds.Location;
-                Settings.Instance.WindowsPosition = FormStartPosition.Manual;
-            }
-            else
-            {
-                Settings.Instance.WindowsSize = this.Size;
-                Settings.Instance.WindowsLocation = this.Location;
-                Rectangle window_bounds = new Rectangle(this.Location, this.Size);
-                Rectangle option_bounds = new Rectangle(Settings.Instance.OptionsWindowsLocation, Settings.Instance.OptionsWindowsSize);
-                bool found_onscreen = false;
-                foreach (Screen screen in Screen.AllScreens)
-                {
-                    if (screen.WorkingArea.IntersectsWith(window_bounds))
-                    {
-                        found_onscreen = true;
-                        break;
-                    }
-                }
-                if (!found_onscreen)
-                {
-                    Settings.Instance.WindowsPosition = FormStartPosition.Manual;
-                    Settings.Instance.WindowsSize = new Size(800, 600);
-                    Settings.Instance.WindowsLocation = new Point(20, 20);
-                }
-                found_onscreen = false;
-                foreach (Screen screen in Screen.AllScreens)
-                {
-                    if (screen.WorkingArea.IntersectsWith(option_bounds))
-                    {
-                        found_onscreen = true;
-                        break;
-                    }
-                }
-                if (!found_onscreen)
-                {
-                    Settings.Instance.OptionsWindowsLocation = new Point(20, 20);
-                    Settings.Instance.OptionsWindowsSize = new Size(296, 480);
-                }
-            }
-
-            Settings.Instance.Save(Path.Combine(myPath, "prefs.xml"));
-            SMTPSettings.Instance.Save(Path.Combine(myPath, "myseq.xml"));
-            DiscordSettings.Instance.Save(Path.Combine(myPath, "discord.xml"));
-
-            using (MemoryStream positions = new MemoryStream())
-            {
-                dockPanel.SaveAsXml(positions, Encoding.Unicode);
-                SettingsFile.Write(strPosFile, positions.ToArray());
-            }
+            Settings.Instance.Save(Path.Combine(prefsFolder, "prefs.xml"));
+            SMTPSettings.Instance.Save(Path.Combine(prefsFolder, "myseq.xml"));
+            DiscordSettings.Instance.Save(Path.Combine(prefsFolder, "discord.xml"));
+            layout.SavePanels(Path.Combine(prefsFolder, "positions.xml"));
 
             // Old positions file - get rid of it, since we saved new one to application data folder
-            if (File.Exists(oldposfile))
-                File.Delete(oldposfile);
-
+            File.Delete(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "positions.xml"));
         }
 
         private void CreateMapLoader()
@@ -3639,18 +3326,6 @@ namespace myseq
                 }
             }
         }
-        private IDockContent GetContentFromPersistString(string persistString)
-        {
-            if (persistString == "SpawnList")
-                return SpawnList;
-            else if (persistString == "SpawnTimerList")
-                return SpawnTimerList;
-            else if (persistString == "GroundSpawnList")
-                return GroundItemList;
-            else
-                return mapPane;
-        }
-
         private void mnuShowListSearchBox_Click(object sender, EventArgs e)
         {
             Settings.Instance.ShowListSearchBox = !Settings.Instance.ShowListSearchBox;
