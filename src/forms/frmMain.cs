@@ -61,7 +61,6 @@ namespace myseq
 
         public string BaseTitle = "";
 
-        private Point addTextFormLocation = new Point(0, 0);
 
         public myseq.MapCon mapCon;
 
@@ -88,7 +87,13 @@ namespace myseq
         public float alertY = 0.0f;
         public float alertZ = 0.0f;
 
-        public string mapnameWithLabels = "";
+        private MapLoader maps;
+
+        private MapLabels mapLabels;
+
+        /// <summary>Settings that are not in prefs.xml, such as the depth filter of each zone.</summary>
+        private string configIni = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ", "config.ini");
 
         private DeserializeDockContent m_deserializeDockContent;
         public int gLastconLevel = -1;
@@ -148,6 +153,7 @@ namespace myseq
             InitializeComponent();
             CreateMobSearchBoxes();
             CreateCharacterMenu();
+            CreateMapLoader();
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
@@ -1160,86 +1166,10 @@ namespace myseq
 
         }
 
-        public bool loadmap(string filename) 
-
+        private void CreateMapLoader()
         {
-
-            try 
-
-            {
-
-                if (filename.EndsWith(".map")) 
-
-                {
-
-                    if (!map.loadMap(filename)) 
-
-                    {
-
-                        //this.Text = BaseTitle + " ERROR LOADING MAP: " + filename;
-
-                        return false;
-
-                    }
-
-                } 
-
-                else if (filename.EndsWith(".txt")) 
-
-                {
-
-                    if (filename.EndsWith("_1.txt") || filename.EndsWith("_2.txt") || filename.EndsWith("_3.txt"))
-
-                    {
-
-                        if (!map.loadLoYMap(filename, false))
-
-                        {
-
-                            return false;
-
-                        }
-
-                    }
-
-                    else
-
-                    {
-
-                        if (!map.loadLoYMap(filename, true))
-
-                        {
-
-                            //this.Text = BaseTitle + " ERROR LOADING MAP: " + filename;
-
-                            return false;
-
-                        }
-
-                    }
-
-                }
-
-                SetTitle();
-
-                return true;
-
-            } 
-
-            catch(Exception ex) 
-
-            {
-
-                string msg = String.Format("Failed to load map {0}: {1}", filename, ex.Message);
-
-                LogLib.WriteLine(msg);
-
-                MessageBox.Show(msg);
-
-                return false;
-
-            }
-
+            maps = new MapLoader(map, eq);
+            mapLabels = new MapLabels(eq, maps);
         }
 
         private void frmMain_Move(object sender, EventArgs e) 
@@ -1362,230 +1292,46 @@ namespace myseq
 
         #region ProccessMap
 
-        public void ProcessMap(SPAWNINFO si) 
-
+        public void ProcessMap(SPAWNINFO si)
         {
-
-            mapnameWithLabels = "";
-
-            LogLib.WriteLine("Entering ProcessMap()", LogLevel.Trace);
-
-            try 
-
+            try
             {
+                string zone = si.Name.Trim();
+                int end = zone.IndexOf('_');
+                if (end > 0)
+                    zone = zone.Substring(0, end);
+                LogLib.WriteLine("Zone: " + zone + " (" + si.Name + ")", LogLevel.Info);
 
-                LogLib.WriteLine("Short Zone Name: (" + si.Name + ")", LogLevel.Info);
-
-                bool foundmap = false;                
-
-                string f = Settings.Instance.MapDir + "\\";
-
-                string fn = si.Name.Trim();
-
-                int location = fn.IndexOf("_", 0);
-
-                if (location > 0)
-
-                    fn = fn.Substring(0, location);
-
-                LogLib.WriteLine("Using Short Zone Name: (" + fn + ")", LogLevel.Info);
-
-                f += fn;
-
-                toolStripShortName.Text = fn.ToUpper(); 
-
-                string newzonename = fn.ToUpper().Trim();
-
-                curZone = newzonename;
-
-                String ZonesFile = Path.Combine(Settings.Instance.CfgDir, "Zones.ini");
-
-                if (File.Exists(ZonesFile))
-                {
-
-                    IniFile Ini = new IniFile(ZonesFile);
-
-                    string sIniValue = "";
-
-                    if (curZone.Length == 0)
-                    {
-                        mapPane.TabText = "map_pane";
-                    }
-                    else
-                    {
-
-                        sIniValue = Ini.ReadValue("Zones", curZone, curZone.ToLower());
-                        mapPane.TabText = sIniValue.ToString();
-                    }
-                }
-                else
-                {
-                    if (curZone.Length > 0)
-                        mapPane.TabText = curZone.ToLower();
-                    else
-                        mapPane.TabText = "map_pane";
-                }
+                curZone = zone.ToUpper();
+                toolStripShortName.Text = curZone;
+                mapPane.TabText = curZone.Length > 0
+                    ? new IniFile(Path.Combine(Settings.Instance.CfgDir, "Zones.ini")).ReadValue("Zones", curZone, curZone.ToLower())
+                    : "map_pane";
 
                 // Turn off collecting mob trails anytime load a new map
-
-                this.mnuCollectMobTrails.Checked = false;
-
+                mnuCollectMobTrails.Checked = false;
                 Settings.Instance.CollectMobTrails = false;
-          
+
                 // Start Delay for doing spawn alerts.  This stops sounds and emails.
                 timDelayAlerts.Start();
                 eq.alerts.DisablePlayAlerts();
 
-                try 
+                // The depth filter is off unless it was turned on in this zone before
+                bool isZone = MapLoader.IsZone(zone);
+                bool depthFilter = isZone && new IniFile(configIni).ReadValue("Zones", curZone, "") == "1";
+                if (Settings.Instance.DepthFilter != depthFilter)
+                    ToggleDepthFilter();
 
-                {
-                    if (curZone.Length > 0 && curZone != "CLZ" && curZone != "DEFAULT")
-                    {
-                        // Try loading depth filter settings from file
-                        String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-
-                        String ConfigFile = Path.Combine(myPath, "config.ini");
-                        if (File.Exists(ConfigFile))
-                        {
-
-                            IniFile ConIni = new IniFile(ConfigFile);
-
-                            string strIniValue = "";
-
-                            strIniValue = ConIni.ReadValue("Zones", curZone, "");
-                            if (strIniValue.Length > 0)
-                            {
-                                if ((strIniValue == "0" && Settings.Instance.DepthFilter) ||
-                                (strIniValue == "1" && !Settings.Instance.DepthFilter))
-                                    ToggleDepthFilter();
-                            }
-                            else
-                            {
-                                // We dont currently have a setting for this zone, so set to off
-                                if (Settings.Instance.DepthFilter)
-                                    ToggleDepthFilter();
-                            }
-
-
-                        }
-                        else
-                        {
-                            // We dont currently have a setting file, so set depth filter to off
-                            if (Settings.Instance.DepthFilter)
-                                ToggleDepthFilter();
-                        }
-
-                    }
-
-                    if (curZone.Length == 0 || curZone == "CLZ" || curZone == "DEFAULT")
-
-                    {
-                        if (Settings.Instance.DepthFilter)
-                            ToggleDepthFilter();
-
-                        eq.Zoning = true;
-
-                        map.loadDummyMap(curZone);
-
-                        //this.Text = BaseTitle;
-
-                        foundmap = true;
-
-                        mapnameWithLabels = "";
-                    }
-
-                    // Try it as a SEQ map first   
-
-                    else if (loadmap(f + ".map"))
-                    {
-                        eq.Zoning = false;
-                        foundmap = true;
-
-                        mapnameWithLabels = f + ".map";
-
-                    } else {
-                        eq.Zoning = false;
-                        // If it didn't work, try an SOE map
-
-                        if (loadmap(f + ".txt"))
-                            foundmap = true;
-
-                        if (Settings.Instance.ShowLayer1 && loadmap(f + "_1.txt"))
-                            foundmap = true;
-
-                        if (Settings.Instance.ShowLayer2 && loadmap(f + "_2.txt"))
-                            foundmap = true;
-
-                        if (Settings.Instance.ShowLayer3 && loadmap(f + "_3.txt"))
-                            foundmap = true;
-                        // try the _1, _2, _3 sequence if the plain .txt had no map lines
-                        //if (eq.zoneMap.GetLinesReadonly().Count == 0)
-                        //{
-                        //    for (int mapnum = 1; mapnum < 4; mapnum++)
-                        //    {
-                        //        if (loadmap(string.Format("{0}_{1}.txt", f, mapnum)))
-                        //        {
-                        //            foundmap = true;
-                        //        }
-                        //    }
-                        //}
-                        //else
-                        //{
-                        //    // load labels from the _3.txt file
-                        //    if (loadmap(string.Format("{0}_3.txt", f)))
-                        //    {
-                        //        foundmap = true;
-                        //    }
-                        //}
-
-                        // use _3.txt file for map labels
-                        if (foundmap)
-                            mapnameWithLabels = string.Format("{0}_3.txt", f);
-
-                        //SetTitle();
-
-                    }
-                    //... Missing map
-
-                    if (!foundmap)
-                    {
-
-                        //this.Text = BaseTitle + " - Couldn't find a map for the zone: " + si.Name.ToString();
-
-                        LogLib.WriteLine("No map found for zone: " + fn, LogLevel.Warning);
-
-                        map.loadDummyMap(fn);
-                        
-                    }
-
-                } 
-
-                catch (Exception ex) 
-
-                {
-
-                    LogLib.WriteLine("Error in ProcessMap() Load Map: ", ex);
-
-                    map.loadDummyMap(fn);
-
-                }
-
-                eq.zoneMap.longname = mapPane.TabText.ToString();
+                eq.Zoning = !isZone;
+                maps.LoadZone(zone);
+                eq.zoneMap.longname = mapPane.TabText;
 
                 filters.ClearArrays();
-
-                filters.loadAlerts(fn);
+                filters.loadAlerts(zone);
 
                 SetTitle();
-
-                //this.Text = BaseTitle;
-
             }
-
-            catch (Exception ex) {LogLib.WriteLine("Error in ProcessMap(): ", ex);}
-
-            LogLib.WriteLine("Exiting ProcessMap()", LogLevel.Trace);
-
+            catch (Exception ex) { LogLib.WriteLine("Error in ProcessMap(): ", ex); }
         }
 
         #endregion
@@ -1780,10 +1526,7 @@ namespace myseq
                 this.mnuMobName.Visible = true;
                 // dont add email alerts for ground items
                 this.addZoneEmailAlertFilterToolStripMenuItem.Enabled = notground;
-                if (mapnameWithLabels.Length > 0)
-                    this.mnuAddMapLabel.Enabled = true;
-                else
-                    this.mnuAddMapLabel.Enabled = false;
+                this.mnuAddMapLabel.Enabled = maps.LabelFile.Length > 0;
 
             }
             else
@@ -1822,29 +1565,15 @@ namespace myseq
             if (openFileDialog.ShowDialog() == DialogResult.OK) 
 
             {
-                mapnameWithLabels = "";
+                string zone = maps.OpenFile(openFileDialog.FileName);
 
-                string filename = openFileDialog.FileName;          
+                SetTitle();
 
-                loadmap(filename);
+                toolStripShortName.Text = zone.ToUpper();
 
-                int lastSlashIndex = filename.LastIndexOf("\\");
+                mapPane.TabText = zone.ToLower();
 
-                if (lastSlashIndex > 0)
-
-                    filename = filename.Substring(lastSlashIndex+1);
-
-                filename = filename.Substring(0, filename.Length - 4);
-
-                if (filename.EndsWith("_1"))
-
-                    filename = filename.Substring(0, filename.Length - 2);
-
-                toolStripShortName.Text = filename.ToUpper();
-
-                mapPane.TabText = filename.ToLower();
-
-                curZone = filename.ToUpper();
+                curZone = zone.ToUpper();
 
             }
 
@@ -1987,29 +1716,20 @@ namespace myseq
 
         }
 
-        private void mnuDepthFilter_Click(object sender, System.EventArgs e) 
-
+        private void mnuDepthFilter_Click(object sender, System.EventArgs e)
         {
             ToggleDepthFilter();
-            if (curZone.Length > 0 && curZone != "CLZ" && curZone != "DEFAULT")
-            {
-                try
-                {
-                    // Save depth filter settings to file
-                    String myPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ");
-                    if (!Directory.Exists(myPath))
-                        Directory.CreateDirectory(myPath);
-                    String ConfigFile = Path.Combine(myPath, "config.ini");
 
-                    IniFile ConIni = new IniFile(ConfigFile);
-                    if (Settings.Instance.DepthFilter)
-                        ConIni.WriteValue("Zones", curZone, "1");
-                    else
-                        ConIni.WriteValue("Zones", curZone, "0");
-                }
-                catch (Exception ex) { LogLib.WriteLine("Error writing depth filter setting to ini file: ", ex); }
+            if (!MapLoader.IsZone(curZone))
+                return;
+
+            try
+            {
+                // Remember the choice for this zone
+                Directory.CreateDirectory(Path.GetDirectoryName(configIni));
+                new IniFile(configIni).WriteValue("Zones", curZone, Settings.Instance.DepthFilter ? "1" : "0");
             }
-            
+            catch (Exception ex) { LogLib.WriteLine("Error writing depth filter setting to ini file: ", ex); }
         }
 
         private void ToggleDepthFilter()
@@ -2990,98 +2710,7 @@ namespace myseq
 
         }
 
-        public void addMapText(string textToAdd)
-        {
-            frmAddMapText mapBox = new frmAddMapText();
-            mapBox.txtColr = Settings.Instance.SelectedAddMapText;
-            string new_text = textToAdd.Replace("#","");
-
-            if (addTextFormLocation.X != 0 && addTextFormLocation.Y != 0)
-            {
-                mapBox.StartPosition = FormStartPosition.Manual;
-                mapBox.Location = addTextFormLocation;
-            }
-
-            if (new_text.Length > 0)
-                mapBox.txtAdd = new_text;
-            else
-                mapBox.txtAdd = "Enter Text Label";
-            mapBox.txtBkg = Settings.Instance.BackColor;
-            if (mapnameWithLabels.Length > 4  && (mapnameWithLabels.EndsWith(".txt") || mapnameWithLabels.EndsWith(".map")))
-            {
-                int lastSlashIndex = mapnameWithLabels.LastIndexOf("\\");
-                if (lastSlashIndex > 0)
-                {
-                    mapBox.mapName = "Add to Map: ";
-                    mapBox.mapName += mapnameWithLabels.Substring(lastSlashIndex + 1);
-                }
-                else
-                {
-                    return;
-                }
-            }
-            else
-            {
-                // we dont have a good map name
-                return;
-            }
-
-            mapBox.updateColorBoxes();
-            addTextFormLocation = mapBox.Location;
-            if (mapBox.ShowDialog() == DialogResult.OK)
-            {
-                // save selected color
-                if (Settings.Instance.SelectedAddMapText != mapBox.txtColr)
-                    Settings.Instance.SelectedAddMapText = mapBox.txtColr;
-                // we have a valid addition of text
-                new_text = mapBox.txtAdd.TrimEnd('_', ' ');
-                
-                // add it to map now
-                if (new_text.Length > 0)
-                {
-                    if(mapnameWithLabels.EndsWith(".txt")) {
-
-                        MapText work = new MapText();
-                        work.text = new_text;
-                        work.x = (int)alertX;
-                        work.y = (int)alertY;
-                        work.z = (int)alertZ;
-                        work.size = mapBox.txtSize;
-                        work.color = new SolidBrush(mapBox.txtColr);
-                        work.draw_color = MapColors.GetDistinctColor(work.color);
-                        eq.zoneMap.AddMapText(work);
-
-                        // string to append to map file
-                        new_text = new_text.Replace(" ", "_");
-                        string soe_maptext = String.Format("P {0:f4}, {1:f4}, {2:f4}, {3}, {4}, {5}, {6}, {7}\n", this.alertX * -1, this.alertY * -1, this.alertZ, mapBox.txtColr.R, mapBox.txtColr.G, mapBox.txtColr.B, mapBox.txtSize, new_text);
-                        if (DialogResult.Yes == MessageBox.Show("Do you want to write the label to " + mapBox.mapName + "?" + Environment.NewLine + Environment.NewLine + soe_maptext, "Write label to map file?", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1))
-                            File.AppendAllText(mapnameWithLabels, soe_maptext);
-                        else
-                            eq.zoneMap.DeleteMapText(work);
-                    }
-                    else if (mapnameWithLabels.EndsWith(".map"))
-                    {
-                        // string to append to .map file
-                        string seq_maptext = String.Format("P,{0},{1},{2:f0},{3:f0},{4:f0}\n", new_text, mapBox.txtColr.Name, alertX, alertY, alertZ);
-                        
-                        MapText work = new MapText();
-                        work.text = new_text;
-                        work.x = (int)alertX;
-                        work.y = (int)alertY;
-                        work.z = (int)alertZ;
-                        work.color = new SolidBrush(mapBox.txtColr);
-                        work.draw_color = MapColors.GetDistinctColor(work.color);
-                        eq.zoneMap.AddMapText(work);
-
-                        if (DialogResult.Yes == MessageBox.Show("Do you want to write the label to " + mapBox.mapName + "?" + Environment.NewLine + Environment.NewLine + seq_maptext, "Write label to map file?", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1))
-                            File.AppendAllText(mapnameWithLabels, seq_maptext);
-                        else
-                            eq.zoneMap.DeleteMapText(work);
-                    }
-
-                }
-            }
-        }
+        public void addMapText(string textToAdd) => mapLabels.Add(textToAdd, alertX, alertY, alertZ);
 
         /// <summary>Asks for a name. Returns true and changes the name when one is entered.</summary>
         public bool dialogBox(string titleText, string labelText, ref string name)
@@ -3192,105 +2821,38 @@ namespace myseq
 
 
         private void mnuShowLayer1_Click(object sender, EventArgs e)
-
         {
-            if (sender.Equals(mnuShowLayer1))
-            {
-                mnuShowLayer1.Checked = !mnuShowLayer1.Checked;
-                mnuShowLayer21.Checked = mnuShowLayer1.Checked;
-            }
-            else
-            {
-                mnuShowLayer21.Checked = !mnuShowLayer21.Checked;
-                mnuShowLayer1.Checked = mnuShowLayer21.Checked;
-            }
-
-            Settings.Instance.ShowLayer1 = mnuShowLayer1.Checked;
-
-            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
-            bool foundmap = false;
-            if (loadmap(f + ".txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer1 && loadmap(f + "_1.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer2 && loadmap(f + "_2.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer3 && loadmap(f + "_3.txt"))
-                foundmap = true;
-
+            Settings.Instance.ShowLayer1 = ToggleBoth(mnuShowLayer1, mnuShowLayer21);
+            ReloadMap();
         }
 
-
-
-
         private void mnuShowLayer2_Click(object sender, EventArgs e)
-
         {
-            if (sender.Equals(mnuShowLayer2))
-            {
-                mnuShowLayer2.Checked = !mnuShowLayer2.Checked;
-                mnuShowLayer22.Checked = mnuShowLayer2.Checked;
-            }
-            else
-            {
-                mnuShowLayer22.Checked = !mnuShowLayer22.Checked;
-                mnuShowLayer2.Checked = mnuShowLayer22.Checked;
-            }
-
-
-            Settings.Instance.ShowLayer2 = mnuShowLayer2.Checked;
-
-            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
-            bool foundmap = false;
-            if (loadmap(f + ".txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer1 && loadmap(f + "_1.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer2 && loadmap(f + "_2.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer3 && loadmap(f + "_3.txt"))
-                foundmap = true;
-
+            Settings.Instance.ShowLayer2 = ToggleBoth(mnuShowLayer2, mnuShowLayer22);
+            ReloadMap();
         }
 
         private void mnuShowLayer3_Click(object sender, EventArgs e)
-
         {
-            if (sender.Equals(mnuShowLayer3))
-            {
-                mnuShowLayer3.Checked = !mnuShowLayer3.Checked;
-                mnuShowLayer23.Checked = mnuShowLayer3.Checked;
-            }
-            else
-            {
-                mnuShowLayer23.Checked = !mnuShowLayer23.Checked;
-                mnuShowLayer3.Checked = mnuShowLayer23.Checked;
-            }
-
-            Settings.Instance.ShowLayer3 = mnuShowLayer3.Checked;
-
-            string f = Settings.Instance.MapDir + "\\" + eq.zoneMap.shortname;
-            bool foundmap = false;
-            if (loadmap(f + ".txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer1 && loadmap(f + "_1.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer2 && loadmap(f + "_2.txt"))
-                foundmap = true;
-
-            if (Settings.Instance.ShowLayer3 && loadmap(f + "_3.txt"))
-                foundmap = true;
-
+            Settings.Instance.ShowLayer3 = ToggleBoth(mnuShowLayer3, mnuShowLayer23);
+            ReloadMap();
         }
 
+        /// <summary>Changes the same choice in the main menu and the right-click menu.</summary>
+        private static bool ToggleBoth(ToolStripMenuItem menu, ToolStripMenuItem contextMenu) =>
+            menu.Checked = contextMenu.Checked = !menu.Checked;
+
+        private void ReloadMap()
+        {
+            // Loading a map clears the spawns. Without this, all mobs that are up would alert again.
+            eq.alerts.DisablePlayAlerts();
+            timDelayAlerts.Stop();
+            if (bIsRunning)
+                timDelayAlerts.Start();
+
+            maps.Reload();
+            SetTitle();
+        }
 
         private void mnuSodTitanium_Click(object sender, EventArgs e)
 
