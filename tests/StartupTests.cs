@@ -171,6 +171,14 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Docking_arrows_stay_on_the_monitor_in_use()
+        {
+            PatchController.EnablePerScreenDpi = false;
+            using (Start())
+                Assert.That(PatchController.EnablePerScreenDpi, Is.True);
+        }
+
+        [Test]
         public void A_maximized_window_is_maximized_after_a_restart()
         {
             Settings.Instance.WindowState = FormWindowState.Maximized;

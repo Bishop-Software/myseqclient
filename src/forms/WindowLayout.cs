@@ -47,6 +47,10 @@ namespace myseq
         /// <summary>Loads the panels from the first file that exists, or shows them in their default places.</summary>
         public void LoadPanels(params string[] files)
         {
+            // Keeps the arrows for docking a panel on the monitor in use. Otherwise their window covers all
+            // monitors, and the arrows can be off screen when the monitors have different scaling.
+            PatchController.EnablePerScreenDpi = true;
+
             // This creates the window, so it comes after RestoreWindow. Before it, a maximized window would open at its normal size.
             dockPanel.Theme = CreateTheme();
             dockPanel.DocumentStyle = DocumentStyle.DockingMdi; // the main window is an MDI container
