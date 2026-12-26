@@ -2,7 +2,7 @@
 
 ## 3.0.0
 
-December 2026
+26 December 2026
 
 These are the changes since version 2.5.0.1.
 
