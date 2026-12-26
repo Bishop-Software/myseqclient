@@ -44,7 +44,7 @@ namespace myseq {
 
 
 
-			//lblVersion.Text = Application.ProductVersion.ToString() + " JHz's Build";
+            lblVersion.Text = "Version " + typeof(AboutDlg).Assembly.GetName().Version.ToString(3);
 
 
 
@@ -102,7 +102,7 @@ namespace myseq {
             this.lblVersion.Name = "lblVersion";
             this.lblVersion.Size = new System.Drawing.Size(233, 19);
             this.lblVersion.TabIndex = 1;
-            this.lblVersion.Text = "Version 2.5.0.1 x64";
+            this.lblVersion.Text = "Version";
             this.lblVersion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblVersion.Click += new System.EventHandler(this.lblVersion_Click);
             // 
