@@ -139,7 +139,7 @@ namespace MySEQ.Tests
         private GroundItem See(string name)
         {
             var eq = new EQData();
-            eq.LoadSpawnInfo();
+            eq.alerts.LoadSpawnInfo();
             var item = new SPAWNINFO();
             item.frombytes(new RecordBuilder(SPAWNINFO.PacketType.GroundItem).Name(name).Build(), 0);
             eq.ProcessGroundItems(item, filters, null);

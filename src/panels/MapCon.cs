@@ -2749,7 +2749,7 @@ namespace myseq {
 
                                         sp.proxAlert = true;
 
-                                        eq.PlayAlertSound();
+                                        eq.alerts.PlayAlertSound();
 
                                     }
 

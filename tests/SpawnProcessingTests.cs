@@ -13,7 +13,7 @@ using Structures;
 
 namespace MySEQ.Tests
 {
-    /// <summary>Sends spawn records to EQData.ProcessSpawns and checks the stored mob and its list row.</summary>
+    /// <summary>Sends spawn records to SpawnProcessor.ProcessSpawns and checks the stored mob and its list row.</summary>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
     public class SpawnProcessingTests
@@ -48,7 +48,7 @@ namespace MySEQ.Tests
 
             eq = new EQData();
             eq.InitLookups();
-            eq.LoadSpawnInfo();
+            eq.alerts.LoadSpawnInfo();
             eq.playerinfo.Name = "Tester";
             eq.playerinfo.Level = 50;
 
@@ -99,7 +99,7 @@ namespace MySEQ.Tests
         }
 
         private void Send(SPAWNINFO si, bool updateHidden = false) =>
-            eq.ProcessSpawns(si, main, spawnList, filters, null, new RegexHelper(), updateHidden);
+            eq.spawnProcessor.ProcessSpawns(si, main, spawnList, filters, null, new RegexHelper(), updateHidden);
 
         /// <summary>Sends a change to a known mob. Most details are only looked at every tenth time or so.</summary>
         private void SendChange(SPAWNINFO si)
@@ -404,7 +404,7 @@ namespace MySEQ.Tests
         public void Full_text_matching_accepts_a_name_with_or_without_punctuation(string filter, bool matches)
         {
             Settings.Instance.MatchFullTextH = true;
-            eq.LoadSpawnInfo();
+            eq.alerts.LoadSpawnInfo();
             filters.hunt.Add(filter);
             Send(Spawn(7, "Bo`bark00"));
             Assert.That(Mob(7).isHunt, Is.EqualTo(matches));
@@ -429,7 +429,7 @@ namespace MySEQ.Tests
         public void Full_text_matching_needs_the_whole_name()
         {
             Settings.Instance.MatchFullTextH = true;
-            eq.LoadSpawnInfo();
+            eq.alerts.LoadSpawnInfo();
             filters.hunt.Add("a rat");
             Send(Spawn(7, "a_rat00"));
             Send(Spawn(8, "a_rat_king00"));
