@@ -234,5 +234,39 @@ namespace MySEQ.Tests
             Assert.That(rat.isLookup, Is.True);
             Assert.That(rat.hidden, Is.True);
         }
+
+        [Test]
+        public void Moving_the_mouse_over_a_list_does_not_interrupt_typing([Values("toolStripLookupBox", "toolStripLookupBox1",
+            "toolStripLookupBox2", "toolStripLookupBox3", "toolStripLookupBox4", "toolStripLookupBox5",
+            "toolStripLevel", "toolStripScale", "toolStripZPos", "toolStripZNeg")] string name)
+        {
+            var box = Item<ToolStripControlHost>(name, 0);
+            var toolbar = Item<ToolStrip>("toolBarStrip", 0);
+            foreach (ToolStripItem item in toolbar.Items)
+                item.Visible = item == box; // so that none of them are cut off
+            box.Enabled = true;
+
+            using (main.mapPane = new MapPane())
+            using (var list = new ListViewPanel(0))
+            using (var other = new TextBox())
+            using (var window = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-3000, -3000), ShowInTaskbar = false })
+            {
+                list.SetComponents(eq, null, null, null, main);
+                window.Controls.AddRange(new Control[] { list.listView, other, toolbar });
+                window.Show();
+
+                box.Focus();
+                Assert.That(box.Focused, Is.True);
+                MouseEnter(list);
+                Assert.That(box.Focused, Is.True, "still typing");
+
+                other.Focus();
+                MouseEnter(list);
+                Assert.That(list.listView.Focused, Is.True, "otherwise the list takes the focus, so the mouse wheel works");
+            }
+        }
+
+        private static void MouseEnter(ListViewPanel list) =>
+            typeof(ListViewPanel).GetMethod("listView_MouseEnter", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(list, new object[] { null, EventArgs.Empty });
     }
 }

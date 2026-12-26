@@ -3600,6 +3600,12 @@ namespace myseq
                 mapCon.ReAdjust();
         }
 
+        /// <summary>True while a text or drop-down box on the toolbar has the focus.</summary>
+        public bool IsTypingOnToolbar()
+        {
+            return toolBarStrip.Items.OfType<ToolStripControlHost>().Any(box => box.Focused);
+        }
+
         private void CreateMobSearchBoxes()
         {
             Action focusMap = () => mapCon?.Focus();
