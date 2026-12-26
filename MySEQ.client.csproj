@@ -188,6 +188,7 @@
     <Compile Include="src\forms\frmDialogBox.Designer.cs">
       <DependentUpon>frmDialogBox.cs</DependentUpon>
     </Compile>
+    <Compile Include="src\forms\CharacterMenu.cs" />
     <Compile Include="src\forms\MobSearchBox.cs" />
     <Compile Include="src\forms\frmMain.cs">
       <SubType>Form</SubType>

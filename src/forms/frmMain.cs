@@ -83,12 +83,6 @@ namespace myseq
 
         public DrawOptions DrawOpts=DrawOptions.DrawNormal;
 
-        public System.Collections.ArrayList colProcesses = new ArrayList();
-
-        public ProcessInfo CurrentProcess = new ProcessInfo(0,"");
-
-        public int processcount = 0;
-
         public string alertAddmobname = "";
         public float alertX = 0.0f;
         public float alertY = 0.0f;
@@ -103,6 +97,7 @@ namespace myseq
 
         bool bIsRunning = false;
         private MobSearchBox[] mobSearchBoxes;
+        private CharacterMenu characterMenu;
 
         public void StopListening() 
 
@@ -152,6 +147,7 @@ namespace myseq
 
             InitializeComponent();
             CreateMobSearchBoxes();
+            CreateCharacterMenu();
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
 
@@ -521,8 +517,7 @@ namespace myseq
 
         public void AutoConnect()
         {
-            if (colProcesses != null)
-                colProcesses.Clear();
+            characterMenu.Clear();
 
             if (eq.playerinfo != null)
                 eq.playerinfo.Name = "";
@@ -600,8 +595,7 @@ namespace myseq
         public void StartListening() 
 
         {
-            if (colProcesses != null)
-                colProcesses.Clear();
+            characterMenu.Clear();
 
             if (eq.playerinfo != null)
                 eq.playerinfo.Name = "";
@@ -682,71 +676,7 @@ namespace myseq
 
         public void SetCharSelection(string player_name)
         {
-            if (player_name == mnuChar1.Text.ToString())
-                mnuChar1.Checked = true;
-            else
-                mnuChar1.Checked = false;
-
-            if (player_name == mnuChar2.Text.ToString())
-                mnuChar2.Checked = true;
-            else
-                mnuChar2.Checked = false;
-
-            if (player_name == mnuChar3.Text.ToString())
-                mnuChar3.Checked = true;
-            else
-                mnuChar3.Checked = false;
-
-            if (player_name == mnuChar4.Text.ToString())
-                mnuChar4.Checked = true;
-            else
-                mnuChar4.Checked = false;
-
-            if (player_name == mnuChar5.Text.ToString())
-                mnuChar5.Checked = true;
-            else
-                mnuChar5.Checked = false;
-
-            if (player_name == mnuChar6.Text.ToString())
-                mnuChar6.Checked = true;
-            else
-                mnuChar6.Checked = false;
- 
-            if (player_name == mnuChar7.Text.ToString())
-                mnuChar7.Checked = true;
-            else
-                mnuChar7.Checked = false;
-
-            if (player_name == mnuChar8.Text.ToString())
-                mnuChar8.Checked = true;
-            else
-                mnuChar8.Checked = false;
-
-            if (player_name == mnuChar9.Text.ToString())
-                mnuChar9.Checked = true;
-            else
-                mnuChar9.Checked = false;
-
-            if (player_name == mnuChar10.Text.ToString())
-                mnuChar10.Checked = true;
-            else
-                mnuChar10.Checked = false;
-
-            if (player_name == mnuChar10.Text.ToString())
-                mnuChar10.Checked = true;
-            else
-                mnuChar10.Checked = false;
-
-            if (player_name == mnuChar11.Text.ToString())
-                mnuChar11.Checked = true;
-            else
-                mnuChar11.Checked = false;
- 
-            if (player_name == mnuChar12.Text.ToString())
-                mnuChar12.Checked = true;
-            else
-                mnuChar12.Checked = false;
-
+            characterMenu.Select(player_name);
         }
 
         public void SetTitle()
@@ -1413,339 +1343,17 @@ namespace myseq
 
         #region ProcessProcessInfo
 
-        private void ProcessProcessInfo(SPAWNINFO si) 
-
+        private void ProcessProcessInfo(SPAWNINFO si)
         {
-
-            ProcessInfo PI = new ProcessInfo((int)si.SpawnID, si.Name);
-
-            if (si.SpawnID==0)
-
+            if (si.SpawnID == 0)
             {
-                PI.sCharName = "";
-                CurrentProcess = PI;
                 if (comm != null)
                     comm.newProcessID = 0;
-
             }
-
             else
-
             {
-                processcount++;
-
-                while (colProcesses.Count > 0 && colProcesses.Count >= processcount) //si.Level)
-
-                {
-
-                    colProcesses.Remove(colProcesses[colProcesses.Count-1]);
-
-                }
-
-                colProcesses.Add(PI);
-
-                
-
-                switch (colProcesses.Count) 
-
-                {
-
-                    case 1: 
-
-                    {
-
-                        mnuChar1.Text = si.Name;
-
-                        mnuChar1.Visible = true;
-
-                        mnuChar1.Checked = ((CurrentProcess!=null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 2: 
-
-                    {
-
-                        mnuChar2.Text = si.Name;
-
-                        mnuChar2.Visible = true;
-
-                        mnuChar2.Checked = ((CurrentProcess!=null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 3: 
-
-                    {
-
-                        mnuChar3.Text = si.Name;
-
-                        mnuChar3.Visible = true;
-
-                        mnuChar3.Checked = ((CurrentProcess!=null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 4: 
-
-                    {
-
-                        mnuChar4.Text = si.Name;
-
-                        mnuChar4.Visible = true;
-
-                        mnuChar4.Checked = ((CurrentProcess!=null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 5: 
-
-                    {
-
-                        mnuChar5.Text = si.Name;
-
-                        mnuChar5.Visible = true;
-
-                        mnuChar5.Checked = ((CurrentProcess!=null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 6:
-                    {
-
-                        mnuChar6.Text = si.Name;
-
-                        mnuChar6.Visible = true;
-
-                        mnuChar6.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 7:
-                    {
-
-                        mnuChar7.Text = si.Name;
-
-                        mnuChar7.Visible = true;
-
-                        mnuChar7.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 8:
-                    {
-
-                        mnuChar8.Text = si.Name;
-
-                        mnuChar8.Visible = true;
-
-                        mnuChar8.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 9:
-                    {
-
-                        mnuChar9.Text = si.Name;
-
-                        mnuChar9.Visible = true;
-
-                        mnuChar9.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-
-                    case 10:
-                    {
-
-                        mnuChar10.Text = si.Name;
-
-                        mnuChar10.Visible = true;
-
-                        mnuChar10.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-  
-                    case 11:
-                    {
-
-                        mnuChar11.Text = si.Name;
-
-                        mnuChar11.Visible = true;
-
-                        mnuChar11.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
- 
-                    case 12:
-                    {
-
-                        mnuChar12.Text = si.Name;
-
-                        mnuChar12.Visible = true;
-
-                        mnuChar12.Checked = ((CurrentProcess != null) && (CurrentProcess.ProcessID == PI.ProcessID));
-
-                        break;
-
-                    }
-                   
-
-                }
-
-                switch (colProcesses.Count) 
-
-                {
-
-                    case 1: 
-
-                    {
-
-                        mnuChar2.Visible = false;
-                        mnuChar2.Text = "Char 2";
-                        mnuChar2.Checked = false;
-
-                        goto case 2;
-
-                    }
-
-                    case 2: 
-
-                    {
-
-                        mnuChar3.Visible = false;
-                        mnuChar3.Text = "Char 3";
-                        mnuChar3.Checked = false;
-                        goto case 3;
-
-                    }
-
-                    case 3: 
-
-                    {
-
-                        mnuChar4.Visible = false;
-                        mnuChar4.Text = "Char 4";
-                        mnuChar4.Checked = false;
-                        goto case 4;
-
-                    }
-
-                    case 4: 
-
-                    {
-
-                        mnuChar5.Visible = false;
-                        mnuChar5.Text = "Char 5";
-                        mnuChar5.Checked = false;
-                        goto case 5;
-
-                    }
-
-                    case 5:
-                    {
-
-                        mnuChar6.Visible = false;
-                        mnuChar6.Text = "Char 6";
-                        mnuChar6.Checked = false;
-                        goto case 6;
-
-                    }
-
-                    case 6:
-                    {
-
-                        mnuChar7.Visible = false;
-                        mnuChar7.Text = "Char 7";
-                        mnuChar7.Checked = false;
-                        goto case 7;
-
-                    }
-
-                    case 7:
-                    {
-
-                        mnuChar8.Visible = false;
-                        mnuChar8.Text = "Char 8";
-                        mnuChar8.Checked = false;
-                        goto case 8;
-
-                    }
-
-                    case 8:
-                    {
-
-                        mnuChar9.Visible = false;
-                        mnuChar9.Text = "Char 9";
-                        mnuChar9.Checked = false;
-                        goto case 9;
-
-                    }
-
-                    case 9:
-                    {
-
-                        mnuChar10.Visible = false;
-                        mnuChar10.Text = "Char 10";
-                        mnuChar10.Checked = false;
-                        goto case 10;
-
-                    }
-
-                    case 10:
-                    {
-
-                        mnuChar11.Visible = false;
-                        mnuChar11.Text = "Char 11";
-                        mnuChar11.Checked = false;
-                        goto case 11;
-
-                    }
-
-                    case 11:
-                    {
-
-                        mnuChar12.Visible = false;
-                        mnuChar12.Text = "Char 12";
-                        mnuChar12.Checked = false;
-                        break;
-
-                    }
-
-
-                    default:
-
-                        break;
-
-                }
-
-    
-
-                
-
+                characterMenu.Add(new ProcessInfo((int)si.SpawnID, si.Name));
             }
-
         }
 
         #endregion
@@ -3447,141 +3055,11 @@ namespace myseq
         }
 
         private void mnuCharRefresh_Click(object sender, System.EventArgs e)
-
         {
-
-            colProcesses.Clear();
-
-            mnuChar1.Visible = false;
-
-            mnuChar1.Text = "Char 1";
-
-            mnuChar2.Visible = false;
-
-            mnuChar2.Text = "Char 2";
-
-            mnuChar3.Visible = false;
-
-            mnuChar3.Text = "Char 3";
-
-            mnuChar4.Visible = false;
-
-            mnuChar4.Text = "Char 4";
-
-            mnuChar5.Visible = false;
-
-            mnuChar5.Text = "Char 5";
-
-            mnuChar6.Visible = false;
-
-            mnuChar6.Text = "Char 6";
-
-            mnuChar7.Visible = false;
-
-            mnuChar7.Text = "Char 7";
-
-            mnuChar8.Visible = false;
-
-            mnuChar8.Text = "Char 8";
-
-            mnuChar9.Visible = false;
-
-            mnuChar9.Text = "Char 9";
-
-            mnuChar10.Visible = false;
-
-            mnuChar10.Text = "Char 10";
-
-            mnuChar11.Visible = false;
-
-            mnuChar11.Text = "Char 11";
-
-            mnuChar12.Visible = false;
-
-            mnuChar12.Text = "Char 12";
-
-
+            characterMenu.Clear();
+            characterMenu.HideAll();
             comm.CharRefresh();
-
         }
-
-        private void SwitchCharacter(int CharacterIndex)
-
-        {
-
-            if (colProcesses.Count>=CharacterIndex)
-
-            {
-
-                ProcessInfo PI = (ProcessInfo) colProcesses[CharacterIndex-1];
-                
-                comm.SwitchCharacter(PI);
-
-            }
-
-        }
-
-
-
-        private void mnuChar1_Click(object sender, System.EventArgs e)
-        {
-            if (!mnuChar1.Checked && comm.CanSwitchChars())
-                SwitchCharacter(1);
-        }
-
-
-
-        private void mnuChar2_Click(object sender, System.EventArgs e)
-        {
-            if (!mnuChar2.Checked && comm.CanSwitchChars())
-                SwitchCharacter(2);
-        }
-
-
-
-        private void mnuChar3_Click(object sender, System.EventArgs e)
-
-        {
-             SwitchCharacter(3);
-        }
-
-
-
-        private void mnuChar4_Click(object sender, System.EventArgs e)
-
-        {
-             SwitchCharacter(4);
-        }
-
-
-
-        private void mnuChar5_Click(object sender, System.EventArgs e)
-
-        {
-             SwitchCharacter(5);
-        }
-
-
-
-        private void mnuChar6_Click(object sender, System.EventArgs e)
-        {
-            SwitchCharacter(6);
-        }
-
-
-
-        private void mnuChar7_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(7);
-        }
-
-
-
-        private void mnuChar8_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(8);
-        }
-       
 
         private void mnuKeepCentered_Click(object sender, System.EventArgs e)
 
@@ -3598,6 +3076,12 @@ namespace myseq
         {
             if (mapCon !=null)
                 mapCon.ReAdjust();
+        }
+
+        private void CreateCharacterMenu()
+        {
+            characterMenu = new CharacterMenu(comm, mnuChar1, mnuChar2, mnuChar3, mnuChar4, mnuChar5, mnuChar6,
+                mnuChar7, mnuChar8, mnuChar9, mnuChar10, mnuChar11, mnuChar12);
         }
 
         /// <summary>True while a text or drop-down box on the toolbar has the focus.</summary>
@@ -5101,82 +4585,13 @@ namespace myseq
         private void mnuFileMain_DropDownOpening(object sender, EventArgs e)
         {
             // Update the Character Selection list
-            // colProcesses.Clear();
-
-            mnuChar1.Visible = false;
-
-            mnuChar1.Text = "Char 1";
-
-            mnuChar2.Visible = false;
-
-            mnuChar2.Text = "Char 2";
-
-            mnuChar3.Visible = false;
-
-            mnuChar3.Text = "Char 3";
-
-            mnuChar4.Visible = false;
-
-            mnuChar4.Text = "Char 4";
-
-            mnuChar5.Visible = false;
-
-            mnuChar5.Text = "Char 5";
-
-            mnuChar6.Visible = false;
-
-            mnuChar6.Text = "Char 6";
-
-            mnuChar7.Visible = false;
-
-            mnuChar7.Text = "Char 7";
-
-            mnuChar8.Visible = false;
-
-            mnuChar8.Text = "Char 8";
-
-            mnuChar9.Visible = false;
-
-            mnuChar9.Text = "Char 9";
-
-            mnuChar10.Visible = false;
-
-            mnuChar10.Text = "Char 10";
-
-            mnuChar11.Visible = false;
-
-            mnuChar11.Text = "Char 11";
-
-            mnuChar12.Visible = false;
-
-            mnuChar12.Text = "Char 12";
-
+            characterMenu.HideAll();
             comm.CharRefresh();
         }
 
         public void StartNewPackets()
         {
-            processcount = 0;
-        }
-
-        private void mnuChar9_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(9);
-        }
-
-        private void mnuChar10_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(10);
-        }
-
-        private void mnuChar11_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(11);
-        }
-
-        private void mnuChar12_Click(object sender, EventArgs e)
-        {
-            SwitchCharacter(12);
+            characterMenu.StartNewReply();
         }
 
         private void toolStripLevel_TextUpdate(object sender, EventArgs e)

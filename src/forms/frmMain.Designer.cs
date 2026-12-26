@@ -476,7 +476,6 @@ namespace myseq
             this.mnuChar1.Size = new System.Drawing.Size(188, 22);
             this.mnuChar1.Text = "Char 1";
             this.mnuChar1.Visible = false;
-            this.mnuChar1.Click += new System.EventHandler(this.mnuChar1_Click);
             //
             // mnuChar2
             //
@@ -486,7 +485,6 @@ namespace myseq
             this.mnuChar2.Size = new System.Drawing.Size(188, 22);
             this.mnuChar2.Text = "Char 2";
             this.mnuChar2.Visible = false;
-            this.mnuChar2.Click += new System.EventHandler(this.mnuChar2_Click);
             //
             // mnuChar3
             //
@@ -496,7 +494,6 @@ namespace myseq
             this.mnuChar3.Size = new System.Drawing.Size(188, 22);
             this.mnuChar3.Text = "Char 3";
             this.mnuChar3.Visible = false;
-            this.mnuChar3.Click += new System.EventHandler(this.mnuChar3_Click);
             //
             // mnuChar4
             //
@@ -506,7 +503,6 @@ namespace myseq
             this.mnuChar4.Size = new System.Drawing.Size(188, 22);
             this.mnuChar4.Text = "Char 4";
             this.mnuChar4.Visible = false;
-            this.mnuChar4.Click += new System.EventHandler(this.mnuChar4_Click);
             //
             // mnuChar5
             //
@@ -516,7 +512,6 @@ namespace myseq
             this.mnuChar5.Size = new System.Drawing.Size(188, 22);
             this.mnuChar5.Text = "Char 5";
             this.mnuChar5.Visible = false;
-            this.mnuChar5.Click += new System.EventHandler(this.mnuChar5_Click);
             //
             // mnuChar6
             //
@@ -526,7 +521,6 @@ namespace myseq
             this.mnuChar6.Size = new System.Drawing.Size(188, 22);
             this.mnuChar6.Text = "Char 6";
             this.mnuChar6.Visible = false;
-            this.mnuChar6.Click += new System.EventHandler(this.mnuChar6_Click);
             //
             // mnuChar7
             //
@@ -536,7 +530,6 @@ namespace myseq
             this.mnuChar7.Size = new System.Drawing.Size(188, 22);
             this.mnuChar7.Text = "Char 7";
             this.mnuChar7.Visible = false;
-            this.mnuChar7.Click += new System.EventHandler(this.mnuChar7_Click);
             //
             // mnuChar8
             //
@@ -546,7 +539,6 @@ namespace myseq
             this.mnuChar8.Size = new System.Drawing.Size(188, 22);
             this.mnuChar8.Text = "Char 8";
             this.mnuChar8.Visible = false;
-            this.mnuChar8.Click += new System.EventHandler(this.mnuChar8_Click);
             //
             // mnuChar9
             //
@@ -556,7 +548,6 @@ namespace myseq
             this.mnuChar9.Size = new System.Drawing.Size(188, 22);
             this.mnuChar9.Text = "Char 9";
             this.mnuChar9.Visible = false;
-            this.mnuChar9.Click += new System.EventHandler(this.mnuChar9_Click);
             //
             // mnuChar10
             //
@@ -566,7 +557,6 @@ namespace myseq
             this.mnuChar10.Size = new System.Drawing.Size(188, 22);
             this.mnuChar10.Text = "Char 10";
             this.mnuChar10.Visible = false;
-            this.mnuChar10.Click += new System.EventHandler(this.mnuChar10_Click);
             //
             // mnuChar11
             //
@@ -576,7 +566,6 @@ namespace myseq
             this.mnuChar11.Size = new System.Drawing.Size(188, 22);
             this.mnuChar11.Text = "Char 11";
             this.mnuChar11.Visible = false;
-            this.mnuChar11.Click += new System.EventHandler(this.mnuChar11_Click);
             //
             // mnuChar12
             //
@@ -586,7 +575,6 @@ namespace myseq
             this.mnuChar12.Size = new System.Drawing.Size(188, 22);
             this.mnuChar12.Text = "Char 12";
             this.mnuChar12.Visible = false;
-            this.mnuChar12.Click += new System.EventHandler(this.mnuChar12_Click);
             //
             // menuItem13
             //
