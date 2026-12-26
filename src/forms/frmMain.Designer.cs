@@ -2080,15 +2080,39 @@ namespace myseq
             "102",
             "103",
             "104",
-            "105"});
+            "105",
+            "106",
+            "107",
+            "108",
+            "109",
+            "110",
+            "111",
+            "112",
+            "113",
+            "114",
+            "115",
+            "116",
+            "117",
+            "118",
+            "119",
+            "120",
+            "121",
+            "122",
+            "123",
+            "124",
+            "125",
+            "126",
+            "127",
+            "128",
+            "129",
+            "130"});
             this.toolStripLevel.MaxDropDownItems = 80;
             this.toolStripLevel.MaxLength = 4;
             this.toolStripLevel.Name = "toolStripLevel";
             this.toolStripLevel.Size = new System.Drawing.Size(75, 25);
             this.toolStripLevel.Text = "Auto";
-            this.toolStripLevel.ToolTipText = "Auto or 1-105 to filter mobcolors accordingly";
+            this.toolStripLevel.ToolTipText = "Auto or 1-255 to filter mobcolors accordingly";
             this.toolStripLevel.DropDownClosed += new System.EventHandler(this.toolStripLevel_DropDownClosed);
-            this.toolStripLevel.TextUpdate += new System.EventHandler(this.toolStripLevel_TextUpdate);
             this.toolStripLevel.Leave += new System.EventHandler(this.toolStripLevel_Leave);
             this.toolStripLevel.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripLevel_KeyPress);
             //

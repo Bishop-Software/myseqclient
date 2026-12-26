@@ -20,11 +20,11 @@ namespace myseq
             this.maps = maps;
         }
 
-        public void Add(string text, float x, float y, float z)
+        public bool Add(string text, float x, float y, float z)
         {
             string file = maps.LabelFile;
             if (file.Length == 0)
-                return;
+                return false;
 
             using (frmAddMapText mapBox = new frmAddMapText())
             {
@@ -44,13 +44,13 @@ namespace myseq
                 DialogResult result = mapBox.ShowDialog();
                 windowLocation = mapBox.Location;
                 if (result != DialogResult.OK)
-                    return;
+                    return false;
 
                 Settings.Instance.SelectedAddMapText = mapBox.txtColr;
 
                 text = mapBox.txtAdd.TrimEnd('_', ' ');
                 if (text.Length == 0)
-                    return;
+                    return false;
 
                 MapText label = new MapText
                 {
@@ -69,9 +69,13 @@ namespace myseq
                 string question = "Do you want to write the label to " + mapBox.mapName + "?"
                     + Environment.NewLine + Environment.NewLine + line;
                 if (MessageBox.Show(question, "Write label to map file?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
                     AppendLine(file, line);
-                else
-                    eq.zoneMap.DeleteMapText(label);
+                    return true;
+                }
+
+                eq.zoneMap.DeleteMapText(label);
+                return false;
             }
         }
 
