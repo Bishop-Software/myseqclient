@@ -90,7 +90,7 @@ namespace myseq {
 
                 mapCon.lblMobInfo.Text = "Spawn Information Window";
 
-                mapCon.lblMobInfo.BackColor = System.Drawing.Color.White;
+                mapCon.lblMobInfo.BackColor = Theme.InfoBackground;
 
                 mapCon.lblMobInfo.Visible = true;
 

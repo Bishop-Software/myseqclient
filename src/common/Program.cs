@@ -11,14 +11,13 @@ namespace myseq
     public static class Program
     {
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
             // The client runs as a copy with a random name
             string program = Environment.ProcessPath;
             if (!IsCopy(program))
             {
-                string copy = CreateCopy(AppContext.BaseDirectory, Path.GetFileName(program));
-                Process.Start(new ProcessStartInfo(copy) { UseShellExecute = false });
+                StartCopy(program, args);
                 Environment.Exit(0);
             }
 
@@ -27,13 +26,45 @@ namespace myseq
             // Sharp on the main monitor and others with the same scaling. Windows resizes the windows on other monitors.
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
             Application.SetDefaultFont(DefaultFont);
-            try { Application.Run(new frmMain()); }
+            try
+            {
+                var main = new frmMain();
+                if (ServerToConnect(args) is int server)
+                    main.ConnectTo(server);
+                Application.Run(main);
+
+                // The settings are saved and the server is free again, so the next one can start
+                if (main.RestartArguments != null)
+                    StartCopy(program, main.RestartArguments);
+            }
             catch (Exception e)
             {
                 LogLib.WriteLine("Uncaught exception in Main(): ", e);
                 MessageBox.Show("Uncaught exception in Main(): " + e.Message);
                 Application.Exit();
             }
+        }
+
+        private const string ServerArgument = "--server=";
+
+        /// <summary>Makes the client connect at the next start. The number is that of the server in the menu.</summary>
+        public static string[] ConnectArguments(int server) => new[] { ServerArgument + server };
+
+        public static int? ServerToConnect(string[] args)
+        {
+            foreach (string arg in args)
+                if (arg.StartsWith(ServerArgument, StringComparison.Ordinal) &&
+                    int.TryParse(arg.Substring(ServerArgument.Length), out int server) && server >= 1 && server <= 5)
+                    return server;
+            return null;
+        }
+
+        private static void StartCopy(string program, string[] args)
+        {
+            var start = new ProcessStartInfo(CreateCopy(AppContext.BaseDirectory, Path.GetFileName(program))) { UseShellExecute = false };
+            foreach (string arg in args)
+                start.ArgumentList.Add(arg);
+            Process.Start(start);
         }
 
         public static Font DefaultFont => new Font("Segoe UI", 9f);

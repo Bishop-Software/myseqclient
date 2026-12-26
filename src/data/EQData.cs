@@ -1167,44 +1167,16 @@ namespace myseq
 
                         if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
 
-                            li.ForeColor = Color.Gray;
+                            li.ForeColor = Theme.ListText(Color.Gray, Theme.ListBackground(settings));
 
                         else if (si.isEventController)
 
-                            li.ForeColor = Color.DarkOrchid;
+                            li.ForeColor = Theme.ListText(Color.DarkOrchid, Theme.ListBackground(settings));
 
                         else
                         {
 
-                            li.ForeColor = conColors[si.Level].Color;
-
-                            if (li.ForeColor == Color.Maroon)
-
-                                li.ForeColor = Color.Red;
-
-                            // Change the colors to be more visible on white if the background is white
-
-                            if (settings.ListBackColor == Color.White)
-                            {
-
-                                if (li.ForeColor == Color.White)
-
-                                    li.ForeColor = Color.Black;
-
-                                else if (li.ForeColor == Color.Yellow)
-
-                                    li.ForeColor = Color.Goldenrod;
-
-                            }
-
-                            if (settings.ListBackColor == Color.Black)
-                            {
-
-                                if (li.ForeColor == Color.Black)
-
-                                    li.ForeColor = Color.White;
-
-                            }
+                            li.ForeColor = Theme.ListText(conColors[si.Level].Color, Theme.ListBackground(settings));
 
                         }
 

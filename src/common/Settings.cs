@@ -462,6 +462,8 @@ namespace Structures
 
         private Color listBackColor = Color.White;
 
+        private myseq.ColorTheme colorTheme = myseq.ColorTheme.Light;
+
         private Color pcBorderColor = Color.Fuchsia;
 
 
@@ -778,6 +780,8 @@ namespace Structures
 
         public Color RangeCircleColor { get { return rangeCircleColor; } set { rangeCircleColor = value; } }
 
+        public myseq.ColorTheme ColorTheme { get { return colorTheme; } set { colorTheme = value; } }
+
         public Color ListBackColor {get{return listBackColor;} set{listBackColor = value;}}
 
         public Color PCBorderColor {get{return pcBorderColor;} set{pcBorderColor = value;}}
@@ -1014,6 +1018,15 @@ namespace Structures
             // Classes keep the settings they were given, so change this object instead of replacing it.
             foreach (FieldInfo field in typeof(Settings).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                 field.SetValue(this, field.GetValue(loaded));
+        }
+
+        /// <summary>Saves only the color theme, which is used at the next start. Other changes may not have to be saved.</summary>
+        public void SaveColorTheme(string filename, string oldFilename)
+        {
+            var saved = new Settings();
+            SettingsFile.Load(filename, oldFilename, saved);
+            saved.colorTheme = colorTheme;
+            saved.Save(filename);
         }
     }
 

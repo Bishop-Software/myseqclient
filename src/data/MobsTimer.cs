@@ -750,7 +750,7 @@ namespace myseq {
 
             if (SpawnTimeRemaining < 1 || SpawnTimeRemaining > 120)
 
-                itmSpawnTimerList.ForeColor = Color.Black;
+                itmSpawnTimerList.ForeColor = Theme.TextOn(itmSpawnTimerList.ListView?.BackColor ?? Color.White);
 
             else if (SpawnTimeRemaining < 30)
 
@@ -1581,6 +1581,13 @@ namespace myseq {
         
 
         // Saves timers to a file for the current map
+
+        /// <summary>Saves the timers now if they have changed. While the client runs, they are saved every ten seconds.</summary>
+        public void SaveChanges()
+        {
+            if (MustSave)
+                SaveTimers();
+        }
 
         private void SaveTimers()
 
