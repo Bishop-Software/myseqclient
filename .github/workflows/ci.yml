@@ -73,7 +73,6 @@ jobs:
           unzip -tq releases/myseq.client.0.0.0-ci.zip
           diff <(unzip -Z1 releases/myseq.client.0.0.0-ci.zip | LC_ALL=C sort) <(LC_ALL=C sort <<'EOF'
           MySEQ.exe
-          ClientReleaseNotes.htm
           LICENSE.txt
           NOTICE.txt
           licenses/WeifenLuo.WinFormsUI.Docking.txt
