@@ -2,7 +2,7 @@
 .SYNOPSIS
   Packages an already-built client into releases/myseq.client.<Version>.zip.
 .EXAMPLE
-  ./package.ps1 -Version 2.5.0 -BuildDir bin/Release
+  ./package.ps1 -Version 3.0.0 -BuildDir bin/Release
 #>
 param(
     [Parameter(Mandatory)] [string] $Version,

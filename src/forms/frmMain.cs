@@ -48,7 +48,7 @@ namespace myseq
 
     {
 
-        public string Version = "";     
+        public string Version = typeof(frmMain).Assembly.GetName().Version.ToString(3);     
 
         public Filters filters = new Filters();
 

@@ -281,28 +281,35 @@ namespace Structures
 
         public string SmtpUsername { get { return smtpUsername; } set { smtpUsername = value; } }
 
+        // Marks a password encrypted by Windows for the current user. Older versions
+        // saved it without a mark, encrypted with a key built into the program.
+        private const string ProtectedMark = "dpapi:";
+
         public string SmtpPassword {
             get
             {
-                if (smtpPassword == string.Empty)
+                if (string.IsNullOrEmpty(smtpPassword))
+                    return "";
+
+                try
                 {
+                    if (!smtpPassword.StartsWith(ProtectedMark, StringComparison.Ordinal))
+                        return DecryptOldPassword(smtpPassword);
+
+                    byte[] data = Convert.FromBase64String(smtpPassword.Substring(ProtectedMark.Length));
+                    return Encoding.UTF8.GetString(ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser));
+                }
+                catch (Exception ex)
+                {
+                    // For example, the file came from another computer or Windows account.
+                    LogLib.WriteLine("The saved email password could not be read. Enter it again in Options: ", ex);
                     return "";
                 }
-                else
-                {
-                    Assembly asm = Assembly.GetExecutingAssembly();
-                    return DecryptString(smtpPassword, asm.GetType().GUID.ToString());
-                }
             }
-            set {
-                if (value == string.Empty)
-                {
-                    smtpPassword = "";
-                }else{
-                    Assembly asm = Assembly.GetExecutingAssembly();
-
-                smtpPassword =EncryptString(value, asm.GetType().GUID.ToString()); 
-                } 
+            set
+            {
+                smtpPassword = string.IsNullOrEmpty(value) ? "" : ProtectedMark + Convert.ToBase64String(
+                    ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser));
             }
         }
 
@@ -402,6 +409,9 @@ namespace Structures
 
                 SMTPSettings.Instance.prefsDir = myPath;
 
+                // Encrypt a password from an older version the new way, for the next save.
+                SMTPSettings.Instance.SmtpPassword = SMTPSettings.Instance.SmtpPassword;
+
             }
 
             catch (Exception ex) { LogLib.WriteLine("Error in SMTPSettings.Load(): ", ex); }
@@ -410,73 +420,23 @@ namespace Structures
 
         }
 
-        public static string DecryptString(string Message, string _Pass)
+        private static string DecryptOldPassword(string message)
         {
-            byte[] _Res;
+            string key = Assembly.GetExecutingAssembly().GetType().GUID.ToString();
 
-            UTF8Encoding _UTF8 = new UTF8Encoding();
-            MD5CryptoServiceProvider _Hash = new MD5CryptoServiceProvider();
-
-            byte[] _Key = _Hash.ComputeHash(_UTF8.GetBytes(_Pass));
-            byte[] _Data = Convert.FromBase64String(Message);
-
-            TripleDESCryptoServiceProvider _Service = new TripleDESCryptoServiceProvider();
-            _Service.Key = _Key;
-            _Service.Mode = CipherMode.ECB;
-            _Service.Padding = PaddingMode.PKCS7;
-
-            try
+            using (var hash = new MD5CryptoServiceProvider())
+            using (var service = new TripleDESCryptoServiceProvider())
             {
-                ICryptoTransform _Decrypter = _Service.CreateDecryptor();
-                _Res = _Decrypter.TransformFinalBlock(_Data, 0, _Data.Length);
+                service.Key = hash.ComputeHash(Encoding.UTF8.GetBytes(key));
+                service.Mode = CipherMode.ECB;
+                service.Padding = PaddingMode.PKCS7;
+
+                using (ICryptoTransform decryptor = service.CreateDecryptor())
+                {
+                    byte[] data = Convert.FromBase64String(message);
+                    return Encoding.UTF8.GetString(decryptor.TransformFinalBlock(data, 0, data.Length));
+                }
             }
-            catch (Exception ex)
-            {
-                LogLib.WriteLine("Error in DecryptString(): ", ex);
-
-                return "";
-            }
-            finally
-            {
-                _Hash.Clear();
-                _Service.Clear();
-            }
-
-            return _UTF8.GetString(_Res);
-        }
-
-        public static string EncryptString(string Message, string _Pass)
-        {
-            byte[] _Res;
-            
-            UTF8Encoding _UTF8 = new UTF8Encoding();
-            MD5CryptoServiceProvider _Hash = new MD5CryptoServiceProvider();
-
-            byte[] _Key = _Hash.ComputeHash(_UTF8.GetBytes(_Pass));
-            byte[] _Data = _UTF8.GetBytes(Message);
-
-            TripleDESCryptoServiceProvider _Service = new TripleDESCryptoServiceProvider();
-
-            _Service.Key = _Key;
-            _Service.Mode = CipherMode.ECB;
-            _Service.Padding = PaddingMode.PKCS7;
-
-            try
-            {
-                ICryptoTransform _Encrypter = _Service.CreateEncryptor();
-                _Res = _Encrypter.TransformFinalBlock(_Data, 0, _Data.Length);
-            }
-            catch (Exception ex)
-            {
-                LogLib.WriteLine("Error in EncryptString(): ", ex);
-                return "";
-            }
-            finally
-            {
-                _Hash.Clear();
-                _Service.Clear();
-            }
-            return Convert.ToBase64String(_Res);
         }
     }
 
