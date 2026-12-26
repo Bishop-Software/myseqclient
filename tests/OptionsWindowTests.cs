@@ -275,6 +275,9 @@ namespace MySEQ.Tests
             string missing = System.IO.Path.Combine(folder.Path, "missing");
             window.txtMapDir.Text = missing;
 
+            // A question fails to open when the active window was disposed by an earlier test.
+            SetActiveWindow(window.Handle);
+
             bool answered = false;
             using (var timer = new System.Windows.Forms.Timer { Interval = 50 })
             {
@@ -282,7 +285,7 @@ namespace MySEQ.Tests
                 {
                     IntPtr question = FindWindow(null, "Directory Not Found");
                     if (question != IntPtr.Zero && IsOurs(question))
-                        answered = PostMessage(question, WM_COMMAND, (IntPtr)(create ? DialogResult.Yes : DialogResult.No), IntPtr.Zero);
+                        answered |= PostMessage(question, WM_COMMAND, (IntPtr)(create ? DialogResult.Yes : DialogResult.No), IntPtr.Zero);
                 };
                 timer.Start();
                 typeof(Button).GetMethod("OnClick", Any).Invoke(Control("cmdCommand"), new object[] { EventArgs.Empty });
@@ -311,6 +314,9 @@ namespace MySEQ.Tests
             using (var current = System.Diagnostics.Process.GetCurrentProcess())
                 return process == current.Id;
         }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetActiveWindow(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern bool PostMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);

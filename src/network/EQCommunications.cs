@@ -144,6 +144,8 @@ namespace myseq
                 RequestPending = false;
 
                 numPackets = numProcessed = 0;
+                newProcessID = 0;
+                send_process = false;
 
 
 
@@ -169,17 +171,8 @@ namespace myseq
 
             try {
 
-                if (pSocketClient != null) {
-
-                    Thread.Sleep(2000);
-
-                    pSocketClient.Dispose();
-
-                    pSocketClient = null;
-
-                }
-
-
+                // Also forgets a character that was chosen before, which may not run on this server
+                StopListening();
 
                 // Instantiate a CSocketClient object
 
@@ -195,7 +188,7 @@ namespace myseq
 
                 // Establish a connection to the server
                 mbGetProcessInfo = true;
-                pSocketClient.Connect(ServerAddress,(short) ServerPort);
+                pSocketClient.Connect(ServerAddress, ServerPort);
 
 
                 return true;
@@ -209,6 +202,8 @@ namespace myseq
                 string msg = String.Format("Could not connect to the server: {0}",pException.Message);
 
                 LogLib.WriteLine(msg);
+
+                StopListening();
 
                 if (errMsg)
                     MessageBox.Show(msg + "\r\nTry selecting a different server!","Server Connection Error",MessageBoxButtons.OK,MessageBoxIcon.Error);

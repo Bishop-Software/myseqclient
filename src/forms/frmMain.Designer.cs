@@ -414,35 +414,30 @@ namespace myseq
             this.mnuIPAddress1.Name = "mnuIPAddress1";
             this.mnuIPAddress1.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D1)));
             this.mnuIPAddress1.Size = new System.Drawing.Size(107, 22);
-            this.mnuIPAddress1.Click += new System.EventHandler(this.mnuIPAddress1_Click);
             //
             // mnuIPAddress2
             //
             this.mnuIPAddress2.Name = "mnuIPAddress2";
             this.mnuIPAddress2.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D2)));
             this.mnuIPAddress2.Size = new System.Drawing.Size(107, 22);
-            this.mnuIPAddress2.Click += new System.EventHandler(this.mnuIPAddress2_Click);
             //
             // mnuIPAddress3
             //
             this.mnuIPAddress3.Name = "mnuIPAddress3";
             this.mnuIPAddress3.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D3)));
             this.mnuIPAddress3.Size = new System.Drawing.Size(107, 22);
-            this.mnuIPAddress3.Click += new System.EventHandler(this.mnuIPAddress3_Click);
             //
             // mnuIPAddress4
             //
             this.mnuIPAddress4.Name = "mnuIPAddress4";
             this.mnuIPAddress4.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D4)));
             this.mnuIPAddress4.Size = new System.Drawing.Size(107, 22);
-            this.mnuIPAddress4.Click += new System.EventHandler(this.mnuIPAddress4_Click);
             //
             // mnuIPAddress5
             //
             this.mnuIPAddress5.Name = "mnuIPAddress5";
             this.mnuIPAddress5.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D5)));
             this.mnuIPAddress5.Size = new System.Drawing.Size(107, 22);
-            this.mnuIPAddress5.Click += new System.EventHandler(this.mnuIPAddress5_Click);
             //
             // mnuCharacterSelection
             //

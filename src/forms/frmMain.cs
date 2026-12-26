@@ -55,7 +55,6 @@ namespace myseq
 
         public string curZone = "map_pane";
 
-        public string currentIPAddress = "";
 
         public float rawScale = 1.0f;
 
@@ -105,6 +104,7 @@ namespace myseq
         bool bIsRunning = false;
         private MobSearchBox[] mobSearchBoxes;
         private CharacterMenu characterMenu;
+        private ServerMenu serverMenu;
 
         public void StopListening() 
 
@@ -120,20 +120,44 @@ namespace myseq
 
             
 
-            mapPane.cmdCommand.Text = "GO";
+            ShowConnected(false);
+        }
 
-            this.mnuConnect.Text = "&Connect";
+        /// <summary>Connects to the chosen server and starts asking it for the zone.</summary>
+        private void Connect(bool showError)
+        {
+            characterMenu.Clear();
 
-            this.mnuConnect.Image = global::myseq.Properties.Resources.PlayHS;
+            if (eq.playerinfo != null)
+                eq.playerinfo.Name = "";
 
-            this.toolStripStartStop.Text = "Go";
-            this.toolStripStartStop.ToolTipText = "Connect to Server";
-            this.toolStripStartStop.Image = global::myseq.Properties.Resources.PlayHS;
+            string address = serverMenu.Address;
+            if (address.Length == 0 || !comm.ConnectToServer(address, Settings.Instance.Port, showError))
+                return;
 
-            bIsRunning = false;
+            map.ClearMap();
 
-            toolStripServerAddress.Text = "";
+            timPackets.Start();
 
+            mapCon.Focus();
+
+            toolStripServerAddress.Text = address;
+            ShowConnected(true);
+        }
+
+        private void ShowConnected(bool connected)
+        {
+            bIsRunning = connected;
+
+            if (!connected)
+                toolStripServerAddress.Text = "";
+
+            mapPane.cmdCommand.Text = connected ? "Stop" : "GO";
+            mnuConnect.Text = connected ? "&Disconnect" : "&Connect";
+            toolStripStartStop.Text = connected ? "Stop" : "Go";
+            toolStripStartStop.ToolTipText = connected ? "Disconnect from Server" : "Connect to Server";
+            mnuConnect.Image = toolStripStartStop.Image =
+                connected ? Properties.Resources.RedDelete : Properties.Resources.PlayHS;
         }
 
         public frmMain() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ"))
@@ -159,6 +183,7 @@ namespace myseq
             InitializeComponent();
             CreateMobSearchBoxes();
             CreateCharacterMenu();
+            serverMenu = new ServerMenu(Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             layout = new WindowLayout(this, dockPanel);
 
@@ -261,7 +286,7 @@ namespace myseq
             this.Text = BaseTitle;
 
             if (Settings.Instance.AutoConnect)
-                AutoConnect();
+                Connect(false);
 
         }
 
@@ -293,7 +318,7 @@ namespace myseq
 
             {
 
-                StartListening();
+                Connect(true);
 
             }
 
@@ -311,165 +336,6 @@ namespace myseq
         {
             if (map != null)
                 map.NewMap();
-        }
-
-        public void AutoConnect()
-        {
-            characterMenu.Clear();
-
-            if (eq.playerinfo != null)
-                eq.playerinfo.Name = "";
-
-            if (mnuIPAddress1.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress1;
-
-            else if (mnuIPAddress2.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress2;
-
-            else if (mnuIPAddress3.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress3;
-
-            else if (mnuIPAddress4.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress4;
-
-            else if (mnuIPAddress5.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress5;
-
-
-
-            if (currentIPAddress.Length == 0)
-
-                return;
-
-
-
-            // Try to connect to the server         
-
-            if (!comm.ConnectToServer(currentIPAddress, Settings.Instance.Port, false))
-            {
-
-                return;
-
-            }
-
-            else
-            {
-
-                toolStripServerAddress.Text = currentIPAddress;
-
-            }
-
-
-
-            // Clear map
-
-            map.ClearMap();
-
-            // Start the timer
-
-            timPackets.Start();
-
-            mapCon.Focus();
-
-            mapPane.cmdCommand.Text = "Stop";
-
-            this.mnuConnect.Text = "&Disconnect";
-
-            this.mnuConnect.Image = global::myseq.Properties.Resources.RedDelete;
-
-            this.toolStripStartStop.Text = "Stop";
-            this.toolStripStartStop.ToolTipText = "Disconnect from Server";
-            this.toolStripStartStop.Image = global::myseq.Properties.Resources.RedDelete;
-
-            bIsRunning = true;
-
-        }
-
-        public void StartListening() 
-
-        {
-            characterMenu.Clear();
-
-            if (eq.playerinfo != null)
-                eq.playerinfo.Name = "";
-
-            if (mnuIPAddress1.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress1;
-
-            else if (mnuIPAddress2.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress2;
-
-            else if (mnuIPAddress3.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress3;
-
-            else if (mnuIPAddress4.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress4;
-
-            else if (mnuIPAddress5.Checked == true)
-
-                currentIPAddress = Settings.Instance.IPAddress5;
-
-
-
-            if (currentIPAddress.Length == 0)
-
-                return;
-
-
-
-            // Try to connect to the server         
-
-            if (!comm.ConnectToServer(currentIPAddress, Settings.Instance.Port)) 
-
-            {
-
-                return;
-
-            }
-
-            else
-
-            {
-
-                toolStripServerAddress.Text = currentIPAddress;
-
-            }
-
-            
-
-            // Clear map
-
-            map.ClearMap();
-
-
-
-            // Start the timer
-
-            timPackets.Start();
-
-            mapCon.Focus();
-
-            mapPane.cmdCommand.Text = "Stop";
-
-            this.mnuConnect.Text = "&Disconnect";
-
-            this.mnuConnect.Image = global::myseq.Properties.Resources.RedDelete;
-
-            this.toolStripStartStop.Text = "Stop";
-            this.toolStripStartStop.ToolTipText = "Disconnect from Server";
-            this.toolStripStartStop.Image = global::myseq.Properties.Resources.RedDelete;
-
-            bIsRunning = true;
-
         }
 
         public void SetCharSelection(string player_name)
@@ -713,9 +579,7 @@ namespace myseq
 
                 Settings.Instance.CurrentIPAddress = 1;
 
-            ResetMenu(Settings.Instance.CurrentIPAddress);
-
-            ServerSelection();
+            serverMenu.Update();
 
             this.mnuAutoConnect.Checked = Settings.Instance.AutoConnect;
             
@@ -1352,39 +1216,13 @@ namespace myseq
             mnuShowLayer2.Checked = Settings.Instance.ShowLayer2;
             mnuShowLayer3.Checked = Settings.Instance.ShowLayer3;
             mnuShowSpawnPoints.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTimers) != DrawOptions.DrawNone;
-            ServerSelection();
+            serverMenu.Update();
             if (eq != null)
                 eq.alerts.LoadSpawnInfo();
             SetTitle();
             savePrefs();
             if (mapCon != null)
                 mapCon.Invalidate();
-        }
-
-        private void ServerSelection() 
-
-        {
-
-            mnuIPAddress1.Text = Settings.Instance.IPAddress1;
-
-            mnuIPAddress2.Text = Settings.Instance.IPAddress2;
-
-            mnuIPAddress3.Text = Settings.Instance.IPAddress3;
-
-            mnuIPAddress4.Text = Settings.Instance.IPAddress4;
-
-            mnuIPAddress5.Text = Settings.Instance.IPAddress5;
-
-            mnuIPAddress1.Enabled = mnuIPAddress1.Visible = Convert.ToBoolean(mnuIPAddress1.Text.Length);
-
-            mnuIPAddress2.Enabled = mnuIPAddress2.Visible = Convert.ToBoolean(mnuIPAddress2.Text.Length);
-
-            mnuIPAddress3.Enabled = mnuIPAddress3.Visible = Convert.ToBoolean(mnuIPAddress3.Text.Length);
-
-            mnuIPAddress4.Enabled = mnuIPAddress4.Visible = Convert.ToBoolean(mnuIPAddress4.Text.Length);
-
-            mnuIPAddress5.Enabled = mnuIPAddress5.Visible = Convert.ToBoolean(mnuIPAddress5.Text.Length);
-
         }
 
         private void mnuRefreshSpawnList_Click(object sender, System.EventArgs e) 
@@ -2064,90 +1902,6 @@ namespace myseq
 
         }
 
-        private void mnuIPAddress1_Click(object sender, System.EventArgs e) 
-
-        {
-
-            ResetMenu(1);
-
-            Restart();
-
-        }
-
-        private void mnuIPAddress2_Click(object sender, System.EventArgs e) 
-
-        {
-
-            ResetMenu(2);
-
-            Restart();
-
-        }
-
-        private void mnuIPAddress3_Click(object sender, System.EventArgs e) 
-
-        {
-
-            ResetMenu(3);
-
-            Restart();
-
-        }
-
-        private void mnuIPAddress4_Click(object sender, System.EventArgs e) 
-
-        {
-
-            ResetMenu(4);
-
-            Restart();
-
-        }
-
-        private void mnuIPAddress5_Click(object sender, System.EventArgs e) 
-
-        {
-
-            ResetMenu(5);
-
-            Restart();
-
-        }
-
-        private void ResetMenu(int isCheck) 
-
-        {
-
-            mnuIPAddress1.Checked = false;
-
-            mnuIPAddress2.Checked = false;
-
-            mnuIPAddress3.Checked = false;
-
-            mnuIPAddress4.Checked = false;
-
-            mnuIPAddress5.Checked = false;
-
-            Settings.Instance.CurrentIPAddress = isCheck;
-
-            switch (isCheck) 
-
-            {
-
-                case 1: {mnuIPAddress1.Checked = true; currentIPAddress = Settings.Instance.IPAddress1; break;}
-
-                case 2: {mnuIPAddress2.Checked = true; currentIPAddress = Settings.Instance.IPAddress2; break;}
-
-                case 3: {mnuIPAddress3.Checked = true; currentIPAddress = Settings.Instance.IPAddress3; break;}
-
-                case 4: {mnuIPAddress4.Checked = true; currentIPAddress = Settings.Instance.IPAddress4; break;}
-
-                case 5: {mnuIPAddress5.Checked = true; currentIPAddress = Settings.Instance.IPAddress5; break;}
-
-            }
-
-        } 
-
         private void Restart() 
 
         {
@@ -2157,7 +1911,7 @@ namespace myseq
 
                 StopListening();
 
-            StartListening();
+            Connect(true);
 
         }
 
