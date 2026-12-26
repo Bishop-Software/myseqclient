@@ -1878,370 +1878,70 @@ namespace myseq
 
         } 
 
-        private void mnuOptions_Click(object sender, System.EventArgs e) 
-
+        private void mnuOptions_Click(object sender, System.EventArgs e)
         {
-
-            frmOptions f3 = new frmOptions();
-            if (Settings.Instance.OptionsWindowsLocation.X != 0 && Settings.Instance.OptionsWindowsLocation.Y != 0)
+            using (frmOptions options = new frmOptions())
             {
-                f3.StartPosition = FormStartPosition.Manual;
-                f3.Location = Settings.Instance.OptionsWindowsLocation;
-                f3.Size = Settings.Instance.OptionsWindowsSize;
+                options.LoadSettings();
+
+                if (options.ShowDialog() != DialogResult.Cancel)
+                {
+                    ApplyOptions(options);
+                }
+                else
+                {
+                    options.UndoChanges();
+                    mapCon?.Invalidate();
+                }
             }
-            
-            // Set the Options
-
-            f3.txtIPAddress1.Text = Settings.Instance.IPAddress1;
-
-            f3.txtIPAddress2.Text = Settings.Instance.IPAddress2;
-
-            f3.txtIPAddress3.Text = Settings.Instance.IPAddress3;
-
-            f3.txtIPAddress4.Text = Settings.Instance.IPAddress4;
-
-            f3.txtIPAddress5.Text = Settings.Instance.IPAddress5;
-
-            f3.txtPortNo.Text = Settings.Instance.Port.ToString();
-
-
-
-            f3.spnOverrideLevel.Value = Settings.Instance.LevelOverride;
-
-            f3.spnUpdateDelay.Value = Settings.Instance.UpdateDelay;
-
-            f3.chkSaveOnExit.Checked = Settings.Instance.SaveOnExit;
-
-            f3.chkPrefixAlerts.Checked = Settings.Instance.PrefixStars;
-
-            f3.chkAffixAlerts.Checked = Settings.Instance.AffixStars;       // affix
-
-            f3.chkCorpsesAlerts.Checked = Settings.Instance.CorpseAlerts;
-
-            f3.txtHuntPrefix.Text = Settings.Instance.HuntPrefix;
-
-            f3.chkHuntMatchFull.Checked = Settings.Instance.MatchFullTextH;  //hunt
-
-            f3.optHuntNone.Checked = Settings.Instance.NoneOnHunt;
-
-            f3.optHuntBeep.Checked =  Settings.Instance.BeepOnHunt;
-
-            f3.optHuntSpeak.Checked = Settings.Instance.TalkOnHunt;
-
-            f3.optHuntPlay.Checked = Settings.Instance.PlayOnHunt;
-
-            f3.txtHuntAudioFile.Text = Settings.Instance.HuntAudioFile;
-
-
-
-            f3.txtCautionPrefix.Text = Settings.Instance.CautionPrefix;
-
-            f3.chkCautionMatchFull.Checked = Settings.Instance.MatchFullTextC;  //Caution
-
-            f3.optCautionNone.Checked = Settings.Instance.NoneOnCaution;
-
-            f3.optCautionBeep.Checked = Settings.Instance.BeepOnCaution;
-
-            f3.optCautionSpeak.Checked = Settings.Instance.TalkOnCaution;
-
-            f3.optCautionPlay.Checked = Settings.Instance.PlayOnCaution;
-
-            f3.txtCautionAudioFile.Text = Settings.Instance.CautionAudioFile;
-
-
-
-            f3.txtDangerPrefix.Text = Settings.Instance.DangerPrefix;
-
-            f3.chkDangerMatchFull.Checked = Settings.Instance.MatchFullTextD;  //danger
-
-            f3.optDangerNone.Checked = Settings.Instance.NoneOnDanger;
-
-            f3.optDangerBeep.Checked = Settings.Instance.BeepOnDanger;
-
-            f3.optDangerSpeak.Checked = Settings.Instance.TalkOnDanger;
-
-            f3.optDangerPlay.Checked = Settings.Instance.PlayOnDanger;
-
-            f3.txtDangerAudioFile.Text = Settings.Instance.DangerAudioFile;
-
-
-
-            f3.txtAlertPrefix.Text = Settings.Instance.AlertPrefix;
-
-            f3.chkAlertMatchFull.Checked = Settings.Instance.MatchFullTextA;  //Rare
-
-            f3.optAlertNone.Checked = Settings.Instance.NoneOnAlert;
-
-            f3.optAlertBeep.Checked = Settings.Instance.BeepOnAlert;
-
-            f3.optAlertSpeak.Checked = Settings.Instance.TalkOnAlert;
-
-            f3.optAlertPlay.Checked = Settings.Instance.PlayOnAlert;
-
-            f3.txtAlertAudioFile.Text = Settings.Instance.AlertAudioFile;
-
-            f3.spnRangeCircle.Value = Settings.Instance.RangeCircle;
-
-            f3.numMinAlertLevel.Value = Settings.Instance.MinAlertLevel;
-
-            f3.spnSpawnSize.Value = Settings.Instance.SpawnDrawSize;
-
-            f3.FadedLines.Value = Settings.Instance.FadedLines;
-
-            f3.pvpLevels.Value = Settings.Instance.PVPLevels;
-
-            f3.txtWindowName.Text = Settings.Instance.TitleBar.ToString();
-
-            f3.txtSearchString.Text = Settings.Instance.SearchString.ToString();
-
-            f3.picMapBackgroundColor.BackColor = Settings.Instance.BackColor;
-
-            f3.picListBackgroundColor.BackColor = Settings.Instance.ListBackColor;
-
-            f3.picGridColor.BackColor = Settings.Instance.GridColor;
-
-            f3.picGridLabelColor.BackColor = Settings.Instance.GridLabelColor;
-
-            f3.picRangeCircleColor.BackColor = Settings.Instance.RangeCircleColor;
-
-            f3.picPlayerBorder.BackColor = Settings.Instance.PCBorderColor;
-
-            f3.chkColorRangeCircle.Checked = Settings.Instance.ColorRangeCircle;
-
-            f3.cmbAlertSound.SelectedItem = Settings.Instance.AlertSound;
-
-            f3.cmbHatch.SelectedItem = Settings.Instance.HatchIndex;
-
-            f3.chkDrawFoV.Checked = Settings.Instance.DrawFoV;
-
-            f3.chkShowZoneName.Checked = Settings.Instance.ShowZoneName;
-
-            f3.chkShowCharName.Checked = Settings.Instance.ShowCharName;
-
-            f3.chkShowTargetInfo.Checked = Settings.Instance.ShowTargetInfo;
-
-            f3.txtMapDir.Text = Settings.Instance.MapDir;
-
-            f3.txtFilterDir.Text = Settings.Instance.FilterDir;
-
-            f3.txtCfgDir.Text = Settings.Instance.CfgDir;
-
-            f3.txtLogDir.Text = Settings.Instance.LogDir;
-
-            f3.txtTimerDir.Text = Settings.Instance.TimerDir;
-
-            f3.spnLogLevel.Value = (int)Settings.Instance.MaxLogLevel;
-
-            f3.chkSelectSpawnList.Checked = Settings.Instance.AutoSelectSpawnList;
-
-            f3.SetFgDrawOptions(Settings.Instance.DrawOptions);
-
-            // Show the Option Window
-
-            f3.ShowDialog();
-            if (f3.DialogResult.ToString() == "Cancel")
+        }
+
+        /// <summary>Saves what was chosen in the options window and updates everything that uses it.</summary>
+        private void ApplyOptions(frmOptions options)
+        {
+            int updateDelay = Settings.Instance.UpdateDelay;
+            bool corpseAlerts = Settings.Instance.CorpseAlerts;
+            Color backColor = Settings.Instance.BackColor;
+            Color borderColor = Settings.Instance.PCBorderColor;
+            int fadedLines = Settings.Instance.FadedLines;
+
+            options.SaveSettings();
+
+            if (Settings.Instance.UpdateDelay != updateDelay)
             {
-                f3.Hide();
-                return;
-            }
-            // Set the Settings
-
-            if (Settings.Instance.IPAddress1 != f3.txtIPAddress1.Text)
-                Settings.Instance.IPAddress1 = f3.txtIPAddress1.Text;
-
-            if (Settings.Instance.IPAddress2 != f3.txtIPAddress2.Text)
-                Settings.Instance.IPAddress2 = f3.txtIPAddress2.Text;
-
-            if (Settings.Instance.IPAddress3 != f3.txtIPAddress3.Text)
-                Settings.Instance.IPAddress3 = f3.txtIPAddress3.Text;
-
-            if (Settings.Instance.IPAddress4 != f3.txtIPAddress4.Text)
-                Settings.Instance.IPAddress4 = f3.txtIPAddress4.Text;
-
-            if (Settings.Instance.IPAddress5 != f3.txtIPAddress5.Text)
-                Settings.Instance.IPAddress5 = f3.txtIPAddress5.Text;
-
-            if (Settings.Instance.Port != int.Parse(f3.txtPortNo.Text))
-                Settings.Instance.Port = int.Parse(f3.txtPortNo.Text);
-
-            if (Settings.Instance.LevelOverride != (int)f3.spnOverrideLevel.Value)
-                Settings.Instance.LevelOverride = (int)f3.spnOverrideLevel.Value;
-
-            if (Settings.Instance.SaveOnExit != f3.chkSaveOnExit.Checked)
-                Settings.Instance.SaveOnExit = f3.chkSaveOnExit.Checked;
-
-            if (Settings.Instance.UpdateDelay != (int)f3.spnUpdateDelay.Value)
-            {
-                Settings.Instance.UpdateDelay = (int)f3.spnUpdateDelay.Value;
                 timPackets.Interval = Settings.Instance.UpdateDelay;
                 SetUpdateSteps();
             }
 
-            if (Settings.Instance.CorpseAlerts != f3.chkCorpsesAlerts.Checked) {
-                Settings.Instance.CorpseAlerts = f3.chkCorpsesAlerts.Checked;
+            if (Settings.Instance.CorpseAlerts != corpseAlerts)
                 reloadAlertFiles();
-            }
 
-            if (Settings.Instance.BackColor != f3.picMapBackgroundColor.BackColor) {
-                Settings.Instance.BackColor = f3.picMapBackgroundColor.BackColor;
+            if (Settings.Instance.BackColor != backColor || Settings.Instance.FadedLines != fadedLines)
                 resetMapPens();
-            }
 
-            if (Settings.Instance.PCBorderColor != f3.picPlayerBorder.BackColor)
-            {
-                Settings.Instance.PCBorderColor = f3.picPlayerBorder.BackColor;
-                if (mapCon != null)
-                    mapCon.UpdatePCBorder();
-            }
-
-            Settings.Instance.PrefixStars = f3.chkPrefixAlerts.Checked;
-
-            Settings.Instance.AffixStars = f3.chkAffixAlerts.Checked;
-
-            Settings.Instance.HuntPrefix = f3.txtHuntPrefix.Text;
-
-            Settings.Instance.MatchFullTextH = f3.chkHuntMatchFull.Checked;  //hunt
-
-            Settings.Instance.NoneOnHunt = f3.optHuntNone.Checked;
-
-            Settings.Instance.BeepOnHunt = f3.optHuntBeep.Checked;
-
-            Settings.Instance.TalkOnHunt = f3.optHuntSpeak.Checked;
-
-            Settings.Instance.PlayOnHunt = f3.optHuntPlay.Checked;
-
-            Settings.Instance.HuntAudioFile = f3.txtHuntAudioFile.Text;
-
-            Settings.Instance.CautionPrefix = f3.txtCautionPrefix.Text;
-
-            Settings.Instance.MatchFullTextC = f3.chkCautionMatchFull.Checked;  //Caution
-
-            Settings.Instance.NoneOnCaution = f3.optCautionNone.Checked;
-
-            Settings.Instance.BeepOnCaution = f3.optCautionBeep.Checked;
-
-            Settings.Instance.TalkOnCaution = f3.optCautionSpeak.Checked;
-
-            Settings.Instance.PlayOnCaution = f3.optCautionPlay.Checked;
-
-            Settings.Instance.CautionAudioFile = f3.txtCautionAudioFile.Text;
-
-            Settings.Instance.DangerPrefix = f3.txtDangerPrefix.Text;
-
-            Settings.Instance.MatchFullTextD = f3.chkDangerMatchFull.Checked;  //Caution
-
-            Settings.Instance.NoneOnDanger = f3.optDangerNone.Checked;
-
-            Settings.Instance.BeepOnDanger = f3.optDangerBeep.Checked;
-
-            Settings.Instance.TalkOnDanger = f3.optDangerSpeak.Checked;
-
-            Settings.Instance.PlayOnDanger = f3.optDangerPlay.Checked;
-
-            Settings.Instance.DangerAudioFile = f3.txtDangerAudioFile.Text;
-
-            Settings.Instance.AlertPrefix = f3.txtAlertPrefix.Text;
-
-            Settings.Instance.MatchFullTextA = f3.chkAlertMatchFull.Checked;  //Rare
-
-            Settings.Instance.NoneOnAlert = f3.optAlertNone.Checked;
-
-            Settings.Instance.BeepOnAlert = f3.optAlertBeep.Checked;
-
-            Settings.Instance.TalkOnAlert = f3.optAlertSpeak.Checked;
-
-            Settings.Instance.PlayOnAlert = f3.optAlertPlay.Checked;
-
-            Settings.Instance.AlertAudioFile = f3.txtAlertAudioFile.Text;
-
-            Settings.Instance.RangeCircle = (int)f3.spnRangeCircle.Value;
-
-            Settings.Instance.DrawOptions = f3.GetDrawOptions();
-
-            Settings.Instance.ShowTargetInfo = f3.chkShowTargetInfo.Checked;
-
-            Settings.Instance.ShowZoneName = f3.chkShowZoneName.Checked;
-
-            Settings.Instance.ShowCharName = f3.chkShowCharName.Checked;
-
-            Settings.Instance.DrawFoV = f3.chkDrawFoV.Checked;
-
-            Settings.Instance.ColorRangeCircle = f3.chkColorRangeCircle.Checked;
-
-            Settings.Instance.AlertSound = f3.cmbAlertSound.SelectedItem.ToString();
-
-            Settings.Instance.HatchIndex = f3.cmbHatch.SelectedItem.ToString();
-
-            Settings.Instance.SpawnDrawSize = (int)f3.spnSpawnSize.Value;
-
-            if (Settings.Instance.FadedLines != (int)f3.FadedLines.Value)
-            {
-                Settings.Instance.FadedLines = (int)f3.FadedLines.Value;
-                resetMapPens();
-            }
-
-            Settings.Instance.PVPLevels = (int)f3.pvpLevels.Value;
-
-            Settings.Instance.MinAlertLevel = (int)f3.numMinAlertLevel.Value;
-
-            Settings.Instance.TitleBar = f3.txtWindowName.Text;
-
-            Settings.Instance.SearchString = f3.txtSearchString.Text;
+            if (Settings.Instance.PCBorderColor != borderColor && mapCon != null)
+                mapCon.UpdatePCBorder();
 
             SpawnList.listView.BackColor = Settings.Instance.ListBackColor;
-
             SpawnTimerList.listView.BackColor = Settings.Instance.ListBackColor;
-
             GroundItemList.listView.BackColor = Settings.Instance.ListBackColor;
 
             if (Settings.Instance.TitleBar.ToString().Length > 0)
-
                 BaseTitle = Settings.Instance.TitleBar;
 
-            Settings.Instance.MapDir = f3.txtMapDir.Text;
-
-            Settings.Instance.FilterDir = f3.txtFilterDir.Text;
-
-            Settings.Instance.CfgDir = f3.txtCfgDir.Text;
-
-            Settings.Instance.LogDir = f3.txtLogDir.Text;
-
-            Settings.Instance.TimerDir = f3.txtTimerDir.Text;
-
-            Settings.Instance.AutoSelectSpawnList = f3.chkSelectSpawnList.Checked;
-
-            Settings.Instance.OptionsWindowsLocation = f3.Location;
-
-            Settings.Instance.OptionsWindowsSize = f3.Size;
-
-            Settings.Instance.MaxLogLevel = (LogLevel)f3.spnLogLevel.Value;
-
-            if (Settings.Instance.CurrentIPAddress == 0 && f3.txtIPAddress1.Text.Length > 0)
-
-                Settings.Instance.CurrentIPAddress = 1;
-
             DrawOpts = Settings.Instance.DrawOptions;
-
             mnuShowGridLines.Checked = (Settings.Instance.DrawOptions & DrawOptions.GridLines) != DrawOptions.DrawNone;
-
             mnuShowZoneText.Checked = (Settings.Instance.DrawOptions & DrawOptions.ZoneText) != DrawOptions.DrawNone;
             mnuShowLayer1.Checked = Settings.Instance.ShowLayer1;
             mnuShowLayer2.Checked = Settings.Instance.ShowLayer2;
             mnuShowLayer3.Checked = Settings.Instance.ShowLayer3;
             mnuShowSpawnPoints.Checked = (Settings.Instance.DrawOptions & DrawOptions.SpawnTimers) != DrawOptions.DrawNone;
-
             ServerSelection();
-
             if (eq != null)
-
                 eq.alerts.LoadSpawnInfo();
-
             SetTitle();
-
             savePrefs();
-
             if (mapCon != null)
-
                 mapCon.Invalidate();
         }
 
