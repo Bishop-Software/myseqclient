@@ -5,11 +5,13 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
 using NUnit.Framework;
 using Structures;
+using static MySEQ.Tests.OptionsWindowTests;
 
 namespace MySEQ.Tests
 {
@@ -25,6 +27,8 @@ namespace MySEQ.Tests
         private Listeners listener;
         private frmMain main;
         private TcpClient connection;
+        private System.Windows.Forms.Timer closeMessages;
+        private int messages;
 
         [SetUp]
         public void SetUp()
@@ -46,6 +50,7 @@ namespace MySEQ.Tests
         [TearDown]
         public void TearDown()
         {
+            closeMessages?.Dispose();
             connection?.Close();
             if (main != null)
             {
@@ -97,7 +102,9 @@ namespace MySEQ.Tests
 
             Start();
 
+            Assert.That(Pump(() => Text("toolStripStartStop") == "Go"), Is.True);
             AssertShows(false, "");
+            Assert.That(messages, Is.Zero);
         }
 
         [TestCase(true)]
@@ -162,8 +169,8 @@ namespace MySEQ.Tests
 
             Click("toolStripStartStop");
 
-            AssertShows(true, First);
             Assert.That(ConnectedTo(), Is.EqualTo(First));
+            AssertShows(true, First);
             Assert.That(Ticks(), Is.EqualTo("10000"));
         }
 
@@ -190,24 +197,110 @@ namespace MySEQ.Tests
             listener = Listen(40000 + PortOffset);
             Start();
 
-            Assert.That(Comm.ConnectToServer(First, Settings.Instance.Port, false), Is.True);
+            Click("toolStripStartStop");
+
             Assert.That(ConnectedTo(), Is.EqualTo(First));
+            AssertShows(true, First);
+        }
+
+        #region Servers that do not answer
+
+        // Windows takes about two seconds to give up on a port that nothing listens on.
+
+        [Test]
+        public void The_window_keeps_working_while_connecting()
+        {
+            listener.Stop();
+            Start();
+
+            var time = Stopwatch.StartNew();
+            Click("toolStripStartStop");
+
+            Assert.That(time.ElapsedMilliseconds, Is.LessThan(500));
+            AssertConnecting();
+            Assert.That(Pump(() => messages > 0), Is.True, "says that it failed");
+            AssertShows(false, "");
         }
 
         [Test]
-        public void Connecting_after_a_failed_try_does_not_freeze_the_window()
+        public void Connect_on_startup_does_not_delay_the_window()
+        {
+            listener.Stop();
+            Settings.Instance.AutoConnect = true;
+            Start();
+
+            AssertConnecting();
+            Assert.That(Pump(() => Text("toolStripStartStop") == "Go"), Is.True);
+            AssertShows(false, "");
+            Assert.That(messages, Is.Zero);
+        }
+
+        [Test]
+        public void Connecting_works_after_a_failed_try()
         {
             Start();
-            int port = Settings.Instance.Port;
             listener.Stop();
-            Assert.That(Comm.ConnectToServer(First, port, false), Is.False);
-            listener = new Listeners(port);
+            Click("toolStripStartStop");
+            Assert.That(Pump(() => messages > 0), Is.True);
+            listener = new Listeners(Settings.Instance.Port);
 
             var time = Stopwatch.StartNew();
-            Assert.That(Comm.ConnectToServer(First, port, false), Is.True);
+            Click("toolStripStartStop");
 
+            Assert.That(ConnectedTo(), Is.EqualTo(First));
+            AssertShows(true, First);
             Assert.That(time.ElapsedMilliseconds, Is.LessThan(1500));
         }
+
+        [Test]
+        public void Stop_cancels_connecting()
+        {
+            listener.Stop();
+            Start();
+            Click("toolStripStartStop");
+
+            Click("toolStripStartStop");
+
+            AssertShows(false, "");
+            Pump(() => false, 3000);
+            AssertShows(false, "");
+            Assert.That(messages, Is.Zero);
+        }
+
+        [Test]
+        public void A_server_that_answers_after_stop_is_disconnected()
+        {
+            listener.Stop();
+            Start();
+            Click("toolStripStartStop");
+            Click("toolStripStartStop");
+            listener = new Listeners(Settings.Instance.Port);
+
+            Assert.That(ConnectedTo(), Is.EqualTo(First));
+
+            Assert.That(Pump(() => connection.Client.Poll(0, SelectMode.SelectRead)), Is.True, "the server sees it close");
+            AssertShows(false, "");
+        }
+
+        [Test]
+        public void Another_server_can_be_chosen_while_connecting()
+        {
+            listener.Stop();
+            listener = new Listeners(Settings.Instance.Port, Second);
+            Start();
+            Click("toolStripStartStop");
+            AssertConnecting();
+
+            Click("mnuIPAddress2");
+
+            Assert.That(ConnectedTo(), Is.EqualTo(Second));
+            AssertShows(true, Second);
+            Pump(() => false, 3000); // the first try fails now
+            AssertShows(true, Second);
+            Assert.That(messages, Is.Zero);
+        }
+
+        #endregion
 
         [TestCase(false)]
         [TestCase(true)]
@@ -242,6 +335,11 @@ namespace MySEQ.Tests
 
         #region Helpers
 
+        private const int WM_CLOSE = 0x10;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         private object Get(string field) => typeof(frmMain).GetField(field, Any).GetValue(main);
@@ -260,6 +358,19 @@ namespace MySEQ.Tests
             main = new frmMain(prefs.Path);
             Assert.That(main.Handle, Is.Not.EqualTo(IntPtr.Zero)); // replies are only handled when the window exists
             ((System.Windows.Forms.Timer)Get("timPackets")).Interval = 60000; // the tests send the requests
+
+            SetActiveWindow(main.Handle); // a message fails to open when the active window was disposed by an earlier test
+            messages = 0;
+            closeMessages = new System.Windows.Forms.Timer { Interval = 50 };
+            closeMessages.Tick += (sender, e) =>
+            {
+                IntPtr message = FindWindow(null, "Server Connection Error");
+                if (message == IntPtr.Zero || !IsOurs(message))
+                    return;
+                messages++;
+                SendMessage(message, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            };
+            closeMessages.Start();
         }
 
         /// <summary>Keeps test runs at the same time, such as Debug and Release, off each other's ports.</summary>
@@ -284,9 +395,9 @@ namespace MySEQ.Tests
         {
             private readonly TcpListener[] servers;
 
-            public Listeners(int port)
+            public Listeners(int port, params string[] addresses)
             {
-                servers = new[] { First, Second }.Select(a => new TcpListener(IPAddress.Parse(a), port) { ExclusiveAddressUse = true }).ToArray();
+                servers = (addresses.Length > 0 ? addresses : new[] { First, Second }).Select(a => new TcpListener(IPAddress.Parse(a), port) { ExclusiveAddressUse = true }).ToArray();
                 try
                 {
                     foreach (TcpListener server in servers)
@@ -316,6 +427,7 @@ namespace MySEQ.Tests
                 return null;
             connection?.Close();
             connection = listener.AcceptTcpClient();
+            Pump(() => TimerRuns, 1000); // the window hears about it a moment later
             return ((IPEndPoint)connection.Client.LocalEndPoint).Address.ToString();
         }
 
@@ -326,8 +438,19 @@ namespace MySEQ.Tests
             Assert.That(Text("mnuConnect"), Is.EqualTo(connected ? "&Disconnect" : "&Connect"));
             Assert.That(main.mapPane.cmdCommand.Text, Is.EqualTo(connected ? "Stop" : "GO"));
             Assert.That(Text("toolStripServerAddress"), Is.EqualTo(address));
-            Assert.That(((System.Windows.Forms.Timer)Get("timPackets")).Enabled, Is.EqualTo(connected));
+            Assert.That(TimerRuns, Is.EqualTo(connected));
         }
+
+        private void AssertConnecting()
+        {
+            Assert.That(Text("toolStripStartStop"), Is.EqualTo("Stop"));
+            Assert.That(Text("mnuConnect"), Is.EqualTo("&Disconnect"));
+            Assert.That(main.mapPane.cmdCommand.Text, Is.EqualTo("Stop"));
+            Assert.That(Text("toolStripServerAddress"), Is.EqualTo("Connecting..."));
+            Assert.That(TimerRuns, Is.False);
+        }
+
+        private bool TimerRuns => ((System.Windows.Forms.Timer)Get("timPackets")).Enabled;
 
         private static bool Pump(Func<bool> done, int milliseconds = 5000)
         {

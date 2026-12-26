@@ -195,7 +195,7 @@ namespace SocketSystem {
 
     // Public Methods
         //********************************************************************
-        /// <summary> Function used to connect to a server </summary>
+        /// <summary> Function used to connect to a server. Waits for the server to answer; call Receive afterwards </summary>
         /// <param name="strIpAddress"> RefType: The address to connect to </param>
         /// <param name="iPort"> SimType: The Port to connect to </param>
         public void Connect(String strIpAddress, int iPort) {
@@ -215,9 +215,6 @@ namespace SocketSystem {
                     GetTcpClient.SendBufferSize    = 1048576;
                     GetTcpClient.NoDelay           = true;
                     GetTcpClient.LingerState       = new System.Net.Sockets.LingerOption(false,0);
-          
-                    // Start to receive messages
-                    Receive();
                 }
             }
       

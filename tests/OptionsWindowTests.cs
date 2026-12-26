@@ -302,13 +302,13 @@ namespace MySEQ.Tests
         private const int WM_COMMAND = 0x111;
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern IntPtr FindWindow(string className, string title);
+        internal static extern IntPtr FindWindow(string className, string title);
 
         [DllImport("user32.dll")]
         private static extern int GetWindowThreadProcessId(IntPtr window, out int process);
 
         /// <summary>False for a window of another test run on the same computer.</summary>
-        private static bool IsOurs(IntPtr window)
+        internal static bool IsOurs(IntPtr window)
         {
             GetWindowThreadProcessId(window, out int process);
             using (var current = System.Diagnostics.Process.GetCurrentProcess())
@@ -316,7 +316,7 @@ namespace MySEQ.Tests
         }
 
         [DllImport("user32.dll")]
-        private static extern IntPtr SetActiveWindow(IntPtr window);
+        internal static extern IntPtr SetActiveWindow(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern bool PostMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
