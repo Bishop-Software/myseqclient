@@ -19,8 +19,6 @@ namespace myseq
         {
             this.main = main;
             this.dockPanel = dockPanel;
-            dockPanel.Theme = CreateTheme();
-            dockPanel.DocumentStyle = DocumentStyle.DockingMdi; // the main window is an MDI container
         }
 
         private static ThemeBase CreateTheme()
@@ -49,6 +47,10 @@ namespace myseq
         /// <summary>Loads the panels from the first file that exists, or shows them in their default places.</summary>
         public void LoadPanels(params string[] files)
         {
+            // This creates the window, so it comes after RestoreWindow. Before it, a maximized window would open at its normal size.
+            dockPanel.Theme = CreateTheme();
+            dockPanel.DocumentStyle = DocumentStyle.DockingMdi; // the main window is an MDI container
+
             string file = files.FirstOrDefault(File.Exists);
             if (file != null)
             {
