@@ -6,7 +6,7 @@ The client does not read the game itself. It gets its data over the network from
 
 ## Install and start
 
-You need Windows with .NET Framework 4.8.
+You need 64-bit Windows 10 or 11 with the **.NET 11 Desktop Runtime (x64)**. Windows does not come with it: [download it from Microsoft](https://aka.ms/dotnet/11.0/windowsdesktop-runtime-win-x64.exe) and install it once.
 
 1. Download `myseq.client.<version>.zip` from [Releases](https://github.com/Bishop-Software/myseqclient/releases). If there is no release yet, [build the client](#build) instead.
 2. Extract it to a folder you can write to, such as `C:\MySEQ`. Do not use `Program Files`: the client writes to its own folder.
@@ -37,14 +37,17 @@ These folders are next to `MySEQ.exe` by default. You can change all of them exc
 
 ## Build
 
-You need Visual Studio 2022 or its Build Tools, with MSBuild. Run these from the repository root in a Visual Studio developer PowerShell:
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). Run this from the repository root in PowerShell:
 
 ```powershell
-msbuild MySEQ.client.sln -t:Restore -p:Configuration=Debug -p:Platform=x86
-msbuild MySEQ.client.sln -v:minimal -p:Configuration=Debug -p:Platform=x86
+dotnet build MySEQ.client.sln -c Debug -p:Platform=x64
 ```
 
-The program is then in `bin\Debug`. Only x86 is supported.
+The program is then in `bin\Debug`. Only x64 is supported. To make the single `MySEQ.exe` that releases contain:
+
+```powershell
+dotnet publish MySEQ.client.csproj -c Release -p:Platform=x64 -o bin/Publish
+```
 
 ## Test
 

@@ -47,14 +47,25 @@ namespace MySEQ.Tests
         /// <summary>Encrypts a password the way versions before 3.0.0 did.</summary>
         private static string OldEncrypt(string password)
         {
-            string key = typeof(SMTPSettings).Assembly.GetType().GUID.ToString();
-            using (var hash = new MD5CryptoServiceProvider())
-            using (var service = new TripleDESCryptoServiceProvider { Key = hash.ComputeHash(Encoding.UTF8.GetBytes(key)), Mode = CipherMode.ECB })
-            using (ICryptoTransform encryptor = service.CreateEncryptor())
+            string key = "02639d71-0935-35e8-9d1b-9dd1a2a34627";
+            using (var hash = MD5.Create())
+            using (var service = TripleDES.Create())
             {
-                byte[] data = Encoding.UTF8.GetBytes(password);
-                return Convert.ToBase64String(encryptor.TransformFinalBlock(data, 0, data.Length));
+                service.Key = hash.ComputeHash(Encoding.UTF8.GetBytes(key));
+                service.Mode = CipherMode.ECB;
+                using (ICryptoTransform encryptor = service.CreateEncryptor())
+                {
+                    byte[] data = Encoding.UTF8.GetBytes(password);
+                    return Convert.ToBase64String(encryptor.TransformFinalBlock(data, 0, data.Length));
+                }
             }
+        }
+
+        [Test]
+        public void A_password_encrypted_on_dotnet_Framework_is_read()
+        {
+            Stored.SetValue(SMTPSettings.Instance, "P+/9zJU/hGDeWMVnZPezFQ==");
+            Assert.That(SMTPSettings.Instance.SmtpPassword, Is.EqualTo(Password));
         }
 
         [Test]

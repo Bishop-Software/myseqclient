@@ -22,6 +22,15 @@ namespace myseq
 
     {
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string dlgLabel { get { return label1.Text; } set { label1.Text = value; } }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string dlgTextBox { get { return textBox1.Text; } set { textBox1.Text = value; } }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string dlgTitle { get { return this.Text; } set { this.Text = value; } }
+
         public frmDialogBox()
 
         {

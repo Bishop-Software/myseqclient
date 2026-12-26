@@ -43,28 +43,20 @@ jobs:
             exit 1
           fi
 
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
 
-      # The .NET Framework 4.8 reference assemblies also come from NuGet, so the
-      # runner doesn't need the targeting pack.
-      - name: Restore packages
+      - name: Publish the single exe
         shell: pwsh
-        run: msbuild MySEQ.client.sln -t:Restore -nologo -v:minimal -p:Configuration=Release -p:Platform=x86
-
-      - name: Build
-        shell: pwsh
-        run: >-
-          msbuild MySEQ.client.sln -m -nologo -v:minimal
-          -p:Configuration=Release -p:Platform=x86
+        run: dotnet publish MySEQ.client.csproj -nologo -v:minimal -c Release -p:Platform=x64 -o bin/Publish
 
       - name: Upload Release build artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-build
-          path: |
-            bin/Release/MySEQ.exe
-            bin/Release/MySEQ.exe.config
+          path: bin/Publish/MySEQ.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -85,11 +77,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-build
-          path: bin/Release
+          path: bin/Publish
 
       - name: Build the release zip
         shell: pwsh
-        run: ./package.ps1 -Version $env:VERSION -BuildDir bin/Release
+        run: ./package.ps1 -Version $env:VERSION -BuildDir bin/Publish
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

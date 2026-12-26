@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -38,7 +38,7 @@ namespace MySEQ.Tests
             folder.Write("oldzone.map", "Old Zone,oldzone,100,100", "P,oldlabel,Red,10,20,30");
 
             // The real constructor loads the user's settings, so only run the parts that are needed.
-            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
             main.filters = new Filters(Settings.Instance);
             main.reHelper = new RegexHelper();

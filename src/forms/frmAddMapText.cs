@@ -10,6 +10,29 @@ namespace myseq
 {
     public partial class frmAddMapText : Form
     {
+        private Color selectedColor;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string txtAdd { get { return MapTextToAdd.Text; } set { MapTextToAdd.Text = value; } }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string mapName { get { return this.Text; } set { this.Text = value; } }
+        public int txtSize
+        {
+            get
+            {
+                if (radioBtnSmall.Checked)
+                    return 1;
+                if (radioBtnLarge.Checked)
+                    return 3;
+                return 2;
+            }
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color txtColr { get { return selectedColor; } set { selectedColor = value; } }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color txtBkg { get { return MapTextToAdd.BackColor; } set { MapTextToAdd.BackColor = value; } }
+
         public frmAddMapText()
         {
             InitializeComponent();

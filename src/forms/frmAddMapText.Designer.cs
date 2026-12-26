@@ -809,24 +809,5 @@
         public System.Windows.Forms.PictureBox picMapTextColor14;
         public System.Windows.Forms.PictureBox picMapTextColor9;
         public System.Windows.Forms.PictureBox picMapTextColor4;
-
-        private System.Drawing.Color selectedColor;
-    
-        public string txtAdd { get { return MapTextToAdd.Text; } set { MapTextToAdd.Text = value; } }
-        public string mapName { get { return this.Text; } set { this.Text = value; } }
-        public int txtSize
-        {
-            get
-            {
-                if (radioBtnSmall.Checked)
-                    return 1;
-                if (radioBtnLarge.Checked)
-                    return 3;
-                return 2;
-            }
-        }
-
-        public System.Drawing.Color txtColr { get { return selectedColor; } set { selectedColor = value; } }
-        public System.Drawing.Color txtBkg { get { return MapTextToAdd.BackColor; } set { MapTextToAdd.BackColor = value; } }
     }
 }

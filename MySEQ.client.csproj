@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>MySEQ</AssemblyName>
@@ -9,12 +9,19 @@
     <AppDesignerFolder>properties</AppDesignerFolder>
     <ApplicationIcon>resources\App.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Platforms>x86</Platforms>
-    <Platform Condition="'$(Platform)' == ''">x86</Platform>
-    <PlatformTarget>x86</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- One exe with our DLLs in it. Users install the .NET Desktop Runtime. -->
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>full</DebugType>
+    <!-- Style rules: the order of designer fields, and properties that create a new object. -->
+    <NoWarn>$(NoWarn);WFO2000;WFO3002</NoWarn>
     <!-- The release workflow reads the version from properties\AssemblyInfo.cs. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <!-- Names each form's resources after its class, which is how the form looks them up. -->
@@ -24,11 +31,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Costura.Fody" Version="6.2.0" PrivateAssets="all" />
-    <PackageReference Include="Discord.Net.Webhook" Version="3.18.0" />
+    <PackageReference Include="Discord.Net.Webhook" Version="3.20.2" />
     <PackageReference Include="DockPanelSuite" Version="3.1.1" />
     <PackageReference Include="DockPanelSuite.ThemeVS2005" Version="3.1.1" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
@@ -37,7 +42,6 @@
       <HintPath>lib\speechlib.dll</HintPath>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </Reference>
-    <Reference Include="System.Security" />
   </ItemGroup>
 
   <ItemGroup>
@@ -50,6 +54,11 @@
     <Compile Update="properties\Resources.Designer.cs">
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compare text by the rules of Windows, like .NET Framework did. -->
+    <RuntimeHostConfigurationOption Include="System.Globalization.UseNls" Value="true" />
   </ItemGroup>
 
 </Project>

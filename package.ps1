@@ -2,7 +2,7 @@
 .SYNOPSIS
   Packages an already-built client into releases/myseq.client.<Version>.zip.
 .EXAMPLE
-  ./package.ps1 -Version 3.0.0 -BuildDir bin/Release
+  ./package.ps1 -Version 3.0.0 -BuildDir bin/Publish
 #>
 param(
     [Parameter(Mandatory)] [string] $Version,
@@ -12,11 +12,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# Managed dependencies are embedded in MySEQ.exe by Costura, so no DLLs ship.
+# MySEQ.exe is published as a single file with its DLLs in it, so no DLLs ship.
 # cfg/ and maps/ are loaded from the folder the exe runs in.
 $files = [ordered]@{
     'MySEQ.exe'              = Join-Path $BuildDir 'MySEQ.exe'
-    'MySEQ.exe.config'       = Join-Path $BuildDir 'MySEQ.exe.config'
     'ClientReleaseNotes.htm' = Join-Path $PSScriptRoot 'docs/ClientReleaseNotes.htm'
     'LICENSE.txt'            = Join-Path $PSScriptRoot 'LICENSE'
     'NOTICE.txt'             = Join-Path $PSScriptRoot 'NOTICE.txt'

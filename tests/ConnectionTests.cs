@@ -4,7 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -36,7 +36,7 @@ namespace MySEQ.Tests
             Assert.That(window.Handle, Is.Not.EqualTo(IntPtr.Zero));
 
             // The real constructor loads the user's settings, so build the form without running it.
-            var main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            var main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
             Set(main, "settings", Settings.Instance);
             Set(main, "eq", eq);

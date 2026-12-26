@@ -779,11 +779,11 @@ namespace myseq {
 
                 itmSpawnTimerList.SubItems[3].Text = this.zone.ToString();
 
-                itmSpawnTimerList.SubItems[4].Text = this.X.ToString();
+                itmSpawnTimerList.SubItems[4].Text = this.X.ToString("g7");
 
-                itmSpawnTimerList.SubItems[5].Text = this.Y.ToString();
+                itmSpawnTimerList.SubItems[5].Text = this.Y.ToString("g7");
 
-                itmSpawnTimerList.SubItems[6].Text = this.Z.ToString();
+                itmSpawnTimerList.SubItems[6].Text = this.Z.ToString("g7");
 
                 itmSpawnTimerList.SubItems[7].Text = this.SpawnCount.ToString();
 
@@ -1096,9 +1096,9 @@ namespace myseq {
 
 
 
-                si.SpawnLoc = String.Format("{0:f3},{1:f3}", si.Y, si.X);
+                si.SpawnLoc = NumberText.Fixed(si.Y, 3) + "," + NumberText.Fixed(si.X, 3);
 
-                si.ZoneSpawnLoc = String.Format("{0}{1:f3},{2:f3}", mapName.ToLower(), si.Y, si.X);
+                si.ZoneSpawnLoc = mapName.ToLower() + si.SpawnLoc;
 
                 
 

@@ -21,33 +21,30 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
-
-      # The .NET Framework 4.8 reference assemblies also come from NuGet, so the
-      # runner doesn't need the targeting pack.
-      - name: Restore packages
-        shell: pwsh
-        run: msbuild MySEQ.client.sln -t:Restore -nologo -v:minimal -p:Configuration=${{ matrix.build_type }} -p:Platform=x86
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
 
       - name: Build
         shell: pwsh
-        run: >-
-          msbuild MySEQ.client.sln -m -nologo -v:minimal
-          -p:Configuration=${{ matrix.build_type }} -p:Platform=x86
+        run: dotnet build MySEQ.client.sln -nologo -v:minimal -c ${{ matrix.build_type }} -p:Platform=x64
 
       - name: Test
         shell: pwsh
         run: dotnet test tests/bin/${{ matrix.build_type }}/MySEQ.Tests.dll --nologo
+
+      - name: Publish the single exe
+        if: matrix.build_type == 'Release'
+        shell: pwsh
+        run: dotnet publish MySEQ.client.csproj -nologo -v:minimal -c Release -p:Platform=x64 -o bin/Publish
 
       - name: Upload Release build artifact
         if: matrix.build_type == 'Release'
         uses: actions/upload-artifact@v4
         with:
           name: release-build
-          path: |
-            bin/Release/MySEQ.exe
-            bin/Release/MySEQ.exe.config
+          path: bin/Publish/MySEQ.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -64,11 +61,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-build
-          path: bin/Release
+          path: bin/Publish
 
       - name: Build the release zip
         shell: pwsh
-        run: ./package.ps1 -Version 0.0.0-ci -BuildDir bin/Release
+        run: ./package.ps1 -Version 0.0.0-ci -BuildDir bin/Publish
 
       - name: Verify release zip contents
         run: |
@@ -76,7 +73,6 @@ jobs:
           unzip -tq releases/myseq.client.0.0.0-ci.zip
           diff <(unzip -Z1 releases/myseq.client.0.0.0-ci.zip | LC_ALL=C sort) <(LC_ALL=C sort <<'EOF'
           MySEQ.exe
-          MySEQ.exe.config
           ClientReleaseNotes.htm
           LICENSE.txt
           NOTICE.txt

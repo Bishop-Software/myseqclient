@@ -297,7 +297,7 @@ namespace myseq
 
             // Only the selected mob shows every change. The others change with their
             // details above (refresh is then 1), so the list is not redrawn all the time.
-            string speed = si.SpeedRun.ToString();
+            string speed = si.SpeedRun.ToString("g7");
             if ((eq.selectedID == (int)mob.SpawnID || mob.refresh == 1) && li.SubItems[10].Text != speed)
                 li.SubItems[10].Text = speed;
 
@@ -308,13 +308,13 @@ namespace myseq
                 if (mapPane != null && mapPane.scale.Value == 100M)
                     CheckMapMinMax(si);
                 mob.X = si.X;
-                li.SubItems[14].Text = si.Y.ToString();
+                li.SubItems[14].Text = si.Y.ToString("g7");
 
                 mob.Y = si.Y;
-                li.SubItems[13].Text = si.X.ToString();
+                li.SubItems[13].Text = si.X.ToString("g7");
 
                 mob.Z = si.Z;
-                li.SubItems[15].Text = si.Z.ToString();
+                li.SubItems[15].Text = si.Z.ToString("g7");
                 float sd = (float)Math.Sqrt(((si.X - eq.playerinfo.X) * ((si.X - eq.playerinfo.X))) +
                     ((si.Y - eq.playerinfo.Y) * (si.Y - eq.playerinfo.Y)) +
                     ((si.Z - eq.playerinfo.Z) * (si.Z - eq.playerinfo.Z)));
@@ -448,7 +448,7 @@ namespace myseq
                 string offhandName = "";
                 if (si.Offhand > 0)
                     offhandName = eq.itemNumToString(si.Offhand);
-                string loc = String.Format("{0:f3},{1:f3},{2:f3}", si.Y, si.X, si.Z);
+                string loc = NumberText.Fixed(si.Y, 3) + "," + NumberText.Fixed(si.X, 3) + "," + NumberText.Fixed(si.Z, 3);
 
                 // Don't do alert matches for controllers, Ldon objects, pets, mercs, mounts, or familiars
                 if (!si.isLDONObject && !si.isEventController && !si.isFamiliar && !si.isMount && !si.isMerc && si.OwnerID == 0)
@@ -496,7 +496,7 @@ namespace myseq
                 item1.SubItems.Add(si.Lastname);
                 item1.SubItems.Add(eq.typeToString(si.Type));
                 item1.SubItems.Add(eq.hideNumToString(si.Hide));
-                item1.SubItems.Add(si.SpeedRun.ToString());
+                item1.SubItems.Add(si.SpeedRun.ToString("g7"));
                 item1.SubItems.Add(si.SpawnID.ToString());
                 item1.SubItems.Add(DateTime.Now.ToLongTimeString());
                 item1.SubItems.Add(si.X.ToString("#.000"));

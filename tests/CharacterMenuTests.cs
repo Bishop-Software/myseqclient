@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -32,7 +32,7 @@ namespace MySEQ.Tests
             Settings.Instance.CfgDir = Settings.Instance.LogDir = folder.Path;
 
             // The real constructor loads the user's settings, so only run the parts that build the menu.
-            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
             Set("settings", Settings.Instance);
             Set("eq", eq = new EQData(Settings.Instance));

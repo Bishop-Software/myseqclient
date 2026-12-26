@@ -4,7 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -54,7 +54,7 @@ namespace MySEQ.Tests
             eq.playerinfo.Level = 50;
 
             // The real constructor loads the user's settings, so build the form without running it.
-            main = (frmMain)FormatterServices.GetUninitializedObject(typeof(frmMain));
+            main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
             GC.SuppressFinalize(main);
             SetPrivate(main, "settings", Settings.Instance);
             FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
