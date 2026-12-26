@@ -19,6 +19,20 @@ namespace MySEQ.Tests
             return file;
         }
 
-        public void Dispose() => Directory.Delete(Path, true);
+        public void Dispose()
+        {
+            for (int tries = 1; ; tries++)
+            {
+                try
+                {
+                    Directory.Delete(Path, true);
+                    return;
+                }
+                catch (IOException) when (tries < 20)
+                {
+                    System.Threading.Thread.Sleep(50); // another thread is still writing to the log
+                }
+            }
+        }
     }
 }

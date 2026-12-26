@@ -54,7 +54,10 @@ namespace MySEQ.Tests
                 try { listener.Start(); port = next; }
                 catch (SocketException) { }
             }
-            Assert.That(comm.ConnectToServer("127.0.0.1", port, false), Is.True);
+            string result = "waiting";
+            comm.ConnectToServer("127.0.0.1", port, error => result = error);
+            Assert.That(Pump(() => result != "waiting"), Is.True);
+            Assert.That(result, Is.Null);
             server = listener.AcceptTcpClient();
         }
 

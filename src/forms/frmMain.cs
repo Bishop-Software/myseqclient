@@ -101,7 +101,10 @@ namespace myseq
         public int gconLevel = -1;
         public string gConBaseName = "";
 
-        bool bIsRunning = false;
+        private ConnectionState connection;
+
+        /// <summary>True while connected to the server.</summary>
+        private bool bIsRunning => connection == ConnectionState.Connected;
         private MobSearchBox[] mobSearchBoxes;
         private CharacterMenu characterMenu;
         private ServerMenu serverMenu;
@@ -121,7 +124,7 @@ namespace myseq
 
             
 
-            ShowConnected(false);
+            ShowConnection(ConnectionState.Stopped, "");
         }
 
         /// <summary>Connects to the chosen server and starts asking it for the zone.</summary>
@@ -133,32 +136,42 @@ namespace myseq
                 eq.playerinfo.Name = "";
 
             string address = serverMenu.Address;
-            if (address.Length == 0 || !comm.ConnectToServer(address, Settings.Instance.Port, showError))
+            if (address.Length == 0)
                 return;
 
-            map.ClearMap();
-
-            timPackets.Start();
-
             mapCon.Focus();
+            ShowConnection(ConnectionState.Connecting, "Connecting...");
 
-            toolStripServerAddress.Text = address;
-            ShowConnected(true);
+            comm.ConnectToServer(address, Settings.Instance.Port, error =>
+            {
+                if (error == null)
+                {
+                    map.ClearMap();
+                    timPackets.Start();
+                    ShowConnection(ConnectionState.Connected, address);
+                    return;
+                }
+
+                StopListening();
+                if (showError)
+                    MessageBox.Show(error + "\r\nTry selecting a different server!", "Server Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            });
         }
 
-        private void ShowConnected(bool connected)
+        private enum ConnectionState { Stopped, Connecting, Connected }
+
+        private void ShowConnection(ConnectionState state, string text)
         {
-            bIsRunning = connected;
+            connection = state;
+            toolStripServerAddress.Text = text;
 
-            if (!connected)
-                toolStripServerAddress.Text = "";
-
-            mapPane.cmdCommand.Text = connected ? "Stop" : "GO";
-            mnuConnect.Text = connected ? "&Disconnect" : "&Connect";
-            toolStripStartStop.Text = connected ? "Stop" : "Go";
-            toolStripStartStop.ToolTipText = connected ? "Disconnect from Server" : "Connect to Server";
+            bool canStop = state != ConnectionState.Stopped;
+            mapPane.cmdCommand.Text = canStop ? "Stop" : "GO";
+            mnuConnect.Text = canStop ? "&Disconnect" : "&Connect";
+            toolStripStartStop.Text = canStop ? "Stop" : "Go";
+            toolStripStartStop.ToolTipText = canStop ? "Disconnect from Server" : "Connect to Server";
             mnuConnect.Image = toolStripStartStop.Image =
-                connected ? Properties.Resources.RedDelete : Properties.Resources.PlayHS;
+                canStop ? Properties.Resources.RedDelete : Properties.Resources.PlayHS;
         }
 
         public frmMain() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MySEQ"))
@@ -316,7 +329,7 @@ namespace myseq
 
         {
 
-            if (!bIsRunning) 
+            if (connection == ConnectionState.Stopped) 
 
             {
 
@@ -1456,17 +1469,10 @@ namespace myseq
             SetFonts();
         }
 
-        private void Restart() 
-
+        private void Restart()
         {
-            comm.StopListening();
-
-            if (bIsRunning)
-
-                StopListening();
-
+            StopListening();
             Connect(true);
-
         }
 
         private void mnuCharRefresh_Click(object sender, System.EventArgs e)

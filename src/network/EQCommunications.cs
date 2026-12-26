@@ -8,6 +8,8 @@ using System.Drawing;
 
 using System.Threading;
 
+using System.Threading.Tasks;
+
 using System.Collections;
 
 using System.Diagnostics;
@@ -163,55 +165,54 @@ namespace myseq
 
         }
 
-        
-
-        public bool ConnectToServer(string ServerAddress, int ServerPort, bool errMsg = true) 
-
+        /// <summary>
+        /// Connects without holding up the window. Calls <paramref name="done"/> on the window's thread
+        /// with null, or with the reason it failed. StopListening cancels it, and then it is not called.
+        /// </summary>
+        public void ConnectToServer(string address, int port, Action<string> done)
         {
+            // Also forgets a character that was chosen before, which may not run on this server
+            StopListening();
 
-            try {
+            var socket = new CSocketClient(100000, null, MessageHandlerClient, CloseHandler, ErrorHandler);
+            pSocketClient = socket;
+            mbGetProcessInfo = true;
 
-                // Also forgets a character that was chosen before, which may not run on this server
-                StopListening();
+            // Not RunOnWindowThread, because connecting on startup can finish before the window exists
+            var windowThread = new WindowsFormsSynchronizationContext();
 
-                // Instantiate a CSocketClient object
+            Task.Run(() =>
+            {
+                string error = null;
+                try { socket.Connect(address, port); }
+                catch (Exception ex) { error = ex.Message; }
 
-                pSocketClient = new CSocketClient(100000, null, 
+                windowThread.Post(state => FinishConnecting(socket, error, done), null);
+            });
+        }
 
-                    new CSocketClient.MESSAGE_HANDLER(MessageHandlerClient),
-
-                    new CSocketClient.CLOSE_HANDLER(CloseHandler), 
-
-                    new CSocketClient.ERROR_HANDLER(ErrorHandler));
-
-
-
-                // Establish a connection to the server
-                mbGetProcessInfo = true;
-                pSocketClient.Connect(ServerAddress, ServerPort);
-
-
-                return true;
-
+        private void FinishConnecting(CSocketClient socket, string error, Action<string> done)
+        {
+            if (socket != pSocketClient)
+            {
+                socket.Dispose(); // cancelled, but the server may have answered after that
+                return;
             }
 
-            catch (Exception pException) 
-
-            {   
-
-                string msg = String.Format("Could not connect to the server: {0}",pException.Message);
-
-                LogLib.WriteLine(msg);
-
-                StopListening();
-
-                if (errMsg)
-                    MessageBox.Show(msg + "\r\nTry selecting a different server!","Server Connection Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-
-                return false;
-
+            if (error == null)
+            {
+                try { socket.Receive(); }
+                catch (Exception ex) { error = ex.Message; }
             }
 
+            if (error != null)
+            {
+                error = "Could not connect to the server: " + error;
+                LogLib.WriteLine(error);
+                StopListening();
+            }
+
+            done(error);
         }
 
 

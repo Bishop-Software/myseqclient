@@ -61,7 +61,7 @@ namespace MySEQ.Tests
             eq.mobsTimers.SetComponents(map);
             Call("CreateMapLoader");
             Call("CreateSettingMenu");
-            Set("bIsRunning", true);
+            SetRunning(true);
 
             alertDelay = (System.Timers.Timer)Get("timDelayAlerts");
             alertDelay.Stop();
@@ -284,7 +284,7 @@ namespace MySEQ.Tests
             Zone("qeynos");
             alertDelay.Stop();
             eq.alerts.EnablePlayAlerts();
-            Set("bIsRunning", running);
+            SetRunning(running);
 
             Click("mnuShowLayer1"); // this clears the spawns, so the server's next reply adds them all again
 
@@ -375,6 +375,9 @@ namespace MySEQ.Tests
 
         private string ConfigIni => System.IO.Path.Combine(folder.Path, "config.ini");
         private object Get(string field) => typeof(frmMain).GetField(field, Any).GetValue(main);
+        private void SetRunning(bool running) =>
+            Set("connection", Enum.Parse(typeof(frmMain).GetNestedType("ConnectionState", BindingFlags.NonPublic), running ? "Connected" : "Stopped"));
+
         private void Set(string field, object value) => typeof(frmMain).GetField(field, Any).SetValue(main, value);
         private void Call(string method) => typeof(frmMain).GetMethod(method, Any)?.Invoke(main, null);
         private void Click(string item) => ((ToolStripItem)Get(item)).PerformClick();
