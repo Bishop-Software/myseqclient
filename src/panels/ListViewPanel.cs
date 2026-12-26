@@ -144,7 +144,7 @@ namespace myseq
         {
             this.cmdReset.Visible = true;
             this.txtSpawnList.Visible = true;
-            this.listView.Location = new Point(0, 24);
+            this.listView.Location = new Point(0, txtSpawnList.Bottom + 1);
         }
 
         public void SetComponents(EQData eq,MapCon mapCon,MapPane mapPane, Filters filters,frmMain f1)
@@ -282,7 +282,7 @@ namespace myseq
             // 
             // mnuAddZoneFilter
             // 
-            this.mnuAddZoneFilter.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.mnuAddZoneFilter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.mnuAddZoneFilter.Name = "mnuAddZoneFilter";
             this.mnuAddZoneFilter.Size = new System.Drawing.Size(307, 22);
             this.mnuAddZoneFilter.Text = "\'mob name placeholder\'";
@@ -439,7 +439,7 @@ namespace myseq
             // toolStriConcolor
             // 
             this.toolStriConcolor.CheckOnClick = true;
-            this.toolStriConcolor.Font = new System.Drawing.Font("Tahoma", 8.400001F, System.Drawing.FontStyle.Bold);
+            this.toolStriConcolor.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.toolStriConcolor.Image = global::myseq.Properties.Resources.BlackX;
             this.toolStriConcolor.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.toolStriConcolor.Name = "toolStriConcolor";
@@ -455,7 +455,8 @@ namespace myseq
             this.Controls.Add(this.listView);
             this.Controls.Add(this.cmdReset);
             this.Controls.Add(this.txtSpawnList);
-            this.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "ListViewPanel";
             this.Resize += new System.EventHandler(this.ListViewPanel_Resize);
@@ -834,7 +835,7 @@ namespace myseq
 
         {
 
-            try {listView.Columns.Add(ColumnName, ColumnWidth, CoulumnAlign);}
+            try {listView.Columns.Add(ColumnName, Dpi.ToScreen(ColumnWidth), CoulumnAlign);}
 
             catch (Exception ex) {LogLib.WriteLine("Error in ListViewPanel.ColumnsAdd: ", ex);}
 

@@ -1651,7 +1651,7 @@ namespace myseq
             // mnuMobName
             //
             this.mnuMobName.Enabled = false;
-            this.mnuMobName.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.mnuMobName.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.mnuMobName.Name = "mnuMobName";
             this.mnuMobName.Size = new System.Drawing.Size(228, 22);
             this.mnuMobName.Text = "MobName PlaceHolder";
@@ -1699,7 +1699,7 @@ namespace myseq
             // toolStripBasecon
             //
             this.toolStripBasecon.CheckOnClick = true;
-            this.toolStripBasecon.Font = new System.Drawing.Font("Tahoma", 8.400001F, System.Drawing.FontStyle.Bold);
+            this.toolStripBasecon.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.toolStripBasecon.Image = global::myseq.Properties.Resources.BlackX;
             this.toolStripBasecon.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.toolStripBasecon.Name = "toolStripBasecon";

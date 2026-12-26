@@ -203,7 +203,8 @@ namespace myseq {
             // 
             // AboutDlg
             // 
-            this.AutoScaleBaseSize = new System.Drawing.Size(6, 15);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(7.2F, 15F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(363, 270);
             this.Controls.Add(this.lnkProject);
             this.Controls.Add(this.lblProject);

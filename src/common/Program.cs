@@ -24,7 +24,9 @@ namespace myseq
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.SetDefaultFont(DefaultFont); // the windows were laid out with it
+            // Sharp on the main monitor and others with the same scaling. Windows resizes the windows on other monitors.
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            Application.SetDefaultFont(DefaultFont);
             try { Application.Run(new frmMain()); }
             catch (Exception e)
             {
@@ -34,7 +36,7 @@ namespace myseq
             }
         }
 
-        public static Font DefaultFont => new Font("Microsoft Sans Serif", 8.25f);
+        public static Font DefaultFont => new Font("Segoe UI", 9f);
 
         /// <summary>
         /// Whether this is the copy. AppDomain.FriendlyName does not tell: it is "MySEQ" whatever the file is called.

@@ -200,7 +200,7 @@ namespace myseq {
 
 
         private Pen redPen = new Pen(new SolidBrush(Color.Red));
-        private Pen red2Pen = new Pen(new SolidBrush(Color.Red),2);
+        private Pen red2Pen = new Pen(new SolidBrush(Color.Red),2 * Dpi.Scale);
 
         private Pen topRedPen = new Pen(Color.FromArgb(64, Color.Red));
 
@@ -209,17 +209,17 @@ namespace myseq {
         private Pen topOrangePen = new Pen(Color.FromArgb(64, Color.Orange));
 
         private Pen bluePen = new Pen(new SolidBrush(Color.Blue));
-        private Pen blue2Pen = new Pen(new SolidBrush(Color.Blue), 2);
+        private Pen blue2Pen = new Pen(new SolidBrush(Color.Blue), 2 * Dpi.Scale);
 
         private Pen whitePen = new Pen(new SolidBrush(Color.White));
-        private Pen white2Pen = new Pen(new SolidBrush(Color.White),2);
+        private Pen white2Pen = new Pen(new SolidBrush(Color.White),2 * Dpi.Scale);
 
         private Pen greenPen = new Pen(new SolidBrush(Color.Green));
 
-        private Pen green2Pen = new Pen(new SolidBrush(Color.LimeGreen),2);
+        private Pen green2Pen = new Pen(new SolidBrush(Color.LimeGreen),2 * Dpi.Scale);
 
         private Pen yellowPen = new Pen(new SolidBrush(Color.Yellow));
-        private Pen yellow2Pen = new Pen(new SolidBrush(Color.Yellow), 2);
+        private Pen yellow2Pen = new Pen(new SolidBrush(Color.Yellow), 2 * Dpi.Scale);
 
         private Pen topYelloPen = new Pen(Color.FromArgb(64, Color.Yellow));
 
@@ -227,7 +227,7 @@ namespace myseq {
 
         private Pen topLtgrayPen = new Pen(Color.FromArgb(64, Color.LightGray));
 
-        private Pen thickWhitePen = new Pen(new SolidBrush(Color.White),2);
+        private Pen thickWhitePen = new Pen(new SolidBrush(Color.White),2 * Dpi.Scale);
 
         private Pen ltbluePen = new Pen(new SolidBrush(Color.LightSteelBlue), 1);
 
@@ -470,7 +470,7 @@ namespace myseq {
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.lblMobInfo.BackColor = System.Drawing.Color.White;
             this.lblMobInfo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lblMobInfo.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMobInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblMobInfo.Location = new System.Drawing.Point(0, 20);
             this.lblMobInfo.Margin = new System.Windows.Forms.Padding(0);
             this.lblMobInfo.Name = "lblMobInfo";
@@ -501,7 +501,7 @@ namespace myseq {
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.lblGameClock.BackColor = System.Drawing.Color.BlueViolet;
             this.lblGameClock.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lblGameClock.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblGameClock.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblGameClock.ForeColor = System.Drawing.Color.White;
             this.lblGameClock.Location = new System.Drawing.Point(0, 0);
             this.lblGameClock.Margin = new System.Windows.Forms.Padding(0);
@@ -842,7 +842,7 @@ namespace myseq {
 
                 float y = ScreenToMapCoordY((float)e.Y);
 
-                SPAWNINFO sp = eq.FindMobNoPetNoPlayerNoCorpse((float)(5.0 / m_ratio), x, y);
+                SPAWNINFO sp = eq.FindMobNoPetNoPlayerNoCorpse(5.0f * Dpi.Scale / m_ratio, x, y);
 
                 if ((sp != null) && (sp.Name.Length > 0))
                 {
@@ -855,7 +855,7 @@ namespace myseq {
                 }
                 else
                 {
-                    GroundItem gi = eq.FindGroundItem((float)(5.0 / m_ratio), x, y);
+                    GroundItem gi = eq.FindGroundItem(5.0f * Dpi.Scale / m_ratio, x, y);
                     if ((gi != null) && (gi.Name.Length > 0))
                     {
                         eq.GetItemDescription(gi.Name);
@@ -893,7 +893,7 @@ namespace myseq {
                         }
                         else
                         {
-                            sp = eq.FindMobNoPetNoPlayer((float)(5.0 / m_ratio), x, y);
+                            sp = eq.FindMobNoPetNoPlayer(5.0f * Dpi.Scale / m_ratio, x, y);
 
                             if ((sp != null) && (sp.Name.Length > 0))
                             {
@@ -954,7 +954,7 @@ namespace myseq {
 
             if ((Control.ModifierKeys & Keys.Control) == Keys.Control)
             {
-                float delta = 5.0f / m_ratio;
+                float delta = 5.0f * Dpi.Scale / m_ratio;
 
                 SPAWNINFO sp = eq.FindMobNoPet(delta, x, y);
 
@@ -991,8 +991,8 @@ namespace myseq {
                 }
                 else
                 {
-                    if (!eq.SelectTimer((float)(5.0 / m_ratio), x, y))
-                        eq.SelectGroundItem((float)(5.0 / m_ratio), x, y);
+                    if (!eq.SelectTimer(5.0f * Dpi.Scale / m_ratio, x, y))
+                        eq.SelectGroundItem(5.0f * Dpi.Scale / m_ratio, x, y);
                 }
             }
             else if ((Control.ModifierKeys & Keys.Shift) == Keys.Shift)
@@ -1028,9 +1028,9 @@ namespace myseq {
 
                     // try to select mob, if not then do timer
 
-                    if (!eq.SelectMob((float)(5.0 / m_ratio), x, y))
-                        if (!eq.SelectTimer((float)(5.0 / m_ratio), x, y))
-                            eq.SelectGroundItem((float)(5.0 / m_ratio), x, y);
+                    if (!eq.SelectMob(5.0f * Dpi.Scale / m_ratio, x, y))
+                        if (!eq.SelectTimer(5.0f * Dpi.Scale / m_ratio, x, y))
+                            eq.SelectGroundItem(5.0f * Dpi.Scale / m_ratio, x, y);
 
                     Invalidate();
 
@@ -1124,7 +1124,7 @@ namespace myseq {
 
                 float delta;
 
-                delta = 5.0f / m_ratio;
+                delta = 5.0f * Dpi.Scale / m_ratio;
 
                 SPAWNINFO sp = eq.FindMobNoPet(delta, x, y);
 
@@ -1540,11 +1540,19 @@ namespace myseq {
 
         }
 
+        /// <summary>Makes lines wider at 200% scaling or more, where one pixel is hard to see.</summary>
+        private static Pen Sharp(Pen pen)
+        {
+            if (pen.Width < Dpi.ThinLine)
+                pen.Width = Dpi.ThinLine;
+            return pen;
+        }
+
         private void DrawLine(Pen pen, float x1, float y1, float x2, float y2) 
 
         {
 
-            try { bkgBuffer.Graphics.DrawLine(pen, x1, y1, x2, y2); }
+            try { bkgBuffer.Graphics.DrawLine(Sharp(pen), x1, y1, x2, y2); }
 
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawLine({0}, {1}, {2}, {3}): ", x1, y1, x2, y2), ex);}
 
@@ -1553,7 +1561,7 @@ namespace myseq {
         private void DrawIntLine(Pen pen, int x1, int y1, int x2, int y2)
         {
 
-            try { bkgBuffer.Graphics.DrawLine(pen, x1, y1, x2, y2); }
+            try { bkgBuffer.Graphics.DrawLine(Sharp(pen), x1, y1, x2, y2); }
 
             catch (Exception ex) { LogLib.WriteLine(String.Format("Error with DrawIntLine({0}, {1}, {2}, {3}): ", x1, y1, x2, y2), ex); }
 
@@ -1563,7 +1571,7 @@ namespace myseq {
 
         {
 
-            try { bkgBuffer.Graphics.DrawLines(pen,points); }
+            try { bkgBuffer.Graphics.DrawLines(Sharp(pen),points); }
 
             catch (Exception ex) { LogLib.WriteLine("Error with DrawLines: ", ex); }
 
@@ -1585,7 +1593,7 @@ namespace myseq {
 
             //if (x1 != x1 || y1 != y1 || width != width || height != height) return;
 
-            try {bkgBuffer.Graphics.DrawEllipse(pen, x1, y1, width, height); }
+            try {bkgBuffer.Graphics.DrawEllipse(Sharp(pen), x1, y1, width, height); }
 
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawEllipse({0}, {1}, {2}, {3}): ", x1, y1, width, height), ex);}
 
@@ -1605,7 +1613,7 @@ namespace myseq {
 
                 new PointF (x1 + radius * 0.866025f ,y1 + radius * 0.5f)};
 
-            try {bkgBuffer.Graphics.DrawLines(pen,points); }
+            try {bkgBuffer.Graphics.DrawLines(Sharp(pen),points); }
 
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawTriangle({0}, {1}, {2}): ", x1, y1, radius), ex);}
 
@@ -1665,7 +1673,7 @@ namespace myseq {
 
 
 
-            try { bkgBuffer.Graphics.DrawRectangle(pen, x1, y1, width, height); }
+            try { bkgBuffer.Graphics.DrawRectangle(Sharp(pen), x1, y1, width, height); }
 
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawRectangle({0}, {1}, {2}, {3}): ", x1, y1, width, height), ex);}
 
@@ -4145,15 +4153,15 @@ namespace myseq {
         {
             SettingsSpawnSize = settings.SpawnDrawSize;
 
-            SpawnSize = ((float)SettingsSpawnSize * 2.0f) - 1.0f;
+            SpawnSize = (((float)SettingsSpawnSize * 2.0f) - 1.0f) * Dpi.Scale;
 
             SpawnSizeOffset = (SpawnSize / 2.0f);
 
-            SpawnPlusSize = SpawnSize + 2.0f;
+            SpawnPlusSize = SpawnSize + 2.0f * Dpi.Scale;
 
             SpawnPlusSizeOffset = SpawnPlusSize / 2.0f;
 
-            SelectSize = SpawnSize + 4.0f;
+            SelectSize = SpawnSize + 4.0f * Dpi.Scale;
 
             SelectSizeOffset = SelectSize / 2.0f;
 
