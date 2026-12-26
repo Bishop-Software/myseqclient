@@ -651,7 +651,7 @@ namespace myseq {
 
                     this.SpawnTimer = (Diff.Hours * 3600) + (Diff.Minutes * 60) + Diff.Seconds;
 
-                    if (Settings.Instance.MaxLogLevel > 0)
+                    if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
                     {
                         
                         string spawnTimer = String.Format("{0}:{1}:{2}", Diff.Hours.ToString("00"), Diff.Minutes.ToString("00"), Diff.Seconds.ToString("00"));
@@ -1113,7 +1113,7 @@ namespace myseq {
 
                         mobsTimer.Add(si.ZoneSpawnLoc, st);
 
-                        if (Settings.Instance.MaxLogLevel > 0)
+                        if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
                             SpawnTimerLog(String.Format("Added Spawn: {0} Name: {1}", si.SpawnLoc, si.Name));
 
                     }
@@ -1161,7 +1161,7 @@ namespace myseq {
                         log = st.ReSpawn(si.Name);
                     }
 
-                    if (Settings.Instance.MaxLogLevel > 0)
+                    if (Settings.Instance.MaxLogLevel >= LogLevel.Debug)
                     {
                         SpawnTimerLog(String.Format("Found Spawn: {0} Name: {1}", si.SpawnLoc, si.Name));
 
@@ -1226,7 +1226,7 @@ namespace myseq {
                         st2.NextSpawnStr = stold.NextSpawnStr;
                     }
 
-                    if (log != string.Empty && Settings.Instance.MaxLogLevel > 0)
+                    if (log != string.Empty && Settings.Instance.MaxLogLevel >= LogLevel.Debug)
                     {
 
                         SpawnTimerLog(String.Format("Updating Kill Time for Spawn: {0} Name: {1} Killed: {2}", mob.SpawnLoc, mob.Name, log));
@@ -1317,7 +1317,7 @@ namespace myseq {
 
         {
 
-            if (Settings.Instance.MaxLogLevel == 0)
+            if (Settings.Instance.MaxLogLevel < LogLevel.Debug)
 
                 return;
 

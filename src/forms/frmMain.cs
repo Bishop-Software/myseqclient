@@ -457,11 +457,11 @@ namespace myseq
             else
                 LoadPrefs("prefs.xml");
 
-            LogLib.WriteLine("MySEQ Open Version: " + Version);
+            LogLib.WriteLine("MySEQ Open Version: " + Version, LogLevel.Info);
             
            // Version = Application.ProductVersion.ToString().Substring(0, Application.ProductVersion.Length - 2);
 
-            LogLib.WriteLine("Loaded Prefs.Xml");
+            LogLib.WriteLine("Loaded Prefs.Xml", LogLevel.Info);
 
             String newSMTPFile = Path.Combine(myPath, "myseq.xml");
             String newDiscordFile = Path.Combine(myPath, "discord.xml");
@@ -483,7 +483,7 @@ namespace myseq
             mapPane.CloseButtonVisible = false;
             mapPane.TabText = "map_pane";
             
-            LogLib.WriteLine("Creating SpawnList Window");
+            LogLib.WriteLine("Creating SpawnList Window", LogLevel.Info);
 
             // Set Spawn List Window Options
             SpawnList.HideOnClose = true;
@@ -491,14 +491,14 @@ namespace myseq
 
             this.SpawnList.VisibleChanged += new System.EventHandler(SpawnList_VisibleChanged);
 
-            LogLib.WriteLine("Creating SpawnTimerList Window");
+            LogLib.WriteLine("Creating SpawnTimerList Window", LogLevel.Info);
 
             // Set Spawn Timer Window Options
             SpawnTimerList.HideOnClose = true;
             SpawnTimerList.TabText = "Spawn Timer List";
             this.SpawnTimerList.VisibleChanged += new System.EventHandler(SpawnTimerList_VisibleChanged);
             
-            LogLib.WriteLine("Creating GroundItemList Window");
+            LogLib.WriteLine("Creating GroundItemList Window", LogLevel.Info);
 
             // Set Ground Item Window Options
             this.GroundItemList.HideOnClose = true;
@@ -525,7 +525,7 @@ namespace myseq
 
             eq.mobsTimers.SetComponents(map);
 
-            LogLib.WriteLine("Loading Position.Xml");
+            LogLib.WriteLine("Loading Position.Xml", LogLevel.Info);
 
             String configFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml");
 
@@ -4810,7 +4810,7 @@ namespace myseq
 
             {
 
-                LogLib.WriteLine("Short Zone Name: (" + si.Name + ")");
+                LogLib.WriteLine("Short Zone Name: (" + si.Name + ")", LogLevel.Info);
 
                 bool foundmap = false;                
 
@@ -4824,7 +4824,7 @@ namespace myseq
 
                     fn = fn.Substring(0, location);
 
-                LogLib.WriteLine("Using Short Zone Name: (" + fn + ")");
+                LogLib.WriteLine("Using Short Zone Name: (" + fn + ")", LogLevel.Info);
 
                 f += fn;
 
@@ -4987,6 +4987,8 @@ namespace myseq
                     {
 
                         //this.Text = BaseTitle + " - Couldn't find a map for the zone: " + si.Name.ToString();
+
+                        LogLib.WriteLine("No map found for zone: " + fn, LogLevel.Warning);
 
                         map.loadDummyMap(fn);
                         
