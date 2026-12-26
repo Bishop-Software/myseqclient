@@ -395,7 +395,6 @@ namespace myseq
             this.mnuAutoConnect.Name = "mnuAutoConnect";
             this.mnuAutoConnect.Size = new System.Drawing.Size(177, 22);
             this.mnuAutoConnect.Text = "Connect on Startup";
-            this.mnuAutoConnect.Click += new System.EventHandler(this.mnuAutoConnect_Click);
             //
             // mnuServerSelection
             //
@@ -752,7 +751,6 @@ namespace myseq
             this.mnuSaveSpawnLog.Name = "mnuSaveSpawnLog";
             this.mnuSaveSpawnLog.Size = new System.Drawing.Size(173, 22);
             this.mnuSaveSpawnLog.Text = "Save Spawn Log";
-            this.mnuSaveSpawnLog.Click += new System.EventHandler(this.mnuSaveSpawnLog_Click);
             //
             // mnuViewMain
             //
@@ -799,7 +797,6 @@ namespace myseq
             this.mnuViewMenuBar.ShortcutKeys = System.Windows.Forms.Keys.F2;
             this.mnuViewMenuBar.Size = new System.Drawing.Size(162, 22);
             this.mnuViewMenuBar.Text = "&Main Menu";
-            this.mnuViewMenuBar.Click += new System.EventHandler(this.mnuShowMenuBar_Click);
             //
             // mnuViewStatusBar
             //
@@ -807,7 +804,6 @@ namespace myseq
             this.mnuViewStatusBar.ShortcutKeys = System.Windows.Forms.Keys.F3;
             this.mnuViewStatusBar.Size = new System.Drawing.Size(162, 22);
             this.mnuViewStatusBar.Text = "&Status";
-            this.mnuViewStatusBar.Click += new System.EventHandler(this.mnuViewStatusBar_Click);
             //
             // mnuViewDepthFilterBar
             //
@@ -815,7 +811,6 @@ namespace myseq
             this.mnuViewDepthFilterBar.ShortcutKeys = System.Windows.Forms.Keys.F4;
             this.mnuViewDepthFilterBar.Size = new System.Drawing.Size(162, 22);
             this.mnuViewDepthFilterBar.Text = "&Tool Bar Strip";
-            this.mnuViewDepthFilterBar.Click += new System.EventHandler(this.mnuViewDepthFilterToolBar_Click);
             //
             // toolStripSeparator9
             //
@@ -827,21 +822,18 @@ namespace myseq
             this.mnuShowSpawnList.Name = "mnuShowSpawnList";
             this.mnuShowSpawnList.Size = new System.Drawing.Size(172, 22);
             this.mnuShowSpawnList.Text = "Spawn &List";
-            this.mnuShowSpawnList.Click += new System.EventHandler(this.mnuShowSpawnList_Click);
             //
             // mnuShowSpawnListTimer
             //
             this.mnuShowSpawnListTimer.Name = "mnuShowSpawnListTimer";
             this.mnuShowSpawnListTimer.Size = new System.Drawing.Size(172, 22);
             this.mnuShowSpawnListTimer.Text = "Spawn &Timer List";
-            this.mnuShowSpawnListTimer.Click += new System.EventHandler(this.mnuShowSpawnListTimer_Click);
             //
             // mnuShowGroundItemList
             //
             this.mnuShowGroundItemList.Name = "mnuShowGroundItemList";
             this.mnuShowGroundItemList.Size = new System.Drawing.Size(172, 22);
             this.mnuShowGroundItemList.Text = "Ground &Item List";
-            this.mnuShowGroundItemList.Click += new System.EventHandler(this.mnuShowGroundItemList_Click);
             //
             // toolStripSeparator7
             //
@@ -853,14 +845,12 @@ namespace myseq
             this.mnuShowListGridLines.Name = "mnuShowListGridLines";
             this.mnuShowListGridLines.Size = new System.Drawing.Size(172, 22);
             this.mnuShowListGridLines.Text = "List &Grid Lines";
-            this.mnuShowListGridLines.Click += new System.EventHandler(this.mnuShowListGridLines_Click);
             //
             // mnuShowListSearchBox
             //
             this.mnuShowListSearchBox.Name = "mnuShowListSearchBox";
             this.mnuShowListSearchBox.Size = new System.Drawing.Size(172, 22);
             this.mnuShowListSearchBox.Text = "List Search Box";
-            this.mnuShowListSearchBox.Click += new System.EventHandler(this.mnuShowListSearchBox_Click);
             //
             // mnuShowGridLines
             //
@@ -869,7 +859,6 @@ namespace myseq
             this.mnuShowGridLines.ShortcutKeys = System.Windows.Forms.Keys.F6;
             this.mnuShowGridLines.Size = new System.Drawing.Size(172, 22);
             this.mnuShowGridLines.Text = "Map Grid Lines";
-            this.mnuShowGridLines.Click += new System.EventHandler(this.mnuShowGridLines_Click);
             //
             // toolStripSeparator8
             //
@@ -881,84 +870,72 @@ namespace myseq
             this.mnuShowCorpses.Name = "mnuShowCorpses";
             this.mnuShowCorpses.Size = new System.Drawing.Size(172, 22);
             this.mnuShowCorpses.Text = "NPC Corpses";
-            this.mnuShowCorpses.Click += new System.EventHandler(this.mnuShowCorpses_Click);
             //
             // mnuShowPCCorpses
             //
             this.mnuShowPCCorpses.Name = "mnuShowPCCorpses";
             this.mnuShowPCCorpses.Size = new System.Drawing.Size(172, 22);
             this.mnuShowPCCorpses.Text = "PC Corpses";
-            this.mnuShowPCCorpses.Click += new System.EventHandler(this.mnuShowPCCorpses_Click);
             //
             // mnuShowMyCorpse
             //
             this.mnuShowMyCorpse.Name = "mnuShowMyCorpse";
             this.mnuShowMyCorpse.Size = new System.Drawing.Size(172, 22);
             this.mnuShowMyCorpse.Text = "My Corpse";
-            this.mnuShowMyCorpse.Click += new System.EventHandler(this.mnuShowMyCorpse_Click);
             //
             // mnuShowPlayers
             //
             this.mnuShowPlayers.Name = "mnuShowPlayers";
             this.mnuShowPlayers.Size = new System.Drawing.Size(172, 22);
             this.mnuShowPlayers.Text = "Players";
-            this.mnuShowPlayers.Click += new System.EventHandler(this.mnuShowPlayers_Click);
             //
             // mnuShowInvis
             //
             this.mnuShowInvis.Name = "mnuShowInvis";
             this.mnuShowInvis.Size = new System.Drawing.Size(172, 22);
             this.mnuShowInvis.Text = "Invis Mobs";
-            this.mnuShowInvis.Click += new System.EventHandler(this.mnuShowInvis_Click);
             //
             // mnuShowMounts
             //
             this.mnuShowMounts.Name = "mnuShowMounts";
             this.mnuShowMounts.Size = new System.Drawing.Size(172, 22);
             this.mnuShowMounts.Text = "Mounts";
-            this.mnuShowMounts.Click += new System.EventHandler(this.mnuShowMounts_Click);
             //
             // mnuShowFamiliars
             //
             this.mnuShowFamiliars.Name = "mnuShowFamiliars";
             this.mnuShowFamiliars.Size = new System.Drawing.Size(172, 22);
             this.mnuShowFamiliars.Text = "Familiars";
-            this.mnuShowFamiliars.Click += new System.EventHandler(this.mnuShowFamiliars_Click);
             //
             // mnuShowPets
             //
             this.mnuShowPets.Name = "mnuShowPets";
             this.mnuShowPets.Size = new System.Drawing.Size(172, 22);
             this.mnuShowPets.Text = "Pets";
-            this.mnuShowPets.Click += new System.EventHandler(this.mnuShowPets_Click);
             //
             // mnuShowNPCs
             //
             this.mnuShowNPCs.Name = "mnuShowNPCs";
             this.mnuShowNPCs.Size = new System.Drawing.Size(172, 22);
             this.mnuShowNPCs.Text = "NPCs";
-            this.mnuShowNPCs.Click += new System.EventHandler(this.mnuShowNPCs_Click);
             //
             // mnuShowLookupText
             //
             this.mnuShowLookupText.Name = "mnuShowLookupText";
             this.mnuShowLookupText.Size = new System.Drawing.Size(172, 22);
             this.mnuShowLookupText.Text = "Lookup Text";
-            this.mnuShowLookupText.Click += new System.EventHandler(this.mnuShowLookupText_Click);
             //
             // mnuShowLookupNumber
             //
             this.mnuShowLookupNumber.Name = "mnuShowLookupNumber";
             this.mnuShowLookupNumber.Size = new System.Drawing.Size(172, 22);
             this.mnuShowLookupNumber.Text = "Lookup Name/Number";
-            this.mnuShowLookupNumber.Click += new System.EventHandler(this.mnuShowLookupNumber_Click);
             //
             // mnuAlwaysOnTop
             //
             this.mnuAlwaysOnTop.Name = "mnuAlwaysOnTop";
             this.mnuAlwaysOnTop.Size = new System.Drawing.Size(172, 22);
             this.mnuAlwaysOnTop.Text = "Always On Top";
-            this.mnuAlwaysOnTop.Click += new System.EventHandler(this.mnuAlwaysOnTop_Click);
             //
             // mnuMapSettingsMain
             //
@@ -1020,77 +997,66 @@ namespace myseq
             this.mnuDynamicAlpha.Size = new System.Drawing.Size(220, 22);
             this.mnuDynamicAlpha.Text = "Dynamic &Alpha Faded Lines";
             this.mnuDynamicAlpha.ToolTipText = "Faded Depth Filtered Lines.";
-            this.mnuDynamicAlpha.Click += new System.EventHandler(this.mnuDynamicAlpha_Click);
             //
             // mnuFilterMapLines
             //
             this.mnuFilterMapLines.Name = "mnuFilterMapLines";
             this.mnuFilterMapLines.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterMapLines.Text = "Filter &Map Lines";
-            this.mnuFilterMapLines.Click += new System.EventHandler(this.mnuFilterMapLines_Click);
             //
             // mnuFilterMapText
             //
             this.mnuFilterMapText.Name = "mnuFilterMapText";
             this.mnuFilterMapText.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterMapText.Text = "Filter Map &Text";
-            this.mnuFilterMapText.Click += new System.EventHandler(this.mnuFilterMapText_Click);
             //
             // mnuFilterNPCs
             //
             this.mnuFilterNPCs.Name = "mnuFilterNPCs";
             this.mnuFilterNPCs.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterNPCs.Text = "Filter &NPCs";
-            this.mnuFilterNPCs.Click += new System.EventHandler(this.mnuFilterNPCs_Click);
             //
             // mnuFilterNPCCorpses
             //
             this.mnuFilterNPCCorpses.Name = "mnuFilterNPCCorpses";
             this.mnuFilterNPCCorpses.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterNPCCorpses.Text = "Filter NPC &Corpses";
-            this.mnuFilterNPCCorpses.Click += new System.EventHandler(this.mnuFilterNPCCorpses_Click);
             //
             // mnuFilterPlayers
             //
             this.mnuFilterPlayers.Name = "mnuFilterPlayers";
             this.mnuFilterPlayers.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterPlayers.Text = "Filter &Players";
-            this.mnuFilterPlayers.Click += new System.EventHandler(this.mnuFilterPlayers_Click);
             //
             // mnuFilterPlayerCorpses
             //
             this.mnuFilterPlayerCorpses.Name = "mnuFilterPlayerCorpses";
             this.mnuFilterPlayerCorpses.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterPlayerCorpses.Text = "Filter Pl&ayer Corpses";
-            this.mnuFilterPlayerCorpses.Click += new System.EventHandler(this.mnuFilterPlayerCorpses_Click);
             //
             // mnuFilterGroundItems
             //
             this.mnuFilterGroundItems.Name = "mnuFilterGroundItems";
             this.mnuFilterGroundItems.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterGroundItems.Text = "Filter &Ground Items";
-            this.mnuFilterGroundItems.Click += new System.EventHandler(this.mnuFilterGroundItems_Click);
             //
             // mnuFilterSpawnPoints
             //
             this.mnuFilterSpawnPoints.Name = "mnuFilterSpawnPoints";
             this.mnuFilterSpawnPoints.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterSpawnPoints.Text = "Filter &Spawn Points";
-            this.mnuFilterSpawnPoints.Click += new System.EventHandler(this.mnuFilterSpawnPoints_Click);
             //
             // mnuForceDistinct
             //
             this.mnuForceDistinct.Name = "mnuForceDistinct";
             this.mnuForceDistinct.Size = new System.Drawing.Size(195, 22);
             this.mnuForceDistinct.Text = "&Force Distinct Lines";
-            this.mnuForceDistinct.Click += new System.EventHandler(this.mnuForceDistinct_Click);
             //
             // mnuForceDistinctText
             //
             this.mnuForceDistinctText.Name = "mnuForceDistinctText";
             this.mnuForceDistinctText.Size = new System.Drawing.Size(195, 22);
             this.mnuForceDistinctText.Text = "Force Distinct &Text";
-            this.mnuForceDistinctText.Click += new System.EventHandler(this.mnuForceDistinctText_Click);
             //
             // toolStripSeparator12
             //
@@ -1123,7 +1089,6 @@ namespace myseq
             this.mnuShowNPCLevels.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCLevels.Text = "NPC L&evels";
             this.mnuShowNPCLevels.ToolTipText = "Show NPC Levels on map.";
-            this.mnuShowNPCLevels.Click += new System.EventHandler(this.mnuShowNPCLevels_Click);
             //
             // mnuShowNPCNames
             //
@@ -1131,7 +1096,6 @@ namespace myseq
             this.mnuShowNPCNames.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCNames.Text = "&NPC Names";
             this.mnuShowNPCNames.ToolTipText = "Show NPC Names on map.";
-            this.mnuShowNPCNames.Click += new System.EventHandler(this.mnuShowNPCNames_Click);
             //
             // mnuShowNPCCorpseNames
             //
@@ -1139,7 +1103,6 @@ namespace myseq
             this.mnuShowNPCCorpseNames.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCCorpseNames.Text = "NPC &Corpse Names";
             this.mnuShowNPCCorpseNames.ToolTipText = "Show NPC Corpse Names on map.";
-            this.mnuShowNPCCorpseNames.Click += new System.EventHandler(this.mnuShowNPCCorpseNames_Click);
             //
             // mnuShowPCNames
             //
@@ -1147,7 +1110,6 @@ namespace myseq
             this.mnuShowPCNames.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPCNames.Text = "&Player Names";
             this.mnuShowPCNames.ToolTipText = "Show Player Names on map.";
-            this.mnuShowPCNames.Click += new System.EventHandler(this.mnuShowPCNames_Click);
             //
             // mnuShowPlayerCorpseNames
             //
@@ -1155,7 +1117,6 @@ namespace myseq
             this.mnuShowPlayerCorpseNames.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPlayerCorpseNames.Text = "Player Corpse &Names";
             this.mnuShowPlayerCorpseNames.ToolTipText = "Show Player Corpse Names on map.";
-            this.mnuShowPlayerCorpseNames.Click += new System.EventHandler(this.mnuShowPlayerCorpseNames_Click);
             //
             // mnuSpawnCountdown
             //
@@ -1163,7 +1124,6 @@ namespace myseq
             this.mnuSpawnCountdown.Size = new System.Drawing.Size(186, 22);
             this.mnuSpawnCountdown.Text = "Spawn Countdown";
             this.mnuSpawnCountdown.ToolTipText = "Show spawn countdown timers on map.";
-            this.mnuSpawnCountdown.Click += new System.EventHandler(this.mnuSpawnCountdown_Click);
             //
             // mnuShowSpawnPoints
             //
@@ -1171,56 +1131,48 @@ namespace myseq
             this.mnuShowSpawnPoints.Size = new System.Drawing.Size(186, 22);
             this.mnuShowSpawnPoints.Text = "&Spawn Points";
             this.mnuShowSpawnPoints.ToolTipText = "Draw a cross at spawn point on map.";
-            this.mnuShowSpawnPoints.Click += new System.EventHandler(this.mnuShowSpawnPoints_Click);
             //
             // mnuShowZoneText
             //
             this.mnuShowZoneText.Name = "mnuShowZoneText";
             this.mnuShowZoneText.Size = new System.Drawing.Size(186, 22);
             this.mnuShowZoneText.Text = "&Zone Text";
-            this.mnuShowZoneText.Click += new System.EventHandler(this.mnuShowZoneText_Click);
             //
             // mnuShowLayer1
             //
             this.mnuShowLayer1.Name = "mnuShowLayer1";
             this.mnuShowLayer1.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer1.Text = "&Show Layer 1";
-            this.mnuShowLayer1.Click += new System.EventHandler(this.mnuShowLayer1_Click);
             //
             // mnuShowLayer2
             //
             this.mnuShowLayer2.Name = "mnuShowLayer2";
             this.mnuShowLayer2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer2.Text = "&Show Layer 2";
-            this.mnuShowLayer2.Click += new System.EventHandler(this.mnuShowLayer2_Click);
             //
             // mnuShowLayer3
             //
             this.mnuShowLayer3.Name = "mnuShowLayer23";
             this.mnuShowLayer3.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer3.Text = "&Show Layer 3";
-            this.mnuShowLayer3.Click += new System.EventHandler(this.mnuShowLayer3_Click);
             //
             // mnuShowPVP
             //
             this.mnuShowPVP.Name = "mnuShowPVP";
             this.mnuShowPVP.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPVP.Text = "P&VP";
-            this.mnuShowPVP.Click += new System.EventHandler(this.mnuShowPVP_Click);
             //
             // mnuShowPVPLevel
             //
             this.mnuShowPVPLevel.Name = "mnuShowPVPLevel";
             this.mnuShowPVPLevel.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPVPLevel.Text = "PVP &Level";
-            this.mnuShowPVPLevel.Click += new System.EventHandler(this.mnuShowPVPLevel_Click);
             //
             // mnuCollectMobTrails
             //
             this.mnuCollectMobTrails.Name = "mnuCollectMobTrails";
             this.mnuCollectMobTrails.Size = new System.Drawing.Size(195, 22);
             this.mnuCollectMobTrails.Text = "&Collect Mob Trails";
-            this.mnuCollectMobTrails.Click += new System.EventHandler(this.mnuCollectMobTrails_Click);
             //
             // mnuShowMobTrails
             //
@@ -1228,7 +1180,6 @@ namespace myseq
             this.mnuShowMobTrails.ShortcutKeys = System.Windows.Forms.Keys.F7;
             this.mnuShowMobTrails.Size = new System.Drawing.Size(195, 22);
             this.mnuShowMobTrails.Text = "Show &Mob Trails";
-            this.mnuShowMobTrails.Click += new System.EventHandler(this.mnuShowMobTrails_Click);
             //
             // mnuConColors
             //
@@ -1245,21 +1196,21 @@ namespace myseq
             this.mnuConDefault.Name = "mnuConDefault";
             this.mnuConDefault.Size = new System.Drawing.Size(172, 22);
             this.mnuConDefault.Text = "Default";
-            this.mnuConDefault.Click += new System.EventHandler(this.mnuConDefault_Click);
+            this.mnuConDefault.Click += new System.EventHandler(this.mnuCon_Click);
             //
             // mnuConSoD
             //
             this.mnuConSoD.Name = "mnuConSoD";
             this.mnuConSoD.Size = new System.Drawing.Size(172, 22);
             this.mnuConSoD.Text = "SoD / Titanium";
-            this.mnuConSoD.Click += new System.EventHandler(this.mnuSodTitanium_Click);
+            this.mnuConSoD.Click += new System.EventHandler(this.mnuCon_Click);
             //
             // mnuConSoF
             //
             this.mnuConSoF.Name = "mnuConSoF";
             this.mnuConSoF.Size = new System.Drawing.Size(172, 22);
             this.mnuConSoF.Text = "Secrets of Faydwer";
-            this.mnuConSoF.Click += new System.EventHandler(this.mnuConSoF_Click);
+            this.mnuConSoF.Click += new System.EventHandler(this.mnuCon_Click);
             //
             // mnuGridInterval
             //
@@ -1308,21 +1259,18 @@ namespace myseq
             this.mnuShowTargetInfo.ShortcutKeys = System.Windows.Forms.Keys.F9;
             this.mnuShowTargetInfo.Size = new System.Drawing.Size(195, 22);
             this.mnuShowTargetInfo.Text = "Show &Target Info";
-            this.mnuShowTargetInfo.Click += new System.EventHandler(this.mnuShowTargetInfo_Click);
             //
             // mnuSmallTargetInfo
             //
             this.mnuSmallTargetInfo.Name = "mnuSmallTargetInfo";
             this.mnuSmallTargetInfo.Size = new System.Drawing.Size(195, 22);
             this.mnuSmallTargetInfo.Text = "Small Target &Info";
-            this.mnuSmallTargetInfo.Click += new System.EventHandler(this.mnuSmallTargetInfo_Click);
             //
             // mnuAutoSelectEQTarget
             //
             this.mnuAutoSelectEQTarget.Name = "mnuAutoSelectEQTarget";
             this.mnuAutoSelectEQTarget.Size = new System.Drawing.Size(195, 22);
             this.mnuAutoSelectEQTarget.Text = "Auto Select &EQ Target";
-            this.mnuAutoSelectEQTarget.Click += new System.EventHandler(this.mnuAutoSelectEQTarget_Click);
             //
             // toolStripSeparator10
             //
@@ -1367,14 +1315,12 @@ namespace myseq
             this.mnuKeepCentered.Name = "mnuKeepCentered";
             this.mnuKeepCentered.Size = new System.Drawing.Size(195, 22);
             this.mnuKeepCentered.Text = "Keep Centered";
-            this.mnuKeepCentered.Click += new System.EventHandler(this.mnuKeepCentered_Click);
             //
             // mnuAutoExpand
             //
             this.mnuAutoExpand.Name = "mnuAutoExpand";
             this.mnuAutoExpand.Size = new System.Drawing.Size(195, 22);
             this.mnuAutoExpand.Text = "Auto Expand";
-            this.mnuAutoExpand.Click += new System.EventHandler(this.mnuAutoExpand_Click);
             //
             // toolStripSeparator13
             //
@@ -1458,77 +1404,66 @@ namespace myseq
             this.mnuDynamicAlpha2.Name = "mnuDynamicAlpha2";
             this.mnuDynamicAlpha2.Size = new System.Drawing.Size(220, 22);
             this.mnuDynamicAlpha2.Text = "Dynamic &Alpha Faded Lines";
-            this.mnuDynamicAlpha2.Click += new System.EventHandler(this.mnuDynamicAlpha_Click);
             //
             // mnuFilterMapLines2
             //
             this.mnuFilterMapLines2.Name = "mnuFilterMapLines2";
             this.mnuFilterMapLines2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterMapLines2.Text = "Filter &Map Lines";
-            this.mnuFilterMapLines2.Click += new System.EventHandler(this.mnuFilterMapLines_Click);
             //
             // mnuFilterMapText2
             //
             this.mnuFilterMapText2.Name = "mnuFilterMapText2";
             this.mnuFilterMapText2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterMapText2.Text = "Filter Map &Text";
-            this.mnuFilterMapText2.Click += new System.EventHandler(this.mnuFilterMapText_Click);
             //
             // mnuFilterNPCs2
             //
             this.mnuFilterNPCs2.Name = "mnuFilterNPCs2";
             this.mnuFilterNPCs2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterNPCs2.Text = "Filter &NPCs";
-            this.mnuFilterNPCs2.Click += new System.EventHandler(this.mnuFilterNPCs_Click);
             //
             // mnuFilterNPCCorpses2
             //
             this.mnuFilterNPCCorpses2.Name = "mnuFilterNPCCorpses2";
             this.mnuFilterNPCCorpses2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterNPCCorpses2.Text = "Filter NPC &Corpses";
-            this.mnuFilterNPCCorpses2.Click += new System.EventHandler(this.mnuFilterNPCCorpses_Click);
             //
             // mnuFilterPlayers2
             //
             this.mnuFilterPlayers2.Name = "mnuFilterPlayers2";
             this.mnuFilterPlayers2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterPlayers2.Text = "Filter &Players";
-            this.mnuFilterPlayers2.Click += new System.EventHandler(this.mnuFilterPlayers_Click);
             //
             // mnuFilterPlayerCorpses2
             //
             this.mnuFilterPlayerCorpses2.Name = "mnuFilterPlayerCorpses2";
             this.mnuFilterPlayerCorpses2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterPlayerCorpses2.Text = "Filter Pl&ayer Corpses";
-            this.mnuFilterPlayerCorpses2.Click += new System.EventHandler(this.mnuFilterPlayerCorpses_Click);
             //
             // mnuFilterGroundItems2
             //
             this.mnuFilterGroundItems2.Name = "mnuFilterGroundItems2";
             this.mnuFilterGroundItems2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterGroundItems2.Text = "Filter &Ground Items";
-            this.mnuFilterGroundItems2.Click += new System.EventHandler(this.mnuFilterGroundItems_Click);
             //
             // mnuFilterSpawnPoints2
             //
             this.mnuFilterSpawnPoints2.Name = "mnuFilterSpawnPoints2";
             this.mnuFilterSpawnPoints2.Size = new System.Drawing.Size(220, 22);
             this.mnuFilterSpawnPoints2.Text = "Filter &Spawn Points";
-            this.mnuFilterSpawnPoints2.Click += new System.EventHandler(this.mnuFilterSpawnPoints_Click);
             //
             // mnuForceDistinct2
             //
             this.mnuForceDistinct2.Name = "mnuForceDistinct2";
             this.mnuForceDistinct2.Size = new System.Drawing.Size(195, 22);
             this.mnuForceDistinct2.Text = "&Force Distinct Lines";
-            this.mnuForceDistinct2.Click += new System.EventHandler(this.mnuForceDistinct_Click);
             //
             // mnuForceDistinctText2
             //
             this.mnuForceDistinctText2.Name = "mnuForceDistinctText2";
             this.mnuForceDistinctText2.Size = new System.Drawing.Size(195, 22);
             this.mnuForceDistinctText2.Text = "Force Distinct &Text";
-            this.mnuForceDistinctText2.Click += new System.EventHandler(this.mnuForceDistinctText_Click);
             //
             // toolStripSeparator6
             //
@@ -1568,91 +1503,78 @@ namespace myseq
             this.mnuShowNPCLevels2.Name = "mnuShowNPCLevels2";
             this.mnuShowNPCLevels2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCLevels2.Text = "NPC L&evels";
-            this.mnuShowNPCLevels2.Click += new System.EventHandler(this.mnuShowNPCLevels_Click);
             //
             // mnuShowNPCNames2
             //
             this.mnuShowNPCNames2.Name = "mnuShowNPCNames2";
             this.mnuShowNPCNames2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCNames2.Text = "&NPC Names";
-            this.mnuShowNPCNames2.Click += new System.EventHandler(this.mnuShowNPCNames_Click);
             //
             // mnuShowNPCCorpseNames2
             //
             this.mnuShowNPCCorpseNames2.Name = "mnuShowNPCCorpseNames2";
             this.mnuShowNPCCorpseNames2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowNPCCorpseNames2.Text = "NPC &Corpse Names";
-            this.mnuShowNPCCorpseNames2.Click += new System.EventHandler(this.mnuShowNPCCorpseNames_Click);
             //
             // mnuShowPCNames2
             //
             this.mnuShowPCNames2.Name = "mnuShowPCNames2";
             this.mnuShowPCNames2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPCNames2.Text = "&Player Names";
-            this.mnuShowPCNames2.Click += new System.EventHandler(this.mnuShowPCNames_Click);
             //
             // mnuShowPlayerCorpseNames2
             //
             this.mnuShowPlayerCorpseNames2.Name = "mnuShowPlayerCorpseNames2";
             this.mnuShowPlayerCorpseNames2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPlayerCorpseNames2.Text = "Player Corpse &Names";
-            this.mnuShowPlayerCorpseNames2.Click += new System.EventHandler(this.mnuShowPlayerCorpseNames_Click);
             //
             // mnuSpawnCountdown2
             //
             this.mnuSpawnCountdown2.Name = "mnuSpawnCountdown2";
             this.mnuSpawnCountdown2.Size = new System.Drawing.Size(186, 22);
             this.mnuSpawnCountdown2.Text = "Spawn Countdown";
-            this.mnuSpawnCountdown2.Click += new System.EventHandler(this.mnuSpawnCountdown_Click);
             //
             // mnuShowSpawnPoints2
             //
             this.mnuShowSpawnPoints2.Name = "mnuShowSpawnPoints2";
             this.mnuShowSpawnPoints2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowSpawnPoints2.Text = "&Spawn Points";
-            this.mnuShowSpawnPoints2.Click += new System.EventHandler(this.mnuShowSpawnPoints_Click);
             //
             // mnuShowZoneText2
             //
             this.mnuShowZoneText2.Name = "mnuShowZoneText2";
             this.mnuShowZoneText2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowZoneText2.Text = "&Zone Text";
-            this.mnuShowZoneText2.Click += new System.EventHandler(this.mnuShowZoneText_Click);
             //
             // mnuShowLayer21
             //
             this.mnuShowLayer21.Name = "mnuShowLayer21";
             this.mnuShowLayer21.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer21.Text = "&Show Layer 1";
-            this.mnuShowLayer21.Click += new System.EventHandler(this.mnuShowLayer1_Click);
             //
             // mnuShowLayer22
             //
             this.mnuShowLayer22.Name = "mnuShowLayer22";
             this.mnuShowLayer22.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer22.Text = "&Show Layer 2";
-            this.mnuShowLayer22.Click += new System.EventHandler(this.mnuShowLayer2_Click);
             //
             // mnuShowLayer23
             //
             this.mnuShowLayer23.Name = "mnuShowLayer23";
             this.mnuShowLayer23.Size = new System.Drawing.Size(186, 22);
             this.mnuShowLayer23.Text = "&Show Layer 3";
-            this.mnuShowLayer23.Click += new System.EventHandler(this.mnuShowLayer3_Click);
             //
             // mnuShowPVP2
             //
             this.mnuShowPVP2.Name = "mnuShowPVP2";
             this.mnuShowPVP2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPVP2.Text = "P&VP";
-            this.mnuShowPVP2.Click += new System.EventHandler(this.mnuShowPVP_Click);
             //
             // mnuShowPVPLevel2
             //
             this.mnuShowPVPLevel2.Name = "mnuShowPVPLevel2";
             this.mnuShowPVPLevel2.Size = new System.Drawing.Size(186, 22);
             this.mnuShowPVPLevel2.Text = "PVP &Level";
-            this.mnuShowPVPLevel2.Click += new System.EventHandler(this.mnuShowPVPLevel_Click);
             //
             // mnuShowTargetInfo2
             //
@@ -1660,21 +1582,18 @@ namespace myseq
             this.mnuShowTargetInfo2.ShortcutKeys = System.Windows.Forms.Keys.F9;
             this.mnuShowTargetInfo2.Size = new System.Drawing.Size(195, 22);
             this.mnuShowTargetInfo2.Text = "Show &Target Info";
-            this.mnuShowTargetInfo2.Click += new System.EventHandler(this.mnuShowTargetInfo_Click);
             //
             // mnuSmallTargetInfo2
             //
             this.mnuSmallTargetInfo2.Name = "mnuSmallTargetInfo2";
             this.mnuSmallTargetInfo2.Size = new System.Drawing.Size(195, 22);
             this.mnuSmallTargetInfo2.Text = "Small Target &Info";
-            this.mnuSmallTargetInfo2.Click += new System.EventHandler(this.mnuSmallTargetInfo2_Click);
             //
             // mnuAutoSelectEQTarget2
             //
             this.mnuAutoSelectEQTarget2.Name = "mnuAutoSelectEQTarget2";
             this.mnuAutoSelectEQTarget2.Size = new System.Drawing.Size(195, 22);
             this.mnuAutoSelectEQTarget2.Text = "Auto Select &EQ Target";
-            this.mnuAutoSelectEQTarget2.Click += new System.EventHandler(this.mnuAutoSelectEQTarget_Click);
             //
             // toolStripSeparator15
             //
@@ -1719,14 +1638,12 @@ namespace myseq
             this.mnuKeepCentered2.Name = "mnuKeepCentered2";
             this.mnuKeepCentered2.Size = new System.Drawing.Size(195, 22);
             this.mnuKeepCentered2.Text = "Keep Centered";
-            this.mnuKeepCentered2.Click += new System.EventHandler(this.mnuKeepCentered_Click);
             //
             // mnuAutoExpand2
             //
             this.mnuAutoExpand2.Name = "mnuAutoExpand2";
             this.mnuAutoExpand2.Size = new System.Drawing.Size(195, 22);
             this.mnuAutoExpand2.Text = "Auto Expand";
-            this.mnuAutoExpand2.Click += new System.EventHandler(this.mnuAutoExpand_Click);
             //
             // toolStripSeparator17
             //
@@ -1738,7 +1655,6 @@ namespace myseq
             this.mnuShowMenuBar.Name = "mnuShowMenuBar";
             this.mnuShowMenuBar.Size = new System.Drawing.Size(195, 22);
             this.mnuShowMenuBar.Text = "Show Menu Bar";
-            this.mnuShowMenuBar.Click += new System.EventHandler(this.mnuShowMenuBar_Click);
             //
             // mnuMapReset2
             //

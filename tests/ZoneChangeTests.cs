@@ -60,6 +60,7 @@ namespace MySEQ.Tests
             map.SetComponents(main.mapCon, main.SpawnList, main.SpawnTimerList, main.GroundItemList, main.mapPane, eq);
             eq.mobsTimers.SetComponents(map);
             Call("CreateMapLoader");
+            Call("CreateSettingMenu");
             Set("bIsRunning", true);
 
             alertDelay = (System.Timers.Timer)Get("timDelayAlerts");
