@@ -344,8 +344,7 @@ namespace myseq
                         }
                         
                     }
-                    Regex regEx0 = new Regex(".*" + search0 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx0.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search0))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "1";
@@ -365,8 +364,7 @@ namespace myseq
                         }
 
                     }
-                    Regex regEx1 = new Regex(".*" + search1 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx1.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search1))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "2";
@@ -386,8 +384,7 @@ namespace myseq
                         }
 
                     }
-                    Regex regEx2 = new Regex(".*" + search2 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx2.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search2))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "3";
@@ -407,8 +404,7 @@ namespace myseq
                         }
 
                     }
-                    Regex regEx3 = new Regex(".*" + search3 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx3.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search3))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "4";
@@ -428,8 +424,7 @@ namespace myseq
                         }
 
                     }
-                    Regex regEx4 = new Regex(".*" + search4 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx4.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search4))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "5";
@@ -449,8 +444,7 @@ namespace myseq
                         }
 
                     }
-                    Regex regEx5 = new Regex(".*" + search5 + ".*", RegexOptions.IgnoreCase);
-                    if (levelCheck || (regEx5.Match(sp.Name).Success == true))
+                    if (levelCheck || isSubstring(sp.Name, search5))
                     {
                         sp.isLookup = true;
                         sp.lookupNumber = "6";
@@ -2807,7 +2801,7 @@ namespace myseq
 
                                     si.hidden = false;
 
-                                    if (si.isEventController && !Settings.Instance.ShowInvis) // Invis Men
+                                    if (mob.isEventController && !Settings.Instance.ShowInvis) // Invis Men
 
                                         si.hidden = true;
 
@@ -3128,14 +3122,12 @@ namespace myseq
 
 
 
-                    if (mob.SpeedRun != si.SpeedRun)
-                    {
+                    // Only the selected mob shows every change. The others change with their
+                    // details above (refresh is then 1), so the list is not redrawn all the time.
+                    string speed = si.SpeedRun.ToString();
 
-                        mob.SpeedRun = si.SpeedRun;
-
-                        li.SubItems[10].Text = si.SpeedRun.ToString();
-
-                    }
+                    if ((selectedID == (int)mob.SpawnID || mob.refresh == 1) && li.SubItems[10].Text != speed)
+                        li.SubItems[10].Text = speed;
 
 
 
@@ -3677,58 +3669,11 @@ namespace myseq
 
                             si.isLookup = false;
 
-                                if (f1.toolStripLookupBox.Text.Length > 0 && f1.toolStripLookupBox.Text != "Mob Search")
+                            foreach (ToolStripTextBox box in new[] { f1.toolStripLookupBox, f1.toolStripLookupBox1, f1.toolStripLookupBox2,
+                                f1.toolStripLookupBox3, f1.toolStripLookupBox4, f1.toolStripLookupBox5 })
                             {
-                                string matchstring = f1.toolStripLookupBox.Text.ToString();
-                                Regex regEx = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx.Match(matchmobname).Success) si.isLookup = true;
-
-                            }
-
-                            if (f1.toolStripLookupBox1.Text.Length > 0 && f1.toolStripLookupBox1.Text != "Mob Search")
-                            {
-                                string matchstring = f1.toolStripLookupBox1.Text.ToString();
-                                Regex regEx1 = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx1.Match(matchmobname).Success) si.isLookup = true;
-
-                            }
-
-                            if (f1.toolStripLookupBox2.Text.Length > 0 && f1.toolStripLookupBox2.Text != "Mob Search")
-                            {
-                                string matchstring = f1.toolStripLookupBox2.Text.ToString();
-                                Regex regEx2 = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx2.Match(matchmobname).Success) si.isLookup = true;
-
-                            }
-
-                            if (f1.toolStripLookupBox3.Text.Length > 0 && f1.toolStripLookupBox3.Text != "Mob Search")
-                            {
-                                string matchstring = f1.toolStripLookupBox3.Text.ToString();
-                                Regex regEx3 = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx3.Match(matchmobname).Success) si.isLookup = true;
-
-                            }
-
-                            if (f1.toolStripLookupBox4.Text.Length > 0 && f1.toolStripLookupBox4.Text != "Mob Search")
-                            {
-                                string matchstring = f1.toolStripLookupBox.Text.ToString();
-                                Regex regEx4 = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx4.Match(matchmobname).Success) si.isLookup = true;
-
-                            }
-
-                            if(f1.toolStripLookupBox5.Text.Length > 0 && f1.toolStripLookupBox5.Text != "Mob Search")
-                            {
-                                string matchstring = f1.toolStripLookupBox5.Text.ToString();
-                                Regex regEx5 = new Regex(".*" + matchstring + ".*", RegexOptions.IgnoreCase);
-
-                                if (regEx5.Match(matchmobname).Success) si.isLookup = true;
-
+                                if (box.Text.Length > 0 && box.Text != "Mob Search" && isSubstring(matchmobname, box.Text))
+                                    si.isLookup = true;
                             }
                         }
 
@@ -4463,17 +4408,17 @@ namespace myseq
 
 
 
-        private bool isSubstring(string toSearch, string forSearch)
+        private static bool isSubstring(string toSearch, string forSearch)
         {
-
-            // Compile the regular expression.
-
-            Regex regEx = new Regex(".*" + forSearch + ".*", RegexOptions.IgnoreCase);
-
-            // Match the regular expression pattern against a text string.
-
-            return regEx.Match(toSearch).Success;
-
+            try
+            {
+                return Regex.IsMatch(toSearch, ".*" + forSearch + ".*", RegexOptions.IgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                // Not a valid pattern, so look for the text itself.
+                return toSearch.IndexOf(forSearch, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
         }
 
 

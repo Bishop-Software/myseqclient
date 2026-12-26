@@ -314,9 +314,6 @@ namespace MySEQ.Tests
         [TestCaseSource(nameof(HiddenTypes))]
         public void Turning_a_type_off_and_on_removes_and_restores_its_row(string setting, string name, byte type, uint owner, int race)
         {
-            if (setting == "ShowInvis")
-                Assert.Ignore("Known bug: changing any Show option brings hidden invisible men back.");
-
             Send(Spawn(1, "Owner", Player));
             Send(Spawn(7, name, type, owner: owner, race: race));
             EndOfReply();
@@ -427,9 +424,6 @@ namespace MySEQ.Tests
         [Test]
         public void A_search_box_marks_matching_spawns([Range(0, 5)] int box)
         {
-            if (box == 4)
-                Assert.Ignore("Known bug: the fifth search box looks for the text of the first one.");
-
             searchBoxes[box].Text = "LARGE";
             Send(Spawn(7, "a_large_rat00"));
             Send(Spawn(8, "a_snake00"));
@@ -448,12 +442,45 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        [Ignore("Known bug: new spawns are lost while a search box holds text that is not a valid pattern.")]
         public void A_search_that_is_not_a_valid_pattern_does_not_lose_spawns()
         {
             searchBoxes[0].Text = "(";
             Send(Spawn(7, "a_rat00"));
             Assert.That(Mob(7), Is.Not.Null);
+        }
+
+        [Test]
+        public void An_alert_filter_that_is_not_a_valid_pattern_does_not_lose_spawns()
+        {
+            filters.hunt.Add("a rat (");
+            filters.hunt.Add("a snake");
+            Send(Spawn(7, "a_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            Assert.That(Mob(7).isHunt, Is.False);
+            Assert.That(Mob(8).isHunt, Is.True);
+        }
+
+        [Test]
+        public void A_search_marks_spawns_already_on_the_map([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_large_rat00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups(box + ":LARGE_RAT");
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(7).lookupNumber, Is.EqualTo((box + 1).ToString()));
+            Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        [Test]
+        public void An_invalid_pattern_is_searched_as_plain_text([Range(0, 5)] int box)
+        {
+            Send(Spawn(7, "a_rat_(large)00"));
+            Send(Spawn(8, "a_snake00"));
+            eq.MarkLookups(box + ":(LARGE");
+
+            Assert.That(Mob(7).isLookup, Is.True);
+            Assert.That(Mob(8).isLookup, Is.False);
         }
 
         #endregion
@@ -537,12 +564,19 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        [Ignore("Known bug: the Speed column never changes after a mob is first seen.")]
         public void The_selected_mob_updates_its_speed_in_the_list()
         {
             Send(Spawn(7, "a_rat00"));
             eq.selectedID = 7;
             Send(Spawn(7, "a_rat00", speed: 2));
+            Assert.That(Column(7, Speed), Is.EqualTo("2"));
+        }
+
+        [Test]
+        public void Other_mobs_update_their_speed_with_their_other_details()
+        {
+            Send(Spawn(7, "a_rat00"));
+            SendChange(Spawn(7, "a_rat00", speed: 2));
             Assert.That(Column(7, Speed), Is.EqualTo("2"));
         }
 

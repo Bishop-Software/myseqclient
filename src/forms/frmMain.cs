@@ -3249,7 +3249,7 @@ namespace myseq
             this.toolStripLookupBox4.Size = new System.Drawing.Size(132, 23);
             this.toolStripLookupBox4.Text = "Mob Search";
             this.toolStripLookupBox4.ToolTipText = "Type in mob name and press Enter.";
-            this.toolStripLookupBox4.Leave += new System.EventHandler(this.toolStripLookupBox2_Leave);
+            this.toolStripLookupBox4.Leave += new System.EventHandler(this.toolStripLookupBox4_Leave);
             this.toolStripLookupBox4.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.toolStripTextBox4_KeyPress);
             this.toolStripLookupBox4.Click += new System.EventHandler(this.toolStripLookupBox4_Click);
             // 
@@ -6659,27 +6659,27 @@ namespace myseq
 
             if (this.toolStripLookupBox.Text.Length > 0 && toolStripLookupBox.Text != "Mob Search")
 
-                eq.MarkLookups("0:" + this.toolStripLookupBox.Text, bFilter0);
+                eq.MarkLookups("0:" + this.toolStripLookupBox.Text.Replace(" ", "_"), bFilter0);
 
             if (this.toolStripLookupBox1.Text.Length > 0 && toolStripLookupBox1.Text != "Mob Search")
 
-                eq.MarkLookups("1:" + this.toolStripLookupBox1.Text, bFilter1);
+                eq.MarkLookups("1:" + this.toolStripLookupBox1.Text.Replace(" ", "_"), bFilter1);
 
             if (this.toolStripLookupBox2.Text.Length > 0 && toolStripLookupBox2.Text != "Mob Search")
 
-                eq.MarkLookups("2:" + this.toolStripLookupBox2.Text, bFilter2);
+                eq.MarkLookups("2:" + this.toolStripLookupBox2.Text.Replace(" ", "_"), bFilter2);
 
-            if (this.toolStripLookupBox3.Text.Length > 0 && toolStripLookupBox2.Text != "Mob Search")
+            if (this.toolStripLookupBox3.Text.Length > 0 && toolStripLookupBox3.Text != "Mob Search")
 
-                eq.MarkLookups("3:" + this.toolStripLookupBox2.Text, bFilter3);
+                eq.MarkLookups("3:" + this.toolStripLookupBox3.Text.Replace(" ", "_"), bFilter3);
 
-            if (this.toolStripLookupBox4.Text.Length > 0 && toolStripLookupBox2.Text != "Mob Search")
+            if (this.toolStripLookupBox4.Text.Length > 0 && toolStripLookupBox4.Text != "Mob Search")
 
-                eq.MarkLookups("4:" + this.toolStripLookupBox2.Text, bFilter4);
+                eq.MarkLookups("4:" + this.toolStripLookupBox4.Text.Replace(" ", "_"), bFilter4);
 
-            if (this.toolStripLookupBox5.Text.Length > 0 && toolStripLookupBox2.Text != "Mob Search")
+            if (this.toolStripLookupBox5.Text.Length > 0 && toolStripLookupBox5.Text != "Mob Search")
 
-                eq.MarkLookups("5:" + this.toolStripLookupBox2.Text, bFilter5);
+                eq.MarkLookups("5:" + this.toolStripLookupBox5.Text.Replace(" ", "_"), bFilter5);
         }
 
         public void resetMapPens()
