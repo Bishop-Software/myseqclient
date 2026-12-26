@@ -3358,6 +3358,9 @@ namespace myseq
                         if (matchmobname.Length < 2)
                             matchmobname = mobname;
 
+                        // The name with its punctuation, for filters such as "Bo`bark".
+                        string fullmobname = Regex.Replace(mobname, "[0-9]", "");
+
                         string mobnameWithInfo = mobname;
 
                         string primaryName = "";
@@ -3394,7 +3397,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
 
-                                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                                    Settings.Instance.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3419,7 +3422,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnHunt, Settings.Instance.HuntAudioFile,
 
-                                    Settings.Instance.BeepOnHunt, MatchFullTextH))
+                                    Settings.Instance.BeepOnHunt, MatchFullTextH, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3448,7 +3451,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
 
-                                    Settings.Instance.BeepOnCaution, MatchFullTextC))
+                                    Settings.Instance.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3473,7 +3476,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnCaution, Settings.Instance.CautionAudioFile,
 
-                                    Settings.Instance.BeepOnCaution, MatchFullTextC))
+                                    Settings.Instance.BeepOnCaution, MatchFullTextC, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3500,7 +3503,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
 
-                                    Settings.Instance.BeepOnDanger, MatchFullTextD))
+                                    Settings.Instance.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3525,7 +3528,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnDanger, Settings.Instance.DangerAudioFile,
 
-                                    Settings.Instance.BeepOnDanger, MatchFullTextD))
+                                    Settings.Instance.BeepOnDanger, MatchFullTextD, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3554,7 +3557,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
 
-                                    Settings.Instance.BeepOnAlert, MatchFullTextA, DiscordOnMatch: Settings.Instance.DiscordAlerts))
+                                    Settings.Instance.BeepOnAlert, MatchFullTextA, DiscordOnMatch: Settings.Instance.DiscordAlerts, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3579,7 +3582,7 @@ namespace myseq
 
                                     Settings.Instance.PlayOnAlert, Settings.Instance.AlertAudioFile,
 
-                                    Settings.Instance.BeepOnAlert, MatchFullTextA))
+                                    Settings.Instance.BeepOnAlert, MatchFullTextA, FullName: fullmobname))
                                 {
 
                                     alert = true;
@@ -3602,7 +3605,7 @@ namespace myseq
                                 // email alerts will always match the full text,
                                 // never match corpses
                                 // will send a beep
-                                if (FindMatches(filters.emailAlert, matchmobname, false, false, "", false, "", !si.isAlert && !si.isCaution && !si.isDanger && !si.isHunt, true, Settings.Instance.EmailAlerts))
+                                if (FindMatches(filters.emailAlert, matchmobname, false, false, "", false, "", !si.isAlert && !si.isCaution && !si.isDanger && !si.isHunt, true, Settings.Instance.EmailAlerts, FullName: fullmobname))
                                 {
                                     alert = true;
                                     // Flag on map as an alert mob
@@ -3672,7 +3675,8 @@ namespace myseq
                             foreach (ToolStripTextBox box in new[] { f1.toolStripLookupBox, f1.toolStripLookupBox1, f1.toolStripLookupBox2,
                                 f1.toolStripLookupBox3, f1.toolStripLookupBox4, f1.toolStripLookupBox5 })
                             {
-                                if (box.Text.Length > 0 && box.Text != "Mob Search" && isSubstring(matchmobname, box.Text))
+                                if (box.Text.Length > 0 && box.Text != "Mob Search" &&
+                                    (isSubstring(matchmobname, box.Text) || isSubstring(fullmobname, box.Text)))
                                     si.isLookup = true;
                             }
                         }
@@ -3895,7 +3899,7 @@ namespace myseq
 
              bool TalkOnMatch, string TalkDescr, bool PlayOnMatch, String AudioFile,
 
-             bool BeepOnMatch, bool MatchFullText, bool EmailOnMatch = false, bool DiscordOnMatch = false)
+             bool BeepOnMatch, bool MatchFullText, bool EmailOnMatch = false, bool DiscordOnMatch = false, string FullName = null)
         {
 
             string t = mobname;
@@ -3913,11 +3917,11 @@ namespace myseq
 
                 if (MatchFullText)
                 {
-                    if (string.Compare(mobname, str, true) == 0)
+                    if (string.Compare(mobname, str, true) == 0 || string.Compare(FullName, str, true) == 0)
                         matched = true;
                 }
 
-                else if (isSubstring(mobname, str))
+                else if (isSubstring(mobname, str) || (FullName != null && isSubstring(FullName, str)))
                 {
 
                     matched = true;

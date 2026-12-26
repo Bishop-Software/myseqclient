@@ -380,6 +380,51 @@ namespace MySEQ.Tests
             Assert.That(Mob(8).isHunt, Is.False);
         }
 
+        [TestCase("Bo`bark_the_Twisted00", "Bo`bark the Twisted")]
+        [TestCase("Bo`bark_the_Twisted00", "Bo`bark")]
+        [TestCase("Bo`bark_the_Twisted00", "Bobark the Twisted", Description = "without the punctuation")]
+        [TestCase("Bo`bark_the_Twisted00", "bark the Twisted")]
+        [TestCase("#Coercer_T`vala00", "#Coercer T`vala")]
+        [TestCase("Bzzt,_Worker_Leader00", "Bzzt, Worker Leader")]
+        [TestCase("a_Sludge-Eating_Fly00", "Sludge-Eating Fly")]
+        [TestCase("Rallos's_Guard00", "Rallos's Guard")]
+        [TestCase("Bo`bark00", "^Bo`bark$")]
+        public void A_filter_matches_a_name_with_punctuation(string name, string filter)
+        {
+            filters.hunt.Add(filter);
+            Send(Spawn(7, name));
+            Send(Spawn(8, "Vorgal_the_Devourer00"));
+            Assert.That(Mob(7).isHunt, Is.True);
+            Assert.That(Mob(8).isHunt, Is.False);
+        }
+
+        [TestCase("Bo`bark", true)]
+        [TestCase("Bobark", true)]
+        [TestCase("Bo`", false)]
+        public void Full_text_matching_accepts_a_name_with_or_without_punctuation(string filter, bool matches)
+        {
+            Settings.Instance.MatchFullTextH = true;
+            eq.LoadSpawnInfo();
+            filters.hunt.Add(filter);
+            Send(Spawn(7, "Bo`bark00"));
+            Assert.That(Mob(7).isHunt, Is.EqualTo(matches));
+        }
+
+        [TestCase("caution", "isCaution")]
+        [TestCase("danger", "isDanger")]
+        [TestCase("alert", "isAlert")]
+        [TestCase("emailAlert", "isAlert")]
+        [TestCase("globalHunt", "isHunt")]
+        [TestCase("globalCaution", "isCaution")]
+        [TestCase("globalDanger", "isDanger")]
+        [TestCase("globalAlert", "isAlert")]
+        public void Every_list_matches_a_name_with_punctuation(string list, string flag)
+        {
+            FilterList(list).Add("Bo`bark");
+            Send(Spawn(7, "Bo`bark00"));
+            Assert.That(Flag(Mob(7), flag), Is.True);
+        }
+
         [Test]
         public void Full_text_matching_needs_the_whole_name()
         {
@@ -430,6 +475,14 @@ namespace MySEQ.Tests
 
             Assert.That(Mob(7).isLookup, Is.True);
             Assert.That(Mob(8).isLookup, Is.False);
+        }
+
+        [Test]
+        public void A_search_finds_a_new_spawn_with_punctuation_in_its_name()
+        {
+            searchBoxes[0].Text = "Bo`bark";
+            Send(Spawn(7, "Bo`bark00"));
+            Assert.That(Mob(7).isLookup, Is.True);
         }
 
         [Test]
