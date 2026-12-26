@@ -45,15 +45,15 @@ namespace MySEQ.Tests
         private void LoadMaps()
         {
             var eq = new EQData();
-            Assert.That(eq.loadMapInternal(Path.Combine(folder.Path, "missing.map")), Is.False);
-            Assert.That(eq.loadLoYMapInternal(Path.Combine(folder.Path, "missing.txt")), Is.False);
-            Assert.That(eq.loadLoYMapInternal(folder.Write("zone.txt", "L 1, 2, 3, 4, 5, 6, 0, 0, 0")), Is.True);
+            Assert.That(eq.zoneMap.loadMapInternal(Path.Combine(folder.Path, "missing.map")), Is.False);
+            Assert.That(eq.zoneMap.loadLoYMapInternal(Path.Combine(folder.Path, "missing.txt")), Is.False);
+            Assert.That(eq.zoneMap.loadLoYMapInternal(folder.Write("zone.txt", "L 1, 2, 3, 4, 5, 6, 0, 0, 0")), Is.True);
         }
 
         private static void SpawnTwiceAndKill()
         {
             var timers = new MobsTimers();
-            timers.EnterMap(new EQMap { eq = new EQData { shortname = "testzone" } });
+            timers.EnterMap(new EQMap { eq = new EQData { zoneMap = { shortname = "testzone" } } });
             var mob = new SPAWNINFO { Name = "a_rat00", X = 10, Y = 20, Level = 5, Race = 36, Type = 1 };
             timers.Spawn(mob);
             timers.Spawn(mob);

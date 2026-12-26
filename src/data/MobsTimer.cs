@@ -978,7 +978,7 @@ namespace myseq {
 
             ResetTimers();
 
-            mapName = map.eq.shortname;
+            mapName = map.eq.zoneMap.shortname;
 
             LoadTimers();
 

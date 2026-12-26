@@ -1255,9 +1255,9 @@ namespace myseq {
 
         public void ReAdjust() {
 
-            float mapWidth = Math.Abs(eq.maxx - eq.minx);
+            float mapWidth = Math.Abs(eq.zoneMap.maxx - eq.zoneMap.minx);
 
-            float mapHeight = Math.Abs(eq.maxy - eq.miny);
+            float mapHeight = Math.Abs(eq.zoneMap.maxy - eq.zoneMap.miny);
 
             
 
@@ -1311,9 +1311,9 @@ namespace myseq {
 
                 case FollowOption.None:
 
-                    m_mapCenterX = eq.minx + (mapWidth/2);
+                    m_mapCenterX = eq.zoneMap.minx + (mapWidth/2);
 
-                    m_mapCenterY = eq.miny + (mapHeight/2);
+                    m_mapCenterY = eq.zoneMap.miny + (mapHeight/2);
 
                     break;
 
@@ -1397,7 +1397,7 @@ namespace myseq {
 
                     // If map fits in window set center to center of map
 
-                    m_mapCenterX = eq.minx + (mapWidth/2);
+                    m_mapCenterX = eq.zoneMap.minx + (mapWidth/2);
 
                 }
 
@@ -1407,13 +1407,13 @@ namespace myseq {
 
                     // if we have blank space to the left or right repostion the center point appropriately 
 
-                    if (ScreenMinX<eq.minx)
+                    if (ScreenMinX<eq.zoneMap.minx)
 
-                        m_mapCenterX += (eq.minx-ScreenMinX);
+                        m_mapCenterX += (eq.zoneMap.minx-ScreenMinX);
 
-                    else if (ScreenMaxX>eq.maxx)
+                    else if (ScreenMaxX>eq.zoneMap.maxx)
 
-                        m_mapCenterX -= (ScreenMaxX-eq.maxx);
+                        m_mapCenterX -= (ScreenMaxX-eq.zoneMap.maxx);
 
                 }
 
@@ -1425,7 +1425,7 @@ namespace myseq {
 
                     // If map fits in window set center to center of map
 
-                    m_mapCenterY = eq.miny + (mapHeight/2);
+                    m_mapCenterY = eq.zoneMap.miny + (mapHeight/2);
 
                 }
 
@@ -1435,13 +1435,13 @@ namespace myseq {
 
                     // if we have blank space at the top or botton repostion the center point appropriately 
 
-                    if (ScreenMinY<eq.miny)
+                    if (ScreenMinY<eq.zoneMap.miny)
 
-                        m_mapCenterY += (eq.miny-ScreenMinY);
+                        m_mapCenterY += (eq.zoneMap.miny-ScreenMinY);
 
-                    else if (ScreenMaxY>eq.maxy)
+                    else if (ScreenMaxY>eq.zoneMap.maxy)
 
-                        m_mapCenterY -= (ScreenMaxY-eq.maxy);
+                        m_mapCenterY -= (ScreenMaxY-eq.zoneMap.maxy);
 
                 }
 
@@ -2904,7 +2904,7 @@ namespace myseq {
                                         if (flash)
                                         {
 
-                                            cPen = new Pen(eq.GetDistinctColor(Color.White));
+                                            cPen = new Pen(MapColors.GetDistinctColor(Color.White));
 
                                             DrawEllipse(cPen, x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
 
@@ -3152,12 +3152,12 @@ namespace myseq {
             // the goal is to create as few pens as possible at runtime for performance reasons
 
             // Always set up distinct colors.  But will only use map colors if not going with the few.
-            darkPen = eq.GetDistinctColor(new Pen(Color.Black));
-            lightPen = eq.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)));
+            darkPen = MapColors.GetDistinctColor(new Pen(Color.Black));
+            lightPen = MapColors.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)));
 
             drawPen = darkPen;
 
-            darkBrush = eq.GetDistinctColor(distinctBrush);
+            darkBrush = MapColors.GetDistinctColor(distinctBrush);
 
         }
 
@@ -3173,13 +3173,13 @@ namespace myseq {
 
                 // Draw Zone Map
 
-                if (eq.longname != "" && ((DrawOpts & DrawOptions.DrawMap) != DrawOptions.DrawNone))
+                if (eq.zoneMap.longname != "" && ((DrawOpts & DrawOptions.DrawMap) != DrawOptions.DrawNone))
 
                 {
                     if (!Settings.Instance.DepthFilter || (Settings.Instance.DepthFilter && !Settings.Instance.FilterMapLines))
                     // No depth filtering
                     {
-                            foreach (MapLine l in eq.GetLinesReadonly())
+                            foreach (MapLine l in eq.zoneMap.GetLinesReadonly())
                                 DrawLines(l.draw_color, l.linePoints);
                     } 
                     
@@ -3191,7 +3191,7 @@ namespace myseq {
 
                         float maxZ = eq.playerinfo.Z + filterpos;
 
-                        foreach (MapLine l in eq.GetLinesReadonly())
+                        foreach (MapLine l in eq.zoneMap.GetLinesReadonly())
                         {
                             // All the points in this set of lines are good
                             if (l.maxZ < maxZ && l.minZ > minZ)
@@ -3324,7 +3324,7 @@ namespace myseq {
 
                     // Draw Horizontal Grid Lines
 
-                    for (gx = ((int)(eq.minx / (float)gridInterval)) - 1; (float)gx < (eq.maxx / gridInterval) + 1; gx++)
+                    for (gx = ((int)(eq.zoneMap.minx / (float)gridInterval)) - 1; (float)gx < (eq.zoneMap.maxx / gridInterval) + 1; gx++)
 
                     {
 
@@ -3342,7 +3342,7 @@ namespace myseq {
 
                     // Draw Vertical Grid Lines
 
-                    for (gy = ((int)(eq.miny / gridInterval)) - 1; gy < (int)(eq.maxy / gridInterval) + 1; gy++)
+                    for (gy = ((int)(eq.zoneMap.miny / gridInterval)) - 1; gy < (int)(eq.zoneMap.maxy / gridInterval) + 1; gy++)
 
                     {
 
@@ -3369,7 +3369,7 @@ namespace myseq {
                         float minZ = eq.playerinfo.Z - filterneg;
                         float maxZ = eq.playerinfo.Z + filterpos;
 
-                        foreach (MapText t in eq.GetTextsReadonly())
+                        foreach (MapText t in eq.zoneMap.GetTextsReadonly())
                         {
                             if (t.z != -99999 && t.z > minZ && t.z < maxZ)
                             {
@@ -3389,7 +3389,7 @@ namespace myseq {
                     } else {
 
                         // No Depth Filtering
-                        foreach (MapText t in eq.GetTextsReadonly())
+                        foreach (MapText t in eq.zoneMap.GetTextsReadonly())
                         {
                             int x_cord = (int)CalcScreenCoordX(t.x);
                             int y_cord = (int)CalcScreenCoordY(t.y);
@@ -3531,13 +3531,13 @@ namespace myseq {
 
                         if (flash)
 
-                            DrawEllipse(eq.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                            DrawEllipse(MapColors.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                     }
 
                     else
 
-                        DrawEllipse(eq.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                        DrawEllipse(MapColors.GetDistinctColor(new Pen(Settings.Instance.RangeCircleColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                 }
 
@@ -3618,7 +3618,7 @@ namespace myseq {
                 foreach (SPAWNTIMER st in eq.mobsTimers.GetRespawned().Values) 
 
                 {
-                    if (st.zone != eq.shortname)
+                    if (st.zone != eq.zoneMap.shortname)
                         continue;
 
                     float stX = (float)Math.Round(CalcScreenCoordX(st.X),0);
@@ -3957,12 +3957,12 @@ namespace myseq {
             DrawOptions DrawOpts = f1.DrawOpts;
 
             // if the autoexpand is not checked, scale is not at 100, then maintain the map scale
-            if (eq.longname.Length > 0 && mapPane != null && Settings.Instance.AutoExpand == false &&
+            if (eq.zoneMap.longname.Length > 0 && mapPane != null && Settings.Instance.AutoExpand == false &&
                 mapPane.scale.Value != 100)
             {
                 float r_ratio = 1.0f;
-                float mapWidth = Math.Abs(eq.maxx - eq.minx);
-                float mapHeight = Math.Abs(eq.maxy - eq.miny);
+                float mapWidth = Math.Abs(eq.zoneMap.maxx - eq.zoneMap.minx);
+                float mapHeight = Math.Abs(eq.zoneMap.maxy - eq.zoneMap.miny);
                 float border = 15;
                 float ScreenWidth = Width - (2.0f * border);
                 float ScreenHeight = Height - (2.0f * border);
@@ -4050,7 +4050,7 @@ namespace myseq {
 
                 }
 
-                foreach (MapText t in eq.GetTextsReadonly())
+                foreach (MapText t in eq.zoneMap.GetTextsReadonly())
 
                 {
 
@@ -4062,23 +4062,23 @@ namespace myseq {
 
 
 
-                    if ((t.x - ((tf.Width + xlabel) * factor)) < eq.minx)
+                    if ((t.x - ((tf.Width + xlabel) * factor)) < eq.zoneMap.minx)
 
-                        eq.minx = t.x - ((tf.Width + xlabel) / m_ratio);
+                        eq.zoneMap.minx = t.x - ((tf.Width + xlabel) / m_ratio);
 
-                    else if (t.x > eq.maxx)
+                    else if (t.x > eq.zoneMap.maxx)
 
-                        eq.maxx = t.x;
+                        eq.zoneMap.maxx = t.x;
 
 
 
-                    if ((t.y + (t.offset * factor)) > eq.maxy)
+                    if ((t.y + (t.offset * factor)) > eq.zoneMap.maxy)
 
-                        eq.maxy = t.y + (t.offset * factor);
+                        eq.zoneMap.maxy = t.y + (t.offset * factor);
 
-                    else if ((t.y - ((tf.Height + ylabel) * factor)) < eq.miny)
+                    else if ((t.y - ((tf.Height + ylabel) * factor)) < eq.zoneMap.miny)
 
-                        eq.miny = t.y - ((tf.Height + ylabel) * factor);
+                        eq.zoneMap.miny = t.y - ((tf.Height + ylabel) * factor);
 
                 }
 
