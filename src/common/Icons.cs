@@ -24,11 +24,17 @@ namespace myseq
                     .FirstOrDefault(name => installed.Families.Any(family => family.Name == name));
         });
 
-        /// <summary>Gives a button or menu item its icon. Without the icon font, it keeps the picture it has.</summary>
+        /// <summary>
+        /// Gives a button or menu item its icon. Without the icon font, it keeps the picture it has, or shows its name.
+        /// </summary>
         public static void Set(ToolStripItem item, char icon)
         {
             if (font.Value == null)
+            {
+                if (item.Image == null)
+                    item.DisplayStyle = ToolStripItemDisplayStyle.Text;
                 return;
+            }
 
             item.ImageTransparentColor = Color.Empty; // the icon may contain the color that was transparent in the old one
             item.Image = Draw(icon, font.Value, ColorOf(icon));

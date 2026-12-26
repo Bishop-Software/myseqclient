@@ -2105,7 +2105,6 @@ namespace myseq
             //
             this.toolStripDepthFilterButton.CheckOnClick = true;
             this.toolStripDepthFilterButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripDepthFilterButton.Image = global::myseq.Properties.Resources.ShrinkSpaceHS;
             this.toolStripDepthFilterButton.ImageTransparentColor = System.Drawing.Color.White;
             this.toolStripDepthFilterButton.Name = "toolStripDepthFilterButton";
             this.toolStripDepthFilterButton.Size = new System.Drawing.Size(23, 22);

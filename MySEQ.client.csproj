@@ -46,17 +46,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Update="properties\Resources.resx">
-      <!-- The code looks this name up. Without it, the name would follow the folder. -->
-      <LogicalName>myseq.Properties.Resources.resources</LogicalName>
-    </EmbeddedResource>
-    <!-- No Generator for Resources.resx: VS Code runs it by itself, and writes this file without the images. -->
-    <Compile Update="properties\Resources.Designer.cs">
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- Compare text by the rules of Windows, like .NET Framework did. -->
     <RuntimeHostConfigurationOption Include="System.Globalization.UseNls" Value="true" />
   </ItemGroup>
