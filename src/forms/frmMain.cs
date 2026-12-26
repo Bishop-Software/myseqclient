@@ -326,9 +326,10 @@ namespace myseq
             return File.Exists(file) ? file : name;
         }
 
-        private void frmMain_Closing(object sender, CancelEventArgs e) 
+        private void frmMain_Closing(object sender, CancelEventArgs e)
 
         {
+            eq.mobsTimers.SaveChanges();
 
             if (settings.SaveOnExit)
             {
@@ -550,7 +551,33 @@ namespace myseq
 
             settings.ColorTheme = theme;
             settings.SaveColorTheme(Path.Combine(prefsFolder, "settings.json"), OldPrefsFile("prefs.xml"));
-            MessageBox.Show(this, "The new colors are used the next time you start MySEQ.", "Color Theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (MessageBox.Show(this, "MySEQ has to restart to change the colors. Restart now?\n\nChoose No to use them the next time you start it.",
+                "Color Theme", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                CloseAndRestart();
+        }
+
+        /// <summary>What to start the client with again after it closes, or null to only close it.</summary>
+        public string[] RestartArguments { get; private set; }
+
+        public void CloseAndRestart()
+        {
+            RestartArguments = connection == ConnectionState.Stopped ? new string[0] : Program.ConnectArguments(settings.CurrentIPAddress);
+            StopListening();
+            Close();
+        }
+
+        /// <summary>Connects to a server in the menu, unless the client is already connecting to it.</summary>
+        public void ConnectTo(int server)
+        {
+            if (connection != ConnectionState.Stopped)
+            {
+                if (settings.CurrentIPAddress == server)
+                    return;
+                StopListening();
+            }
+            settings.CurrentIPAddress = server;
+            serverMenu.Update();
+            Connect(false);
         }
 
         /// <summary>Makes the toolbar and menu images and the boxes in the status bar larger. Windows Forms does the rest.</summary>

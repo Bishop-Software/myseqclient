@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -108,6 +110,39 @@ namespace MySEQ.Tests
                 map.lblMobInfo.BackColor = Color.FromArgb(50, 50, 50);
                 Assert.That(map.lblMobInfo.ForeColor, Is.EqualTo(Color.White));
             }
+        }
+
+        [TestCase("--server=3", 3)]
+        [TestCase("--server=0", null)]
+        [TestCase("--server=6", null)]
+        [TestCase("--server=x", null)]
+        [TestCase("something", null)]
+        public void Only_a_server_from_the_menu_is_connected_to(string argument, int? server) =>
+            Assert.That(Program.ServerToConnect(new[] { "other", argument }), Is.EqualTo(server));
+
+        [Test]
+        public void Restarting_saves_the_layout_and_the_timers()
+        {
+            Settings.Instance.SaveOnExit = true;
+            Settings.Instance.saveSpawnTimers = true;
+            using (var main = Start(ColorTheme.Light))
+            {
+                main.Show();
+                Assert.That(main.RestartArguments, Is.Null);
+                var eq = (EQData)typeof(frmMain).GetField("eq", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(main);
+                eq.zoneMap.shortname = "testzone";
+                eq.mobsTimers.EnterMap(new EQMap { eq = eq });
+                var mob = new SPAWNINFO { Name = "a_rat00", X = 10, Y = 20, Level = 5, Race = 36, Type = 1 };
+                eq.mobsTimers.GetRespawned().Add("rat", new SPAWNTIMER(mob, DateTime.Now) { zone = "testzone", SpawnTimer = 60 });
+                Settings.Instance.TimerDir = prefs.Path;
+                eq.mobsTimers.MustSave = true; // set when a timer changes
+
+                main.CloseAndRestart();
+                Assert.That(main.RestartArguments, Is.Empty, "it was not connected, so it does not connect again");
+            }
+            Assert.That(File.Exists(prefs.File("settings.json")), Is.True);
+            Assert.That(File.Exists(prefs.File("positions.xml")), Is.True);
+            Assert.That(File.Exists(prefs.File("spawns-testzone.txt")), Is.True);
         }
 
         [DllImport("user32.dll")]
