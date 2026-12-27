@@ -19,6 +19,8 @@ using System.Diagnostics;
 
 using System.Text;
 
+using System.Threading.Tasks;
+
 using System.Windows.Forms;
 
 using System.ComponentModel;
@@ -318,6 +320,29 @@ namespace myseq
             if (settings.AutoConnect)
                 Connect(false);
 
+        }
+
+        /// <summary>Adds a link to the main menu when there is a newer version. The window can be used in the meantime.</summary>
+        /// <param name="latestRelease">Where to ask for the latest release. Tests use a server of their own.</param>
+        public async Task LookForUpdate(Uri latestRelease)
+        {
+            if (!settings.CheckForUpdates)
+                return;
+
+            // On another thread, because looking up the proxy can take a while
+            System.Version current = typeof(frmMain).Assembly.GetName().Version;
+            string newer = await Task.Run(() => UpdateCheck.FindNewer(latestRelease, current));
+            if (newer == null || IsDisposed)
+                return;
+
+            var link = new ToolStripMenuItem("Version " + newer + " is available")
+            {
+                Name = "mnuNewVersion",
+                ToolTipText = "Open the download page",
+            };
+            link.Click += (sender, e) => WebLink.Open(UpdateCheck.ReleasePage(newer));
+            mnuMainMenu.ShowItemToolTips = true;
+            mnuMainMenu.Items.Add(link);
         }
 
         /// <summary>The path of a settings file from before 3.0.0. Even older versions kept these next to the program.</summary>

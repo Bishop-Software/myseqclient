@@ -71,7 +71,8 @@ namespace MySEQ.Tests
 
             foreach (string[] check in new[]
             {
-                new[] { "chkSaveOnExit", "SaveOnExit" }, new[] { "chkPrefixAlerts", "PrefixStars" },
+                new[] { "chkSaveOnExit", "SaveOnExit" }, new[] { "chkCheckForUpdates", "CheckForUpdates" },
+                new[] { "chkPrefixAlerts", "PrefixStars" },
                 new[] { "chkAffixAlerts", "AffixStars" }, new[] { "chkCorpsesAlerts", "CorpseAlerts" },
                 new[] { "chkColorRangeCircle", "ColorRangeCircle" }, new[] { "chkDrawFoV", "DrawFoV" },
                 new[] { "chkShowZoneName", "ShowZoneName" }, new[] { "chkShowCharName", "ShowCharName" },

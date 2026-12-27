@@ -56,7 +56,8 @@ namespace myseq
         public readonly NumericUpDown spnUpdateDelay = Number(10, 1000), spnOverrideLevel = Number(-1, 255), spnLogLevel = Number(0, 100);
         public readonly TextBox txtWindowName = Box(300), txtSearchString = Box(300);
         public readonly CheckBox chkShowZoneName = Check("Show the zone name"), chkShowCharName = Check("Show the character name"),
-            chkSaveOnExit = Check("Save settings when MySEQ closes");
+            chkSaveOnExit = Check("Save settings when MySEQ closes"),
+            chkCheckForUpdates = Check("Look for a new version when MySEQ starts");
 
         // Map
         private readonly CheckBox chkMap = Check("Map"), chkText = Check("Zone labels"), chkGrid = Check("Grid lines"),
@@ -169,6 +170,7 @@ namespace myseq
             spnOverrideLevel.Value = settings.LevelOverride;
             spnUpdateDelay.Value = settings.UpdateDelay;
             chkSaveOnExit.Checked = settings.SaveOnExit;
+            chkCheckForUpdates.Checked = settings.CheckForUpdates;
             chkPrefixAlerts.Checked = settings.PrefixStars;
             chkAffixAlerts.Checked = settings.AffixStars;       // affix
             chkCorpsesAlerts.Checked = settings.CorpseAlerts;
@@ -278,6 +280,7 @@ namespace myseq
                 settings.Port = port;
             settings.LevelOverride = (int)spnOverrideLevel.Value;
             settings.SaveOnExit = chkSaveOnExit.Checked;
+            settings.CheckForUpdates = chkCheckForUpdates.Checked;
             settings.UpdateDelay = (int)spnUpdateDelay.Value;
             settings.CorpseAlerts = chkCorpsesAlerts.Checked;
             settings.BackColor = picMapBackgroundColor.BackColor;
@@ -374,7 +377,7 @@ namespace myseq
                     Caption("Your level for con colors (-1 is automatic)"), spnOverrideLevel,
                     Caption("Log level (0 is off, 1 is errors, 9 is everything)"), spnLogLevel,
                     Caption("Page for searches"), txtSearchString,
-                    chkSaveOnExit));
+                    chkSaveOnExit, chkCheckForUpdates));
 
             AddPage("Map",
                 Group("Show on the map", 3,
