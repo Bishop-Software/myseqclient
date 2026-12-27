@@ -56,8 +56,8 @@ Unknown54
 Unknown55
 Unknown56
 Unknown57
-Unknown58
-Unknown59
+Task Merchant
+PvP Merchant
 LDoN Recruiter
 LDoN Merchant
 LDoN Object
@@ -67,8 +67,9 @@ Unknown65
 Guild Banker
 DoN Merchant (Norrath's Keepers)
 DoN Merchant (Dark Reign)
-Unknown69
-Unknown70
+Fellowship Master
+Point Merchant
 Mercenary Liaison
-Unknown71
+Real Estate Merchant
 Loyalty Liaison
+Tribute Master

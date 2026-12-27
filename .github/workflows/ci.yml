@@ -77,7 +77,6 @@ jobs:
           NOTICE.txt
           licenses/WeifenLuo.WinFormsUI.Docking.txt
           maps/default.txt
-          cfg/BodyTypes.txt
           cfg/Classes.txt
           cfg/GroundItems.Ini
           cfg/RGB.txt
