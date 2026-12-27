@@ -19,6 +19,8 @@ You need 64-bit Windows 10 or 11 with the **.NET 11 Desktop Runtime (x64)**. Win
 
 The download has only a default map. Put your own zone maps in the `maps` folder, named `<zone>.txt`, with optional layers `<zone>_1.txt`, `<zone>_2.txt` and `<zone>_3.txt`.
 
+When it starts, the client asks GitHub whether there is a newer version. If there is, the main menu shows its version, with a link to the download page. The client does not download or install it, and sends nothing about you or your settings. To turn this off, clear **Look for a new version when MySEQ starts** under **File > Options**.
+
 ## Where files are kept
 
 Settings are in `%APPDATA%\MySEQ`.

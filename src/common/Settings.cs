@@ -378,6 +378,8 @@ namespace Structures
 
         private bool saveOnExit = true;
 
+        private bool checkForUpdates = true;
+
         private LogLevel maxLogLevel = LogLevel.DefaultMaxLevel;
 
         private Color selectedAddMapText = Color.White;
@@ -894,6 +896,8 @@ namespace Structures
         public string AlertPrefix {get{return mAlertPrefix;} set{mAlertPrefix = value;}}
 
         public bool SaveOnExit { get { return saveOnExit; } set { saveOnExit = value; } }
+
+        public bool CheckForUpdates { get { return checkForUpdates; } set { checkForUpdates = value; } }
 
         public bool ShowMenuBar { get { return showMenuBar; } set { showMenuBar = value; } }
 
