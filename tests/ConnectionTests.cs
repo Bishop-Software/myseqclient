@@ -133,5 +133,29 @@ namespace MySEQ.Tests
             Assert.That(Items, Is.Zero);
             Assert.That(comm.numPackets, Is.Zero);
         }
+
+        [Test]
+        public void Closing_the_window_while_data_waits_logs_no_error([Values] bool serverCloses)
+        {
+            using (var settings = new SettingsSnapshot())
+            using (var logs = new TempFolder())
+            {
+                Settings.Instance.LogDir = logs.Path;
+                LogLevel level = LogLib.maxLogLevel;
+                LogLib.maxLogLevel = LogLevel.Error;
+                if (serverCloses)
+                    server.Close();
+                else
+                    SendGroundItems(1, 5);
+                Thread.Sleep(300); // the socket now waits for the window
+                window.Dispose();
+                Thread.Sleep(300);
+
+                string log = string.Concat(System.IO.Directory.GetFiles(logs.Path).Select(System.IO.File.ReadAllText));
+                LogLib.maxLogLevel = level;
+                Assert.That(log, Does.Not.Contain("Error with"));
+                Assert.That(Items, Is.Zero);
+            }
+        }
     }
 }

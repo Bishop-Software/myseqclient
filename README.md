@@ -32,8 +32,18 @@ These folders are next to `client.exe` by default. You can change them under **F
 | `maps` | Zone maps |
 | `filters` | Alert lists, for all zones and for each zone |
 | `timers` | Saved spawn timers |
-| `cfg` | Zone, race, class and item names, and con levels |
+| `cfg` | Zone, race, class and item names |
 | `logs` | One log file per day |
+
+To use your own con colors, create `ConLevels.Ini` in the `cfg` folder. Levels that are not listed get the built-in colors.
+
+```ini
+[Con Levels]
+; Your level = highest gray / highest green / highest light blue
+80=59/64/75
+; Levels above you that are yellow
+0=3
+```
 
 ## Build
 

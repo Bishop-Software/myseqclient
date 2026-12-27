@@ -21,7 +21,7 @@ $files = [ordered]@{
     'licenses/WeifenLuo.WinFormsUI.Docking.txt' = Join-Path $PSScriptRoot 'licenses/WeifenLuo.WinFormsUI.Docking.txt'
     'maps/default.txt' = Join-Path $PSScriptRoot 'maps/default.txt'
 }
-foreach ($name in 'BodyTypes.txt', 'Classes.txt', 'ConLevels.Ini', 'GroundItems.Ini', 'RGB.txt', 'Races.txt', 'Zones.ini') {
+foreach ($name in 'BodyTypes.txt', 'Classes.txt', 'GroundItems.Ini', 'RGB.txt', 'Races.txt', 'Zones.ini') {
     $files["cfg/$name"] = Join-Path $PSScriptRoot "cfg/$name"
 }
 

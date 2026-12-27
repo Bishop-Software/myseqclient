@@ -106,12 +106,17 @@ namespace myseq
             if (!window.IsHandleCreated)
                 return;
 
-            window.Invoke((Action)(() =>
+            try
             {
-                // Ignore a connection that was closed or replaced while this was waiting.
-                if (pSocket == pSocketClient)
-                    action();
-            }));
+                window.Invoke((Action)(() =>
+                {
+                    // Ignore a connection that was closed or replaced while this was waiting.
+                    if (pSocket == pSocketClient)
+                        action();
+                }));
+            }
+            // The window closed while this was waiting, so nothing needs the data any more.
+            catch (Exception) when (window.Disposing || window.IsDisposed || !window.IsHandleCreated) { }
         }
 
         public void UpdateHidden()

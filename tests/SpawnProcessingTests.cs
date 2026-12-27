@@ -780,5 +780,40 @@ namespace MySEQ.Tests
             typeof(frmMain).GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(form, value);
 
         #endregion
+
+        private string ConColors(int level)
+        {
+            Settings.Instance.SoDCon = Settings.Instance.SoFCon = false;
+            Settings.Instance.DefaultCon = true;
+            Settings.Instance.LevelOverride = level;
+            eq.fillConColors(main);
+
+            // The last level below the player with each color, and the last yellow level
+            int Last(Color color) => Array.FindLastIndex(eq.conColors, b => b.Color == color);
+            return Last(Color.Gray) + "/" + Last(Color.Lime) + "/" + Last(Color.Aqua) + "/" + Last(Color.Blue) + "/" + Last(Color.Yellow);
+        }
+
+        [TestCase(25, "15/17/19/24/28")]
+        [TestCase(80, "58/63/74/79/83")]
+        [TestCase(100, "78/83/94/99/103")]
+        public void Con_colors_are_built_in_without_a_file(int level, string expected) =>
+            Assert.That(ConColors(level), Is.EqualTo(expected));
+
+        [TestCase(25, "15/17/19/24/28")]
+        [TestCase(80, "59/64/75/79/83")]
+        [TestCase(100, "78/83/94/99/103")]
+        public void The_con_color_file_is_used_only_for_the_levels_it_lists(int level, string expected)
+        {
+            folder.Write("ConLevels.Ini", "[Con Levels]", "20=12/14/15", "80=59/64/75");
+            Assert.That(ConColors(level), Is.EqualTo(expected));
+        }
+
+        [TestCase(25, "15/17/19/24/27")]
+        [TestCase(80, "59/64/75/79/82")]
+        public void The_yellow_range_in_the_file_is_used_for_every_level(int level, string expected)
+        {
+            folder.Write("ConLevels.Ini", "[Con Levels]", "0=2", "80=59/64/75");
+            Assert.That(ConColors(level), Is.EqualTo(expected));
+        }
     }
 }
