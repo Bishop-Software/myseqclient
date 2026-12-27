@@ -67,6 +67,10 @@ Build first, then run:
 dotnet test tests/bin/Debug/MySEQ.Tests.dll
 ```
 
+## Protocol
+
+The server's repository [describes what the client and the server send each other](https://github.com/Bishop-Software/myseqserver/blob/develop/docs/protocol.md).
+
 ## License
 
 GPL version 3 or later. See [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt). Licenses of third-party components are in [licenses](licenses).
