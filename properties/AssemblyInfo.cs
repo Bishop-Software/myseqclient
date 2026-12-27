@@ -55,7 +55,10 @@ using System.Runtime.Versioning;
 
 // by using the '*' as shown below:
 
-[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.0.0")]
+
+// The version in the file properties. Without it, Windows shows four parts there. Change both together.
+[assembly: AssemblyFileVersion("3.0.0")]
 
 //
 
