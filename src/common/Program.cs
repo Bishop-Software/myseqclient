@@ -70,7 +70,7 @@ namespace myseq
         public static Font DefaultFont => new Font("Segoe UI", 9f);
 
         /// <summary>
-        /// Whether this is the copy. AppDomain.FriendlyName does not tell: it is "MySEQ" whatever the file is called.
+        /// Whether this is the copy. AppDomain.FriendlyName does not tell: it is "client" whatever the file is called.
         /// </summary>
         public static bool IsCopy(string program) => program.EndsWith(".bin", StringComparison.Ordinal);
 

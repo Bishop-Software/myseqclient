@@ -1627,6 +1627,16 @@ namespace myseq
 
 
                 String ConColorsFile = Path.Combine(settings.CfgDir, "ConLevels.Ini");
+                string conLevels = "";
+                if (File.Exists(ConColorsFile))
+                {
+                    var ini = new IniFile(ConColorsFile);
+                    // The file does not list every level. The others get the built-in colors. Level 0 is the yellow range.
+                    if (level > 0)
+                        conLevels = ini.ReadValue("Con Levels", level.ToString(), "");
+                    if (int.TryParse(ini.ReadValue("Con Levels", "0", ""), out int yellow))
+                        yellowRange = yellow;
+                }
 
                 // If using SoD/Titanium Con Colors
 
@@ -1933,34 +1943,15 @@ namespace myseq
 
                 }
 
-                else if (File.Exists(ConColorsFile))
+                else if (conLevels != "")
                 {
-
-                    IniFile Ini = new IniFile(ConColorsFile);
-
-                    string sIniValue = "";
-
-                    sIniValue = Ini.ReadValue("Con Levels", level.ToString(), "0/0/0");
-
-                    string yellowLevels = "";
-
-                    yellowLevels = Ini.ReadValue("Con Levels", "0", "3");
-
-                    string[] ConLevels = sIniValue.Split('/');
-
-
-
-                    greyRange = Convert.ToInt32(ConLevels[0]) - level + 1;
-
-                    greenRange = Convert.ToInt32(ConLevels[1]) - level + 1;
-
-                    cyanRange = Convert.ToInt32(ConLevels[2]) - level + 1;
-
-                    yellowRange = Convert.ToInt32(yellowLevels);
-
+                    // The file has this level: Max Grey/Max Green/Min DkBlue
+                    string[] parts = conLevels.Split('/');
+                    greyRange = Convert.ToInt32(parts[0]) - level + 1;
+                    greenRange = Convert.ToInt32(parts[1]) - level + 1;
+                    cyanRange = Convert.ToInt32(parts[2]) - level + 1;
                 }
-
-                else if (settings.DefaultCon)
+                else
                 {
 
                     // Using Default Con Colors

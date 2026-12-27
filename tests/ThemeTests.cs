@@ -171,5 +171,37 @@ namespace MySEQ.Tests
                 Assert.That(main.mapPane.DockState, Is.EqualTo(DockState.Document));
             }
         }
+
+        [Test]
+        public void The_dark_close_button_is_only_on_tabs_that_can_be_closed()
+        {
+            using (var main = Start(ColorTheme.Dark))
+            {
+                main.Show();
+                Application.DoEvents();
+                Assert.That(CloseButtonPixels(main.mapPane.Pane), Is.Zero, "the map");
+
+                main.SpawnList.Show(main.mapPane.Pane, null);
+                main.SpawnList.Activate();
+                Application.DoEvents();
+                Assert.That(main.SpawnList.DockState, Is.EqualTo(DockState.Document));
+                Assert.That(CloseButtonPixels(main.mapPane.Pane), Is.Positive, "a list in the map area");
+
+                main.mapPane.Activate();
+                Application.DoEvents();
+                Assert.That(CloseButtonPixels(main.mapPane.Pane), Is.Zero, "the map again");
+            }
+        }
+
+        /// <summary>Draws the tabs, and counts what is visible in the picture that was used for the close button.</summary>
+        private static int CloseButtonPixels(DockPane pane)
+        {
+            Control strip = pane.Controls.OfType<DockPaneStripBase>().Single();
+            using (var picture = new Bitmap(strip.Width, strip.Height))
+                strip.DrawToBitmap(picture, strip.ClientRectangle);
+
+            var button = (Bitmap)pane.DockPanel.Theme.ImageService.TabActive_Close;
+            return Enumerable.Range(0, button.Width * button.Height).Count(i => button.GetPixel(i % button.Width, i / button.Width).A != 0);
+        }
     }
 }

@@ -93,7 +93,7 @@ Alligator
 Troll
 Ogre
 Dwarf
-Cazic Thule
+Cazic-Thule
 Cockatrice
 Daisy Man
 Vampire
@@ -117,7 +117,7 @@ Clam
 Seahorse
 Ghost
 Ghost
-Sabertooth
+Saber-toothed Cat
 Wolf
 Gorgon
 Dragon
@@ -152,14 +152,14 @@ Erollisi
 Tribunal
 Bertoxxulous
 Bristlebane
-Fay Drake
-Undead Sarnak
+Fae Drake
+Sarnak Skeleton
 Ratman
 Wyvern
 Wurm
 Devourer
 Iksar Golem
-Undead Iksar
+Iksar Skeleton
 Man-Eating Plant
 Raptor
 Sarnak Golem
@@ -203,7 +203,7 @@ Underbulk
 Grimling
 Worm
 Evan Test
-Shadel
+Khati Sha
 Owlbear
 Rhino Beetle
 Vampire
@@ -224,7 +224,7 @@ Zelniak
 Lightcrawler
 Shade
 Sunflower
-Sun Revenant
+Shadel
 Shrieker
 Galorian
 Netherbian
@@ -255,7 +255,7 @@ Diseased Fiend
 Solusek Ro Guard
 Bertoxxulous
 The Tribunal
-Terris Thule
+Terris-Thule
 Vegerog
 Crocodile
 Bat
@@ -332,7 +332,7 @@ Froglok
 Troll
 Troll
 Troll
-Ghost
+Troll Pirate Ghost
 Pirate
 Pirate
 Pirate
@@ -345,8 +345,8 @@ Frog
 Troll Zombie
 Luggald
 Luggald
-Luggalds
-Drogmore
+Luggald
+Drogmor
 Froglok Skeleton
 Undead Froglok
 Knight of Hate
@@ -354,8 +354,8 @@ Arcanist of Hate
 Veksar
 Veksar
 Veksar
-Chokadai
-Undead Chokadai
+Chokidai
+Undead Chokidai
 Undead Veksar
 Vampire
 Vampire
@@ -427,7 +427,7 @@ Crystal Shard
 Portal
 Coin Purse
 Rock Pile
-Murkglider Egg Sack
+Murkglider Egg Sac
 Drake
 Dervish
 Drake
@@ -447,7 +447,7 @@ Dragon Egg
 Dragon Statue
 Lava Rock
 Animated Statue
-Spider Egg Sack
+Spider Egg Sac
 Lava Spider
 Lava Spider Queen
 Dragon
@@ -509,7 +509,7 @@ Puffer Spore
 Stone Ring
 Root Tentacle
 Runic Symbol
-Saltpetter Bomb
+Saltpeter Bomb
 Floating Skull
 Spike Trap
 Totem
@@ -621,8 +621,8 @@ Stone Pylon
 Demon Vulture
 Wagon
 God of Discord
-Wrulon Mount
-Ogre NPC - Male
+Feran Mount
+Ogre NPC
 Sokokar Mount
 Giant (Rallosian mats)
 Sokokar (w saddle)
@@ -656,7 +656,7 @@ Spider Mount
 Bear Mount
 Rat Mount
 Sessiloid Mount
-Morell Thule
+Morell-Thule
 Marionette
 Book Dervish
 Topiary Lion
@@ -668,7 +668,7 @@ Gingerbread Man
 Royal Guard
 Rabbit
 Blind Dreamer
-Cazic Thule
+Cazic-Thule
 Topiary Lion Mount
 Rot Dog Mount
 Goral Mount
@@ -711,7 +711,7 @@ Skystrider
 Water Spout
 Aviak Pull Along
 Gelatinous Cube
-Cat
+Dog
 Elk Head
 Holgresh
 Beetle
@@ -723,4 +723,286 @@ Carrier Hand
 Akheva
 Servant of Shadow
 Luclin
-
+Xaric the Unspoken
+Dervish
+Dervish
+Luclin
+Luclin
+Orb
+Luclin
+Pegasus
+Gehein
+Tirun
+Orafik
+Skirth
+Xulous
+Fear Crystal
+Fear Embryo
+Golem
+Bixie
+Butterfly
+Ursarachnid
+Gargoyle
+Molerat
+Bone Golem
+Palisade
+Honey Pot
+Plant Part
+Lendiniara
+Dragonfly Mount
+Ruishi Mount
+Komodo Dragon Mount
+Raptor Mount
+Clockwork Protector
+Clockwork Soldier
+Reindeer Mount
+Clockwork Spider
+Clockwork Copter
+Book Minion
+Broom Minion
+Clockwork Worker
+Clockwork Gnome
+Clockwork Menace
+Clockwork Bomb
+Stone Worker
+Imp
+Skeleton
+Siren
+Shissar
+Tyrannosaur
+Book Minion
+Broom Minion
+Ankylosaurus
+Fire Elf
+Fire Elf Royal
+Triceratops
+Angler Serpent
+Skeleton
+Wolf
+Worg
+Skeleton
+Treant
+Naga
+Lizardman
+Cultist
+Clockwork Boss
+Crab
+Octopus
+Elemental
+Avian
+Parrot
+Chest
+Prowler Mount
+Wyvern Mount
+Ancient Wolf
+Ancient Spirit Wolf
+Ancient Chokidai
+Chokidai
+Wolf
+Spirit Wolf
+Ancient Skeleton
+Skeleton
+Ancient Elemental
+Ancient Tiger
+Ancient Animated Armor
+Golem
+Aneuk
+Chest
+Dinosaur
+Giant
+Goblin
+Wasp
+Scorpikis
+Rhinoceros
+Rhinoceros
+Succulent
+Cockatrice
+Devourer
+Iksar Skeleton
+Dervish
+Saber-toothed Cat
+Anashti Sul
+Anashti Sul
+Cat
+Wolf
+Quellious
+Void Hulk
+Valkyrie
+Monkey
+Zombie
+Giant Zombie
+Stitched Zombie
+Royal Mummy
+Pridewing Mount
+Direhound Mount
+Gnoll Pup
+Dragon
+Trakanon
+20th Anniversary Cake
+Sarnak Skeleton
+Yeti
+Drolvarg
+Atrebe
+Cat
+Sarnak
+Dragon
+Venril Sathir
+Fae Drake
+Horse
+Dragon
+Dragon
+Chokidai Mount
+Cockatrice Mount
+Earth Elemental
+Air Elemental
+Water Elemental
+Fire Elemental
+Bear Mount
+Djinn
+Snail Mount
+Djinn
+Elemental
+Snail
+Nilborien
+Rallos Zek
+Vampire
+Giant
+Hag
+Walrus
+Ulthork
+Rabbit
+Zombie
+Griffin
+Griffin Mount
+Tserrina Syl`Tor
+Tserrina Syl`Tor
+Mermaid
+Dragon
+Zlandicar
+Leech
+Othmir
+Shark
+Jaled Dar
+Rabbit Mount
+Dragon
+Dragon
+Primal Vampire
+Blood Beast
+Tekuel
+Tegi
+Netherbian
+Zelniak
+Zelniak
+Shade
+Goranga
+Owlbear
+Owlbear Mount
+Blood Tick
+Blood Bag
+Stonegrabber
+Riding Dog
+Boar Mount
+Fungal Fiend
+Grimling
+Rockhopper
+Shik'Nar
+Shrieker
+Underbulk
+Sonic Wolf
+Sonic Wolf Mount
+Shik'Nar Mount
+Rakshasa
+Gumdrop
+Fish
+Turtle
+Bear
+Stitchwork Lion
+Fungus Man
+Duck
+Squirrel Mount
+Kerran
+Phoenix Mount
+Hotariton
+Skunk
+Chest
+Hotaria Fly Swarm
+Hotaria Fly
+Badger
+Chicken
+Pack Pony
+Deer
+Druzzil Ro
+Fox
+Red Panda
+Candlefolk
+Candlefolk
+Sheep
+Ogre NPC Rallosian
+Goblin
+Leviathan Water Revealer
+Candlemaster
+Candlemaster
+Outer Brood Dragon - Gold
+Scalewrought Monitor
+Hippocampus
+Scalewrought Flyer
+Scalewrought Manipulator
+Scalewrought Ground Attacker
+Leviathan
+Leviathan Transport
+Leviathan Mount
+Scalewrought Mount
+Otter Mount
+Web Tendon
+Long Tendon
+Polyp
+Bovoch
+Echo of Hate
+Spitetangle
+Giant Bee Mount
+Giant Bee
+Forest Golem
+Waxwork Abolishion
+Scrykin
+Beaster Egg
+Cloth Butterfly
+Clocktapus
+Painted Jellyfish
+Teir Haeth
+Skeleton of Skylance
+Galasaur
+Solusek Ro Guard
+Painted Vulture
+Magic Storm
+Tunare
+Innoruuk
+Mithaniel Marr
+Solusek Ro
+Goblin
+Goblin
+Firiona Vie
+Penguin
+Penguin
+Sabretooth
+Sabretooth
+Cloud
+Erollisi Marr
+Amalgamation
+Xev Bristlebane
+Vazaelle Kaleine
+Vazaelle Kaleine
+Goose
+Goose Mount
+Dervish Mount
+Tholuxe Paells
+Torvonnilous
+Seagul
+Stork
+Mirror
+Lucksworn
+Dryad
+Man Eating Plant
+Erollisi Marr
+1005: Unknown
+Gold Construct
+Hippopode

@@ -56,7 +56,10 @@ namespace myseq
 
         SET_PROCESSINFO = 0x00000040,
 
-        WORLD = 0x00000080
+        WORLD = 0x00000080,
+
+        /// <summary>The server only answers this when it is sent on its own.</summary>
+        PROTOCOL_VERSION = 0x00000100
 
     }
 
@@ -65,6 +68,12 @@ namespace myseq
     public class EQCommunications
 
     {
+
+        /// <summary>
+        /// The version of the record format that this client reads. The server's docs/protocol.md
+        /// describes it: https://github.com/Bishop-Software/myseqserver/blob/develop/docs/protocol.md
+        /// </summary>
+        public const uint ProtocolVersion = 1;
 
         // Variables to store any incomplete packets till the next chunk arrives.
 
@@ -106,12 +115,17 @@ namespace myseq
             if (!window.IsHandleCreated)
                 return;
 
-            window.Invoke((Action)(() =>
+            try
             {
-                // Ignore a connection that was closed or replaced while this was waiting.
-                if (pSocket == pSocketClient)
-                    action();
-            }));
+                window.Invoke((Action)(() =>
+                {
+                    // Ignore a connection that was closed or replaced while this was waiting.
+                    if (pSocket == pSocketClient)
+                        action();
+                }));
+            }
+            // The window closed while this was waiting, so nothing needs the data any more.
+            catch (Exception) when (window.Disposing || window.IsDisposed || !window.IsHandleCreated) { }
         }
 
         public void UpdateHidden()
@@ -199,7 +213,15 @@ namespace myseq
 
             if (error == null)
             {
-                try { socket.Receive(); }
+                try
+                {
+                    socket.Receive();
+
+                    // Tick waits for the reply before it asks for anything else. Servers up to
+                    // 3.1.0 reply without a version, and use version 1.
+                    RequestPending = true;
+                    SendData(BitConverter.GetBytes((int)RequestType.PROTOCOL_VERSION));
+                }
                 catch (Exception ex) { error = ex.Message; }
             }
 
@@ -211,6 +233,29 @@ namespace myseq
             }
 
             done(error);
+        }
+
+        /// <summary>Disconnects from a server with another record format, and says what to update.</summary>
+        private void CheckVersion(uint version)
+        {
+            if (version == ProtocolVersion)
+                return;
+
+            bool newer = version > ProtocolVersion;
+            string message = "This server is " + (newer ? "newer" : "older") + " than your client, and they do not work together.\r\n\r\nUpdate the "
+                + (newer ? "client" : "server") + ": https://github.com/Bishop-Software/" + (newer ? "myseqclient" : "myseqserver") + "/releases";
+            LogLib.WriteLine("The server uses protocol version " + version + " and this client uses " + ProtocolVersion + ".");
+
+            // Not now, because the socket still reads on after this reply
+            CSocketClient socket = pSocketClient;
+            window.BeginInvoke((Action)(() =>
+            {
+                if (socket != pSocketClient)
+                    return;
+
+                f1.StopListening();
+                MessageBox.Show(f1, message, "Server Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }));
         }
 
 
@@ -536,7 +581,10 @@ namespace myseq
 
                         
 
-                        f1.ProcessPacket(si, update_hidden);
+                        if (si.flags == SPAWNINFO.PacketType.Version)
+                            CheckVersion(si.SpawnID);
+                        else
+                            f1.ProcessPacket(si, update_hidden);
 
 
 

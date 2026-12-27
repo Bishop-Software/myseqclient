@@ -17,7 +17,7 @@ using System.Runtime.Versioning;
 
 //
 
-[assembly: AssemblyTitle("")]
+[assembly: AssemblyTitle("MySEQ client")]
 
 [assembly: AssemblyDescription("")]
 
@@ -25,7 +25,7 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyCompany("")]
 
-[assembly: AssemblyProduct("")]
+[assembly: AssemblyProduct("MySEQ")]
 
 [assembly: AssemblyCopyright("")]
 
@@ -55,7 +55,10 @@ using System.Runtime.Versioning;
 
 // by using the '*' as shown below:
 
-[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0")]
+
+// The version in the file properties. Without it, Windows shows four parts there. Change both together.
+[assembly: AssemblyFileVersion("3.1.0")]
 
 //
 

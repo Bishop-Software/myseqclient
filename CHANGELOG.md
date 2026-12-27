@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.1.0
+
+27 December 2026
+
+The program has a shorter name, checks that it matches the server, and knows many more races and items.
+
+### Before you upgrade
+
+- You still need 64-bit Windows 10 or 11 and the **.NET 11 Desktop Runtime (x64)**. If version 3.0.0 works, you have it. Otherwise, [download it from Microsoft](https://aka.ms/dotnet/11.0/windowsdesktop-runtime-win-x64.exe) and install it once.
+- Close MySEQ, then extract the zip over your old folder. If you have edited files in the `cfg` folder, copy them somewhere else first, because the zip replaces them. Your settings, filters, timers and own maps are kept.
+- `MySEQ.exe` is now `client.exe`. Delete `MySEQ.exe` and change your shortcuts, because the old program would start the old version.
+- You can delete `cfg/BodyTypes.txt`, and `cfg/ConLevels.Ini` if you never edited it. The download no longer contains them.
+- If your version is older than 3.0.0, read the notes for 3.0.0 too.
+
+### New
+
+- MySEQ checks that the server uses the same data format when it connects. If not, it tells you whether to update the client or the server. Older servers still work.
+- `Races.txt` now has the names of all races in the game. 282 are new and 21 are corrected.
+- 17 more ground items and 6 more kinds of NPC, such as Task Merchant, have names.
+- The About window and the log now call the program MySEQ Client.
+
+### Fixed
+
+- With a `ConLevels.Ini`, mobs no longer all turn blue at levels that the file does not list. Those levels get the built-in colors.
+- Closing MySEQ while it is connected no longer writes errors to the log.
+- The map's tab no longer has a × in the dark theme.
+- The names of Neriak - Fourth Gate, Bixie Warfront and The Vortex are corrected.
+
 ## 3.0.0
 
 26 December 2026

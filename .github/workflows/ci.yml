@@ -44,7 +44,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-build
-          path: bin/Publish/MySEQ.exe
+          path: bin/Publish/client.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -72,14 +72,12 @@ jobs:
           set -euo pipefail
           unzip -tq releases/myseq.client.0.0.0-ci.zip
           diff <(unzip -Z1 releases/myseq.client.0.0.0-ci.zip | LC_ALL=C sort) <(LC_ALL=C sort <<'EOF'
-          MySEQ.exe
+          client.exe
           LICENSE.txt
           NOTICE.txt
           licenses/WeifenLuo.WinFormsUI.Docking.txt
           maps/default.txt
-          cfg/BodyTypes.txt
           cfg/Classes.txt
-          cfg/ConLevels.Ini
           cfg/GroundItems.Ini
           cfg/RGB.txt
           cfg/Races.txt
