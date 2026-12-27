@@ -815,5 +815,20 @@ namespace MySEQ.Tests
             folder.Write("ConLevels.Ini", "[Con Levels]", "0=2", "80=59/64/75");
             Assert.That(ConColors(level), Is.EqualTo(expected));
         }
+
+        [TestCase(1, "Human")]
+        [TestCase(127, "Invisible Man")]
+        [TestCase(1006, "Gold Construct")] // after 1005, which the game does not have
+        [TestCase(1007, "Hippopode")]
+        [TestCase(1008, "1008: Unknown")]
+        [TestCase(2250, "Interactive Object")]
+        public void The_line_number_in_the_races_file_is_the_race_number(int race, string expected)
+        {
+            Settings.Instance.CfgDir = System.IO.Path.Combine(SourceFolder(), "..", "cfg");
+            eq.InitLookups();
+            Assert.That(eq.raceNumtoString(race), Is.EqualTo(expected));
+        }
+
+        private static string SourceFolder([CallerFilePath] string file = null) => System.IO.Path.GetDirectoryName(file);
     }
 }
