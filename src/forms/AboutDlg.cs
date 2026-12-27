@@ -96,7 +96,7 @@ namespace myseq {
             this.lblInfo1.Name = "lblInfo1";
             this.lblInfo1.Size = new System.Drawing.Size(168, 18);
             this.lblInfo1.TabIndex = 0;
-            this.lblInfo1.Text = "MySEQ Open";
+            this.lblInfo1.Text = "MySEQ Client";
             this.lblInfo1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblInfo1.Click += new System.EventHandler(this.lblInfo1_Click);
             // 
@@ -224,7 +224,7 @@ namespace myseq {
             this.Name = "AboutDlg";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "About MySEQ Open";
+            this.Text = "About MySEQ Client";
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
