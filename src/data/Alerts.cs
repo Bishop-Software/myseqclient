@@ -5,7 +5,6 @@ using System.Net.Mail;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
-using Discord.Webhook;
 using SpeechLib;
 using Structures;
 
@@ -16,9 +15,13 @@ namespace myseq
     {
         private readonly Settings settings;
 
-        public Alerts(Settings settings)
+        private readonly DiscordQueue discord;
+
+        /// <param name="discord">Sends the Discord messages. Tests use one that sends nothing.</param>
+        public Alerts(Settings settings, DiscordQueue discord = null)
         {
             this.settings = settings;
+            this.discord = discord ?? new DiscordQueue(DiscordQueue.SendToWebhook, TimeSpan.FromSeconds(3));
         }
 
         [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
@@ -41,7 +44,6 @@ namespace myseq
         private string AlertPrefix = "";
 
         private bool playAlerts = false;
-        private string messagecontent = "";
         private static string sndFile;
 
         public void LoadSpawnInfo()
@@ -157,7 +159,7 @@ namespace myseq
                 if (FindMatches(filters.alert, matchmobname, settings.NoneOnAlert,
                     settings.TalkOnAlert, "Rare Mob",
                     settings.PlayOnAlert, settings.AlertAudioFile,
-                    settings.BeepOnAlert, MatchFullTextA, DiscordOnMatch: settings.DiscordAlerts, FullName: fullmobname))
+                    settings.BeepOnAlert, MatchFullTextA, FullName: fullmobname))
                 {
                     alert = true;
                     si.isAlert = true;
@@ -170,7 +172,7 @@ namespace myseq
                 if (FindMatches(filters.globalAlert, matchmobname, settings.NoneOnAlert,
                     settings.TalkOnAlert, "Rare Mob",
                     settings.PlayOnAlert, settings.AlertAudioFile,
-                    settings.BeepOnAlert, MatchFullTextA, DiscordOnMatch: settings.DiscordAlerts, FullName: fullmobname))
+                    settings.BeepOnAlert, MatchFullTextA, FullName: fullmobname))
                 {
                     alert = true;
                     si.isAlert = true;
@@ -179,6 +181,8 @@ namespace myseq
                     if (AffixStars)
                         mobnameWithInfo += " " + AlertPrefix;
                 }
+            // Email alerts mark the spawn as rare too, but do not go to Discord
+            bool isRare = si.isAlert;
             // [Email]
             if (filters.emailAlert.Count > 0 && !si.isCorpse)
             {
@@ -222,6 +226,12 @@ namespace myseq
                     if (AffixStars)
                         mobnameWithInfo += " " + HuntPrefix;
                 }
+
+            // One message for each spawn, whether or not its alerts have a sound
+            if (playAlerts && settings.DiscordAlerts &&
+                (si.isHunt && settings.DiscordOnHunt || si.isCaution && settings.DiscordOnCaution ||
+                si.isDanger && settings.DiscordOnDanger || isRare && settings.DiscordOnAlert))
+                discord.Add(FixMobNameToSpeak(matchmobname) + " Spawned at " + DateTime.Now.ToShortTimeString() + " " + DateTime.Now.ToShortDateString());
 
             return alert;
         }
@@ -313,7 +323,7 @@ namespace myseq
 
         private bool FindMatches(ArrayList exps, string mobname, bool NoneOnMatch,
              bool TalkOnMatch, string TalkDescr, bool PlayOnMatch, String AudioFile,
-             bool BeepOnMatch, bool MatchFullText, bool EmailOnMatch = false, bool DiscordOnMatch = false, string FullName = null)
+             bool BeepOnMatch, bool MatchFullText, bool EmailOnMatch = false, string FullName = null)
         {
             string t = mobname;
             bool alert = false;
@@ -354,15 +364,6 @@ namespace myseq
                             else if (BeepOnMatch)
                             {
                                 ThreadPool.QueueUserWorkItem(_ => Beep(300, 100)); // waits until the beep ends
-                            }
-                            if (DiscordOnMatch)
-                            {
-                                messagecontent = FixMobNameToSpeak(t) + " Spawned at " + DateTime.Now.ToShortTimeString() + " " + DateTime.Now.ToShortDateString();
-                                DiscordMessage D = new DiscordMessage();
-                                D.messageContent = messagecontent;
-                                ThreadStart discordDelegate = new ThreadStart(D.Discord_Message);
-                                Thread discordThread = new Thread(discordDelegate);
-                                discordThread.Start();
                             }
                             if (EmailOnMatch)
                             {
@@ -517,23 +518,6 @@ namespace myseq
         private static void PlaySnd()
         {
             PlaySound(sndFile, IntPtr.Zero, 0);
-        }
-    }
-
-    public class DiscordMessage
-    {
-        public string messageContent;
-        public void Discord_Message()
-        {
-            // This runs on its own thread, where an uncaught exception would end the app.
-            try
-            {
-                using (var client = new DiscordWebhookClient(DiscordSettings.Instance.DiscordWebhookUrl))
-                {
-                    client.SendMessageAsync(text: messageContent).GetAwaiter().GetResult();
-                }
-            }
-            catch (Exception ex) { LogLib.WriteLine("Error sending Discord alert: ", ex); }
         }
     }
 

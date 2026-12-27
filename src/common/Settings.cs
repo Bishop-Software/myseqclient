@@ -604,6 +604,15 @@ namespace Structures
 
         private bool discordAlerts = false;
 
+        // Which alerts go to Discord while discordAlerts is on
+        private bool discordOnHunt = false;
+
+        private bool discordOnCaution = false;
+
+        private bool discordOnDanger = false;
+
+        private bool discordOnAlert = true;
+
         // new filters stuff
 
 
@@ -836,6 +845,14 @@ namespace Structures
         public bool EmailAlerts { get { return emailAlerts; } set { emailAlerts = value; } }
 
         public bool DiscordAlerts { get { return discordAlerts; } set { discordAlerts = value; } }
+
+        public bool DiscordOnHunt { get { return discordOnHunt; } set { discordOnHunt = value; } }
+
+        public bool DiscordOnCaution { get { return discordOnCaution; } set { discordOnCaution = value; } }
+
+        public bool DiscordOnDanger { get { return discordOnDanger; } set { discordOnDanger = value; } }
+
+        public bool DiscordOnAlert { get { return discordOnAlert; } set { discordOnAlert = value; } }
 
         public string HuntAudioFile {get{return mHuntAudioFile;} set{mHuntAudioFile = value;}}
 

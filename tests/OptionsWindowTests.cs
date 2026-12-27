@@ -62,6 +62,7 @@ namespace MySEQ.Tests
             {
                 Add($"txt{type[0]}Prefix", type[0] + "Prefix", "a" + type[1], "b" + type[1]);
                 Add($"txt{type[0]}AudioFile", type[0] + "AudioFile", type[0] + "1.wav", type[0] + "2.wav");
+                Add($"chk{type[0]}Discord", "DiscordOn" + type[0], false, true);
                 Add($"chk{type[0]}MatchFull", "MatchFullText" + type[1], false, true);
                 Add($"opt{type[0]}None", "NoneOn" + type[0], false, true);
                 Add($"opt{type[0]}Beep", "BeepOn" + type[0], false, true);
