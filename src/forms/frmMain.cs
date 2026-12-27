@@ -1573,6 +1573,26 @@ namespace myseq
 
         }
 
+        private void mnuAlertFilters_Click(object sender, EventArgs e)
+        {
+            using (FilterWindow window = CreateFilterWindow())
+            {
+                window.TopMost = TopMost;
+                window.ShowDialog(this);
+            }
+        }
+
+        public FilterWindow CreateFilterWindow()
+        {
+            bool hasZone = !curZone.Equals("map_pane", StringComparison.OrdinalIgnoreCase);
+            // Without a zone, no filters are loaded yet
+            return new FilterWindow(filters, hasZone ? curZone : null, () =>
+            {
+                if (!curZone.Equals("map_pane", StringComparison.OrdinalIgnoreCase))
+                    reloadAlertFiles();
+            });
+        }
+
         private void mnuGlobalAlerts_Click(object sender, System.EventArgs e) 
 
         {
