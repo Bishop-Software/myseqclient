@@ -105,6 +105,8 @@ namespace Structures
 
             World = 8,
 
+            Version = 9,
+
             Player = 253
 
         }

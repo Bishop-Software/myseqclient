@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using myseq;
@@ -29,6 +30,7 @@ namespace MySEQ.Tests
         private TcpClient connection;
         private System.Windows.Forms.Timer closeMessages;
         private int messages;
+        private string messageText;
 
         [SetUp]
         public void SetUp()
@@ -312,6 +314,7 @@ namespace MySEQ.Tests
                 // The connection ends between the two messages that switch the character.
                 Click("toolStripStartStop");
                 Assert.That(ConnectedTo(), Is.EqualTo(First));
+                AnswerVersion(1);
                 typeof(EQCommunications).GetField("mbGetProcessInfo", Any).SetValue(Comm, false);
                 Comm.SwitchCharacter(new ProcessInfo(77, "Toon"));
                 Comm.Tick();
@@ -324,14 +327,85 @@ namespace MySEQ.Tests
 
             Click("toolStripStartStop");
             Assert.That(ConnectedTo(), Is.EqualTo(First));
+            AnswerVersion(1);
             Comm.Tick();
 
-            var request = new byte[4];
-            connection.ReceiveTimeout = 3000;
-            Assert.That(connection.GetStream().Read(request, 0, 4), Is.EqualTo(4));
-            Assert.That(BitConverter.ToInt32(request, 0) & (int)RequestType.GET_PROCESSINFO, Is.Not.Zero, "asks for the characters");
+            Assert.That(ReadRequest() & (int)RequestType.GET_PROCESSINFO, Is.Not.Zero, "asks for the characters");
             Assert.That(Comm.CanSwitchChars(), Is.True);
         }
+
+        #region Protocol version
+
+        [TestCase(1u, 9, TestName = "A_server_with_the_same_version_is_asked_for_the_game")]
+        [TestCase(null, 0, TestName = "An_old_server_that_sends_no_records_is_asked_for_the_game")]
+        [TestCase(0u, 6, TestName = "An_old_server_without_a_game_is_asked_for_the_game")]
+        public void Works_with(uint? id, int type)
+        {
+            Start();
+            Click("toolStripStartStop");
+            Assert.That(ConnectedTo(), Is.EqualTo(First));
+
+            Comm.Tick();
+            Assert.That(ReadRequest(), Is.EqualTo((int)RequestType.PROTOCOL_VERSION));
+            Assert.That(connection.Available, Is.Zero, "waits for the version first");
+
+            Reply(id, type);
+            Assert.That(Pump(() => !Comm.RequestPending), Is.True);
+            Comm.Tick();
+
+            Assert.That(ReadRequest() & (int)RequestType.MOBS, Is.Not.Zero);
+            AssertShows(true, First);
+            Assert.That(messages, Is.Zero);
+        }
+
+        [TestCase(2u, "Update the client: https://github.com/Bishop-Software/myseqclient/releases")]
+        [TestCase(0u, "Update the server: https://github.com/Bishop-Software/myseqserver/releases")]
+        public void Another_version_disconnects_and_says_what_to_update(uint version, string advice)
+        {
+            Start();
+            Click("toolStripStartStop");
+            Assert.That(ConnectedTo(), Is.EqualTo(First));
+
+            Assert.That(ReadRequest(), Is.EqualTo((int)RequestType.PROTOCOL_VERSION));
+            Reply(version, 9);
+
+            Assert.That(Pump(() => messages > 0), Is.True);
+            Assert.That(messageText, Does.Contain(advice));
+            AssertShows(false, "");
+            Assert.That(Pump(() => connection.Client.Poll(0, SelectMode.SelectRead)), Is.True, "the server sees it close");
+            Assert.That(connection.Available, Is.Zero, "asked for nothing else");
+            Assert.That(messages, Is.EqualTo(1));
+        }
+
+        private int ReadRequest()
+        {
+            var request = new byte[4];
+            connection.ReceiveTimeout = 3000;
+            connection.GetStream().ReadExactly(request, 0, 4);
+            return BitConverter.ToInt32(request, 0);
+        }
+
+        /// <summary>Sends one record, or an empty reply without an ID.</summary>
+        private void Reply(uint? id, int type)
+        {
+            var reply = new byte[id == null ? 4 : 104];
+            if (id != null)
+            {
+                BitConverter.GetBytes(1).CopyTo(reply, 0);
+                BitConverter.GetBytes(id.Value).CopyTo(reply, 4 + 50);
+                BitConverter.GetBytes(type).CopyTo(reply, 4 + 96);
+            }
+            connection.GetStream().Write(reply, 0, reply.Length);
+        }
+
+        private void AnswerVersion(uint version)
+        {
+            Assert.That(ReadRequest(), Is.EqualTo((int)RequestType.PROTOCOL_VERSION));
+            Reply(version, 9);
+            Assert.That(Pump(() => !Comm.RequestPending), Is.True);
+        }
+
+        #endregion
 
         #region Helpers
 
@@ -339,6 +413,9 @@ namespace MySEQ.Tests
 
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetDlgItemText(IntPtr window, int item, StringBuilder text, int size);
 
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -368,6 +445,9 @@ namespace MySEQ.Tests
                 if (message == IntPtr.Zero || !IsOurs(message))
                     return;
                 messages++;
+                var text = new StringBuilder(500);
+                GetDlgItemText(message, 0xFFFF, text, text.Capacity);
+                messageText = text.ToString();
                 SendMessage(message, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
             };
             closeMessages.Start();
