@@ -218,7 +218,7 @@ namespace myseq
 
             LoadPrefs();
 
-            LogLib.WriteLine("MySEQ Open Version: " + Version, LogLevel.Info);
+            LogLib.WriteLine("MySEQ Client Version: " + Version, LogLevel.Info);
             
             LogLib.WriteLine("Loaded settings", LogLevel.Info);
 
