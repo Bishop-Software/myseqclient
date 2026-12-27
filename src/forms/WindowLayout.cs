@@ -29,6 +29,7 @@ namespace myseq
             {
                 var dark = new VS2015DarkTheme();
                 dark.Skin.AutoHideStripSkin.TextFont = dark.Skin.DockPaneStripSkin.TextFont = Program.DefaultFont;
+                dark.Extender.DockPaneStripFactory = new DarkTabStrips(dark.Extender.DockPaneStripFactory, dark.ImageService);
                 return dark;
             }
 
