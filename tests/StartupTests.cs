@@ -283,25 +283,25 @@ namespace MySEQ.Tests
         [Test]
         public void Program_runs_as_a_randomly_named_copy()
         {
-            folder.Write("MySEQ.exe", "the program");
+            folder.Write("client.exe", "the program");
             folder.Write("Old1.bin", "an old copy");
             string running = folder.Write("Old2.bin", "a copy that is still running");
             string first, second;
             using (File.OpenRead(running))
             {
-                first = Program.CreateCopy(folder.Path, "MySEQ.exe");
+                first = Program.CreateCopy(folder.Path, "client.exe");
                 Assert.That(Directory.GetFiles(folder.Path, "*.bin"), Is.EquivalentTo(new[] { running, first }));
                 Thread.Sleep(50); // the names depend on the time
-                second = Program.CreateCopy(folder.Path, "MySEQ.exe");
+                second = Program.CreateCopy(folder.Path, "client.exe");
             }
 
             Assert.That(Path.GetFileName(first), Does.Match("^[a-zA-Z0-9]{4,15}[.]bin$"));
             Assert.That(second, Is.Not.EqualTo(first));
-            Assert.That(File.ReadAllText(second), Is.EqualTo(File.ReadAllText(Path.Combine(folder.Path, "MySEQ.exe"))));
+            Assert.That(File.ReadAllText(second), Is.EqualTo(File.ReadAllText(Path.Combine(folder.Path, "client.exe"))));
             Assert.That(File.Exists(first), Is.False);
         }
 
-        [TestCase(@"C:\MySEQ\MySEQ.exe", false)]
+        [TestCase(@"C:\MySEQ\client.exe", false)]
         [TestCase(@"C:\MySEQ\aB3x.bin", true)]
         public void Only_the_copy_runs_without_making_another(string program, bool isCopy) =>
             Assert.That(Program.IsCopy(program), Is.EqualTo(isCopy));

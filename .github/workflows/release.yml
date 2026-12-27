@@ -56,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-build
-          path: bin/Publish/MySEQ.exe
+          path: bin/Publish/client.exe
           if-no-files-found: error
           retention-days: 1
 

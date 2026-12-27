@@ -4,7 +4,7 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>MySEQ</AssemblyName>
+    <AssemblyName>client</AssemblyName>
     <RootNamespace>myseq</RootNamespace>
     <AppDesignerFolder>properties</AppDesignerFolder>
     <ApplicationIcon>resources\App.ico</ApplicationIcon>
