@@ -12,10 +12,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# MySEQ.exe is published as a single file with its DLLs in it, so no DLLs ship.
+# client.exe is published as a single file with its DLLs in it, so no DLLs ship.
 # cfg/ and maps/ are loaded from the folder the exe runs in.
 $files = [ordered]@{
-    'MySEQ.exe'        = Join-Path $BuildDir 'MySEQ.exe'
+    'client.exe'       = Join-Path $BuildDir 'client.exe'
     'LICENSE.txt'      = Join-Path $PSScriptRoot 'LICENSE'
     'NOTICE.txt'       = Join-Path $PSScriptRoot 'NOTICE.txt'
     'licenses/WeifenLuo.WinFormsUI.Docking.txt' = Join-Path $PSScriptRoot 'licenses/WeifenLuo.WinFormsUI.Docking.txt'

@@ -17,7 +17,7 @@ using System.Runtime.Versioning;
 
 //
 
-[assembly: AssemblyTitle("")]
+[assembly: AssemblyTitle("MySEQ client")]
 
 [assembly: AssemblyDescription("")]
 
@@ -25,7 +25,7 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyCompany("")]
 
-[assembly: AssemblyProduct("")]
+[assembly: AssemblyProduct("MySEQ")]
 
 [assembly: AssemblyCopyright("")]
 
