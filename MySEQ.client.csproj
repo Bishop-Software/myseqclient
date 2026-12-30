@@ -36,13 +36,7 @@
     <PackageReference Include="DockPanelSuite.ThemeVS2005" Version="3.1.1" />
     <PackageReference Include="DockPanelSuite.ThemeVS2015" Version="3.1.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="speechlib">
-      <HintPath>lib\speechlib.dll</HintPath>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </Reference>
+    <PackageReference Include="System.Speech" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
