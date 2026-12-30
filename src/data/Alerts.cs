@@ -3,9 +3,9 @@ using System.Collections;
 using System.ComponentModel;
 using System.Net.Mail;
 using System.Runtime.InteropServices;
+using System.Speech.Synthesis;
 using System.Text.RegularExpressions;
 using System.Threading;
-using SpeechLib;
 using Structures;
 
 namespace myseq
@@ -524,10 +524,16 @@ namespace myseq
     public class Talker
     {
         public string speakText;
-        public static SpVoice speech = new SpVoice();
+        public static SpeechSynthesizer speech = new SpeechSynthesizer();
+        private static readonly object speaking = new object();
+
+        /// <summary>Speaks the text and waits until it is done. Alerts take turns, because Speak can hang when threads call it at the same time.</summary>
         public void SpeakText()
         {
-            speech.Speak(speakText, SpeechVoiceSpeakFlags.SVSFDefault);
+            lock (speaking)
+            {
+                speech.Speak(speakText);
+            }
         }
     }
 }
