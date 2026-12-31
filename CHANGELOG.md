@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Before you upgrade
+
+- The Discord webhook address is now saved encrypted. Version 3.1.0 and older cannot read it, so if you go back to one of them, enter the address again in the options.
+
+### Settings and windows
+
+- Only your Windows account on this computer can read the saved Discord webhook address. If you copy your settings to another computer, enter the address again there.
+- The options hide the Discord webhook address until you choose to show it.
+
 ## 3.1.0
 
 27 December 2026

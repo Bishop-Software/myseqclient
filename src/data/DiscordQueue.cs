@@ -59,7 +59,7 @@ namespace myseq
 
                 // An uncaught exception on this thread would end the app
                 try { send(message); }
-                catch (Exception ex) { LogLib.WriteLine("Error sending Discord alert: ", ex); }
+                catch (Exception ex) { LogError("Error sending Discord alert: ", ex); }
                 nextTime = Environment.TickCount64 + (long)pause.TotalMilliseconds;
 
                 lock (waiting)
@@ -78,6 +78,10 @@ namespace myseq
             string message = string.Join("\n", lines.Take(MostLines));
             return lines.Count > MostLines ? message + "\nand " + (lines.Count - MostLines) + " more" : message;
         }
+
+        /// <summary>Logs an error without the webhook address, which anyone could use to post in the channel.</summary>
+        public static void LogError(string message, Exception ex) =>
+            LogLib.WriteLine(message + DiscordSettings.Instance.HideAddress(ex.Message) + "\n" + ex.StackTrace);
 
         public static void SendToWebhook(string message)
         {

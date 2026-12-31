@@ -67,7 +67,7 @@ namespace MySEQ.Tests
             DiscordSettings.Instance.Load(folder.File("discord.json"), OldFile("discord.xml"));
 
             AssertMadeUpValues(SMTPSettings.Instance, OldFile("myseq.xml"), 10, "smtpPassword");
-            AssertMadeUpValues(DiscordSettings.Instance, OldFile("discord.xml"), 1);
+            Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Is.EqualTo(MadeUpValue("discordWebhookUrl", typeof(string)))); // stored encrypted
         }
 
         [Test]

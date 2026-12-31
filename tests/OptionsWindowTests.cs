@@ -299,6 +299,18 @@ namespace MySEQ.Tests
             }
         }
 
+        [Test]
+        public void Discord_address_is_hidden_until_asked()
+        {
+            var address = (TextBox)Field("textDiscordWebhookUrl").GetValue(window);
+            var show = (CheckBox)Field("checkBoxShowDiscordWebhookUrl").GetValue(window);
+            Assert.That(address.UseSystemPasswordChar, Is.True);
+            show.Checked = true;
+            Assert.That(address.UseSystemPasswordChar, Is.False);
+            show.Checked = false;
+            Assert.That(address.UseSystemPasswordChar, Is.True);
+        }
+
         [TestCase(false, DialogResult.None)]
         [TestCase(true, DialogResult.OK)]
         public void Window_stays_open_when_a_missing_folder_is_not_created(bool create, DialogResult expected)
