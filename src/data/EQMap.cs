@@ -175,7 +175,7 @@ namespace myseq {
 
                 if (eq.mobsTimers.mobsTimer2.Count > 0)
                     foreach (SPAWNTIMER st in eq.mobsTimers.mobsTimer2.Values)
-                        st.itmSpawnTimerList = null;
+                        st.row = null;
 
                 GroundItemList.listView.Items.Clear();
 

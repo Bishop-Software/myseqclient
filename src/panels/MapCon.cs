@@ -977,10 +977,9 @@ namespace myseq {
                     {
                         eq.SetSelectedID((int)st.SpawnID);
                         SPAWNTIMER spt = eq.FindTimer(1.0f, st.X, st.Y);
-                        if (spt != null && spt.itmSpawnTimerList != null)
+                        if (spt != null && spt.row != null)
                         {
-                            spt.itmSpawnTimerList.Selected = true;
-                            spt.itmSpawnTimerList.EnsureVisible();
+                            spt.row.Show();
                         }
 
                         eq.SpawnX = st.X;

@@ -9,14 +9,15 @@ namespace MySEQ.Tests
     internal sealed class FakeRow : IListRow
     {
         public readonly List<string> Columns;
-        public bool Listed, Selected, Shown, Bold;
+        public bool Listed, Selected, Shown, Bold, Plain;
         public Color Color;
 
         public FakeRow(IEnumerable<string> columns) => Columns = columns.ToList();
 
         public string this[int column] { get => Columns[column]; set => Columns[column] = value; }
         public bool InList => Listed;
-        public void SetColor(Color color) => Color = color;
+        public void SetColor(Color color) { Color = color; Plain = false; }
+        public void SetPlainColor() { Color = Color.Empty; Plain = true; }
         public void Select(bool selected) => Selected = selected;
         public void Show() => Selected = Shown = true;
     }
