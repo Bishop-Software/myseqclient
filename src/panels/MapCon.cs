@@ -264,7 +264,6 @@ namespace myseq {
 
 
 
-        //private ArrayList MobTrails {get{return mobtrails;}}
 
         //private ArrayList Items {get{return items;}}
 
@@ -3886,9 +3885,9 @@ namespace myseq {
 
                 // Draw Mob Trails
 
-                foreach (MobTrailPoint mtp in eq.GetMobTrailsReadonly()) 
+                foreach (Point mtp in eq.mobTrails.Points) 
 
-                    FillEllipse(whiteBrush, CalcScreenCoordX(mtp.x)-2, CalcScreenCoordY(mtp.y)-2, 2,2);
+                    FillEllipse(whiteBrush, CalcScreenCoordX(mtp.X)-2, CalcScreenCoordY(mtp.Y)-2, 2,2);
 
             }
 
@@ -4234,15 +4233,7 @@ namespace myseq {
                     // Setup NPCs Trails
 
 
-                    //add point to mobtrails arraylist if not already there
-
-                    MobTrailPoint work = new MobTrailPoint();
-
-                    work.x = (int)(sp.X);
-
-                    work.y = (int)(sp.Y);
-
-                    eq.AddMobTrailPoint(work);
+                    eq.mobTrails.Add(new Point((int)sp.X, (int)sp.Y));
 
                 }
             }
@@ -4267,14 +4258,6 @@ namespace myseq {
     }       
 
 
-
-    public class MobTrailPoint {
-
-        public int x = 0;
-
-        public int y = 0;
-
-    }
 
 
 

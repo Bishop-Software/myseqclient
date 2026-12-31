@@ -11,6 +11,7 @@
 
 - You can filter the spawn list by race, class, level and type. The bar above the list shows when a filter is on and how many spawns it leaves. Filters are cleared when you zone or close MySEQ, and alerts still work for spawns they hide.
 - Select "Also on the map" to hide the same spawns on the map. To hide the filters, turn off "Spawn List Filters" in the View menu.
+- The map no longer gets slower the longer mob trails are collected. MySEQ keeps the latest 20,000 places, each of them once.
 
 ### Settings and windows
 

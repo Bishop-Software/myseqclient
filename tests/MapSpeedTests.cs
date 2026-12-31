@@ -100,10 +100,9 @@ namespace MySEQ.Tests
         private void AddTrails(int count)
         {
             var random = new Random(2);
-            var trails = (System.Collections.ArrayList)typeof(EQData).GetField("mobtrails", Any).GetValue(eq);
-            trails.Clear();
+            eq.mobTrails.Clear();
             for (int i = 0; i < count; i++)
-                trails.Add(new MobTrailPoint { x = random.Next((int)eq.zoneMap.minx, (int)eq.zoneMap.maxx), y = random.Next((int)eq.zoneMap.miny, (int)eq.zoneMap.maxy) });
+                eq.mobTrails.Add(new Point(random.Next((int)eq.zoneMap.minx, (int)eq.zoneMap.maxx), random.Next((int)eq.zoneMap.miny, (int)eq.zoneMap.maxy)));
         }
 
         /// <summary>The middle one of the times to draw a frame, in milliseconds.</summary>
@@ -124,7 +123,7 @@ namespace MySEQ.Tests
             return times.OrderBy(t => t).ElementAt(times.Count / 2);
         }
 
-        private static void Report(string what, double time) => TestContext.Out.WriteLine($"RESULT {what,-42}{time,8:0.0} ms");
+        private static void Report(string what, double time) => TestContext.Out.WriteLine($"RESULT {what,-50}{time,8:0.0} ms");
 
         [TestCase("ethernere", 1f)]
         [TestCase("ethernere", 1.5f)]
@@ -152,14 +151,14 @@ namespace MySEQ.Tests
             Report("everything, with names and depth filter", Frame(all));
             s.DepthFilter = false;
 
-            foreach (int count in new[] { 1000, 10000, 100000 })
+            foreach (int count in new[] { 1000, 10000, 1000000 })
             {
                 AddTrails(count);
-                Report($"+ only {count} trail points", Frame(DrawOptions.SpawnTrails) - empty);
+                Report($"+ only trails, {count} collected, {eq.mobTrails.Points.Count} kept", Frame(DrawOptions.SpawnTrails) - empty);
             }
             long start = Stopwatch.GetTimestamp();
             typeof(MapCon).GetMethod("CollectMobTrails", Any).Invoke(map, null);
-            Report("collect trails once, with 100000 points", Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            Report("collect trails once, with the most points", Stopwatch.GetElapsedTime(start).TotalMilliseconds);
         }
     }
 }
