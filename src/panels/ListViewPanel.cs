@@ -722,7 +722,7 @@ namespace myseq
                     f1.alertY = float.Parse(listView.Items[sel[0]].SubItems[5].Text);
                     f1.alertZ = float.Parse(listView.Items[sel[0]].SubItems[6].Text);
                     // search for a better name to use for this spawn point
-                    SPAWNTIMER st = eq.FindListViewTimer(listView.Items[sel[0]]);
+                    SPAWNTIMER st = eq.FindListViewTimer((IListRow)listView.Items[sel[0]]);
                     //SPAWNTIMER st = eq.FindTimer(1.0f, float.Parse(listView.Items[sel[0]].SubItems[4].Text), float.Parse(listView.Items[sel[0]].SubItems[5].Text));
                     if (st != null)
                     {
@@ -1217,7 +1217,7 @@ namespace myseq
                 if (ListType == 1)
                 {
                     // This returns mobsTimer2
-                    SPAWNTIMER st = eq.FindListViewTimer(listView.Items[sel[0]]);
+                    SPAWNTIMER st = eq.FindListViewTimer((IListRow)listView.Items[sel[0]]);
                     if (st != null)
                     {
                         this.mnuStickyTimer.Checked = st.sticky;

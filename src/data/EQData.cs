@@ -20,8 +20,6 @@ using System.Linq;
 
 using System.Globalization;
 
-using System.Windows.Forms;
-
 using System.Drawing.Drawing2D;
 
 using System.Text.RegularExpressions;
@@ -266,10 +264,9 @@ namespace myseq
 
             if ((st != null))
             {
-                if (settings.AutoSelectSpawnList && st.itmSpawnTimerList != null)
+                if (settings.AutoSelectSpawnList && st.row != null)
                 {
-                    st.itmSpawnTimerList.EnsureVisible();
-                    st.itmSpawnTimerList.Selected = true;
+                    st.row.Show();
                 }
                 SPAWNINFO sp = FindMobTimer(st.SpawnLoc);
 
@@ -563,14 +560,14 @@ namespace myseq
 
         }
 
-        public SPAWNTIMER FindListViewTimer(ListViewItem listItem)
+        public SPAWNTIMER FindListViewTimer(IListRow listItem)
         {
             try
             {
                 // This returns mobsTimer2
                 foreach (SPAWNTIMER st in mobsTimers.GetRespawned().Values)
                 {
-                    if (st.itmSpawnTimerList == listItem)
+                    if (st.row == listItem)
                         return st;
                 }
                 return null;

@@ -15,6 +15,9 @@ namespace myseq
         /// <summary>The list may show another color, to keep it readable on its background.</summary>
         void SetColor(Color color);
 
+        /// <summary>Uses black or white, whichever is easier to read on the background.</summary>
+        void SetPlainColor();
+
         void Select(bool selected);
 
         /// <summary>Selects the row and scrolls to it.</summary>

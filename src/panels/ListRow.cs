@@ -25,6 +25,8 @@ namespace myseq
 
         public void SetColor(Color color) => ForeColor = Theme.ListText(color, list.BackColor);
 
+        public void SetPlainColor() => ForeColor = Theme.TextOn(list.BackColor);
+
         void IListRow.Select(bool selected) => Selected = selected;
 
         void IListRow.Show()
