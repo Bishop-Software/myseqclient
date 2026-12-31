@@ -28,7 +28,7 @@ namespace myseq
 
 {
 
-    public class ListViewPanel : DockContent
+    public class ListViewPanel : DockContent, IRowList
     {
 
         public bool curDescend = false;
@@ -195,10 +195,48 @@ namespace myseq
             PlaceControls(); // the status can need another line
         }
 
+        public IListRow CreateRow(IEnumerable<string> columns, Color color, bool bold)
+        {
+            var row = new ListRow(listView, columns);
+            row.SetColor(color);
+            if (bold)
+                row.Font = new Font(settings.ListFontName, settings.ListFontSize, FontStyle.Bold);
+            return row;
+        }
+
+        public void AddRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
+        {
+            if (pauseDrawing)
+                listView.BeginUpdate();
+            try { listView.Items.AddRange(rows.Cast<ListViewItem>().ToArray()); }
+            catch (Exception ex) { LogLib.WriteLine("Error adding rows to a list: ", ex); }
+            finally
+            {
+                if (pauseDrawing)
+                    listView.EndUpdate();
+            }
+        }
+
+        public void RemoveRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
+        {
+            if (pauseDrawing)
+                listView.BeginUpdate();
+            try
+            {
+                foreach (ListRow row in rows)
+                    listView.Items.Remove(row);
+            }
+            finally
+            {
+                if (pauseDrawing)
+                    listView.EndUpdate();
+            }
+        }
+
         // Selects a row again without moving the focus, for example out of a level box.
         private bool changingRows;
 
-        public void ChangeRows(List<ListViewItem> removed, List<ListViewItem> added)
+        public void ChangeRows(IReadOnlyCollection<IListRow> removed, IReadOnlyCollection<IListRow> added)
         {
             if (removed.Count == 0 && added.Count == 0)
                 return;
@@ -211,9 +249,9 @@ namespace myseq
                     Refill(removed, added);
                 else
                 {
-                    foreach (ListViewItem row in removed)
+                    foreach (ListRow row in removed)
                         listView.Items.Remove(row);
-                    listView.Items.AddRange(added.ToArray());
+                    listView.Items.AddRange(added.Cast<ListViewItem>().ToArray());
                 }
             }
             finally
@@ -226,15 +264,15 @@ namespace myseq
         private const int MostSingleRemovals = 20;
 
         // Removing rows one at a time takes seconds in a busy zone, so put the others back in an empty list.
-        private void Refill(List<ListViewItem> removed, List<ListViewItem> added)
+        private void Refill(IEnumerable<IListRow> removed, IEnumerable<IListRow> added)
         {
-            var gone = new HashSet<ListViewItem>(removed);
+            var gone = new HashSet<ListViewItem>(removed.Cast<ListViewItem>());
             ListViewItem[] kept = listView.Items.Cast<ListViewItem>().Where(row => !gone.Contains(row)).ToArray();
             ListViewItem selected = listView.SelectedItems.Cast<ListViewItem>().FirstOrDefault(row => !gone.Contains(row));
             ListViewItem top = listView.IsHandleCreated ? listView.TopItem : null;
 
             listView.Items.Clear();
-            listView.Items.AddRange(kept.Concat(added).ToArray());
+            listView.Items.AddRange(kept.Concat(added.Cast<ListViewItem>()).ToArray());
             if (selected != null)
                 selected.Selected = true;
             if (top != null && !gone.Contains(top))

@@ -1,4 +1,5 @@
 using System;
+using myseq;
 
 using System.IO;
 
@@ -183,7 +184,7 @@ namespace Structures
 
         public bool filtered = false;
 
-        public ListViewItem listitem = null;
+        public IListRow row = null;
 
         public Pen DrawPen = null;
 

@@ -90,7 +90,7 @@ namespace MySEQ.Tests
                     SpawnID = id, Name = "a_test_spawn" + id, Type = (byte)(id % 10 == 0 ? 2 : 1), Level = (byte)(id % 80 + 1), Class = 1, Race = 1,
                     X = Between(eq.zoneMap.minx, eq.zoneMap.maxx), Y = Between(eq.zoneMap.miny, eq.zoneMap.maxy)
                 };
-                eq.spawnProcessor.ProcessSpawns(si, main, main.SpawnList, filters, null, regex, false);
+                eq.spawnProcessor.ProcessSpawns(si, main.SpawnList, filters, null, regex, false);
                 if (id <= TimerCount)
                     eq.mobsTimers.mobsTimer2["test" + id] = new SPAWNTIMER(si, DateTime.Now) { zone = eq.zoneMap.shortname };
             }

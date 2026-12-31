@@ -60,12 +60,7 @@ namespace MySEQ.Tests
             FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             levelBox.SetValue(main, Activator.CreateInstance(levelBox.FieldType));
             searchBoxes = Enumerable.Range(0, 6).Select(i => new ToolStripTextBox()).ToArray();
-            main.toolStripLookupBox = searchBoxes[0];
-            main.toolStripLookupBox1 = searchBoxes[1];
-            main.toolStripLookupBox2 = searchBoxes[2];
-            main.toolStripLookupBox3 = searchBoxes[3];
-            main.toolStripLookupBox4 = searchBoxes[4];
-            main.toolStripLookupBox5 = searchBoxes[5];
+            eq.spawnProcessor.MobSearches = () => searchBoxes.Select(MobSearchBox.TextOf);
             eq.fillConColors();
 
             filters = new Filters(Settings.Instance);
@@ -101,7 +96,7 @@ namespace MySEQ.Tests
         }
 
         private void Send(SPAWNINFO si, bool updateHidden = false) =>
-            eq.spawnProcessor.ProcessSpawns(si, main, spawnList, filters, null, new RegexHelper(), updateHidden);
+            eq.spawnProcessor.ProcessSpawns(si, spawnList, filters, null, new RegexHelper(), updateHidden);
 
         /// <summary>Sends a change to a known mob. Most details are only looked at every tenth time or so.</summary>
         private void SendChange(SPAWNINFO si)
@@ -112,7 +107,9 @@ namespace MySEQ.Tests
 
         private SPAWNINFO Mob(uint id) => (SPAWNINFO)eq.GetMobsReadonly()[id];
 
-        private string Column(uint id, int column) => Mob(id).listitem.SubItems[column].Text;
+        private ListViewItem Row(uint id) => (ListViewItem)Mob(id).row;
+
+        private string Column(uint id, int column) => Row(id).SubItems[column].Text;
 
         private string[] Listed() => spawnList.listView.Items.Cast<ListViewItem>().Select(i => i.SubItems[SpawnId].Text).ToArray();
 
@@ -300,7 +297,7 @@ namespace MySEQ.Tests
             EndOfReply();
 
             Assert.That(Listed(), Is.EqualTo(new[] { "7" }));
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo("a large rat00"));
+            Assert.That(Row(7).Text, Is.EqualTo("a large rat00"));
             Assert.That(Column(7, Level), Is.EqualTo("12"));
             Assert.That(Column(7, Class), Is.EqualTo("Cleric"));
             Assert.That(Column(7, Primary), Is.EqualTo("Fiery Sword"));
@@ -373,7 +370,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, name, level: (byte)level, @class: (byte)@class, race: InvisibleMan));
             Assert.That(Mob(7).isEventController, Is.True);
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.DarkOrchid));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.DarkOrchid));
         }
 
         [Test]
@@ -381,7 +378,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_chest00", @class: 62));
             Assert.That(Mob(7).isLDONObject, Is.True);
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Gray));
         }
 
         [Test]
@@ -427,7 +424,7 @@ namespace MySEQ.Tests
         public void The_row_has_the_con_colour(int level, string colour)
         {
             Send(Spawn(7, "a_rat00", level: (byte)level));
-            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+            Assert.That(Row(7).ForeColor.Name, Is.EqualTo(colour));
         }
 
         [TestCase(50, "Black")]
@@ -436,7 +433,7 @@ namespace MySEQ.Tests
         {
             spawnList.listView.BackColor = Color.White;
             Send(Spawn(7, "a_rat00", level: (byte)level));
-            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+            Assert.That(Row(7).ForeColor.Name, Is.EqualTo(colour));
         }
 
         #endregion
@@ -508,11 +505,11 @@ namespace MySEQ.Tests
 
             foreach (string other in new[] { "isHunt", "isCaution", "isDanger", "isAlert" })
                 Assert.That(Flag(Mob(7), other), Is.EqualTo(other == flag), other);
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo($" {mark} a large rat00  {mark}"));
-            Assert.That(Mob(7).listitem.Font.Bold, Is.True);
+            Assert.That(Row(7).Text, Is.EqualTo($" {mark} a large rat00  {mark}"));
+            Assert.That(Row(7).Font.Bold, Is.True);
 
             Assert.That(Flag(Mob(8), flag), Is.False);
-            Assert.That(Mob(8).listitem.Text, Is.EqualTo("a snake00"));
+            Assert.That(Row(8).Text, Is.EqualTo("a snake00"));
         }
 
         [Test]
@@ -796,7 +793,7 @@ namespace MySEQ.Tests
             Assert.That(Column(7, Race), Is.EqualTo("Barbarian"));
             Assert.That(Column(7, Primary), Is.Empty);
             Assert.That(Column(7, Offhand), Is.EqualTo("Round Shield"));
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Red));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Red));
         }
 
         [Test]
@@ -815,7 +812,7 @@ namespace MySEQ.Tests
             Send(Spawn(7, "a_rat00"));
             SendChange(Spawn(7, "a_fat_rat00"));
             Assert.That(Mob(7).Name, Is.EqualTo("a_fat_rat00"));
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo(" [H] a fat rat00  [H]"));
+            Assert.That(Row(7).Text, Is.EqualTo(" [H] a fat rat00  [H]"));
         }
 
         [TestCase(true)]
@@ -829,8 +826,8 @@ namespace MySEQ.Tests
 
             Assert.That(Mob(7).isCorpse, Is.True);
             Assert.That(Mob(7).isHunt, Is.EqualTo(corpseAlerts));
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
-            Assert.That(Mob(7).listitem.Text, Does.Contain("a rat's corpse00"));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Gray));
+            Assert.That(Row(7).Text, Does.Contain("a rat's corpse00"));
         }
 
         [Test]
