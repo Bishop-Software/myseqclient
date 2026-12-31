@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Before you upgrade
+
+- MySEQ now runs as `client.exe`, not as a copy with a random name ending in `.bin`. If you allowed such a name in your firewall or antivirus, allow `client.exe` instead. The first start deletes the copies that older versions left in the folder.
+
 ## 3.2.0
 
 30 December 2026
