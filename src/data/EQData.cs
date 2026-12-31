@@ -82,7 +82,7 @@ namespace myseq
 
         public List<IListRow> newSpawns = new List<IListRow>();
 
-        public ArrayList newGroundItems = new ArrayList();
+        public List<IListRow> newGroundItems = new List<IListRow>();
 
         // Items List by ID and Description loaded from file
 
@@ -314,9 +314,7 @@ namespace myseq
                 if (settings.AutoSelectSpawnList)
                 {
 
-                    gi.listitem.EnsureVisible();
-
-                    gi.listitem.Selected = true;
+                    gi.row.Show();
 
                 }
 
@@ -902,7 +900,7 @@ namespace myseq
 
         }
 
-        public void checkMobs(IRowList SpawnList, ListViewPanel GroundItemList)
+        public void checkMobs(IRowList SpawnList, IRowList GroundItemList)
         {
 
             ArrayList deletedItems = new ArrayList();
@@ -925,23 +923,14 @@ namespace myseq
             // Remove any that have been marked for deletion
             if (deletedItems.Count > 0)
             {
-                if (zoning || deletedItems.Count > 5)
-                    GroundItemList.listView.BeginUpdate();
-
+                var rows = new List<IListRow>();
                 foreach (GroundItem gi in deletedItems)
                 {
-
-                    GroundItemList.listView.Items.Remove(gi.listitem);
-
-                    gi.listitem = null;
-
+                    rows.Add(gi.row);
+                    gi.row = null;
                     items.Remove(gi);
-
                 }
-
-                if (zoning || deletedItems.Count > 5)
-
-                    GroundItemList.listView.EndUpdate();
+                GroundItemList.RemoveRows(rows, zoning || rows.Count > 5);
 
             }
 
@@ -997,7 +986,7 @@ namespace myseq
 
 
 
-        public void ProcessGroundItems(SPAWNINFO si, Filters filters, ListViewPanel GroundItemList)
+        public void ProcessGroundItems(SPAWNINFO si, Filters filters, IRowList GroundItemList)
         {
 
             LogLib.WriteLine("Entering ProcessGroundItems()", LogLevel.Trace);
@@ -1045,27 +1034,21 @@ namespace myseq
 
 
 
-                    ListViewItem item1 = new ListViewItem(gi.Desc);
-
-                    item1.SubItems.Add(si.Name);
-
-                    DateTime dt = DateTime.Now;
-
-                    item1.SubItems.Add(dt.ToLongTimeString());
-
-                    item1.SubItems.Add(si.X.ToString("#.000"));
-
-                    item1.SubItems.Add(si.Y.ToString("#.000"));
-
-                    item1.SubItems.Add(si.Z.ToString("#.000"));
-
-                    gi.listitem = item1;
+                    gi.row = GroundItemList.CreateRow(new[]
+                    {
+                        gi.Desc,
+                        si.Name,
+                        DateTime.Now.ToLongTimeString(),
+                        si.X.ToString("#.000"),
+                        si.Y.ToString("#.000"),
+                        si.Z.ToString("#.000")
+                    });
 
                     items.Add(gi);
 
 
                     // Add it to the ground item list
-                    newGroundItems.Add(item1);
+                    newGroundItems.Add(gi.row);
 
                 }
 
@@ -1399,7 +1382,7 @@ namespace myseq
 
         }
 
-        public void ProcessGroundItemList(ListViewPanel GroundItemList)
+        public void ProcessGroundItemList(IRowList GroundItemList)
         {
 
             LogLib.WriteLine("Entering ProcessGroundItemList()", LogLevel.Trace);
@@ -1409,22 +1392,7 @@ namespace myseq
 
                 if (newGroundItems.Count > 0)
                 {
-
-                    ListViewItem[] items = new ListViewItem[newGroundItems.Count];
-
-                    int d = 0;
-
-                    foreach (ListViewItem i in newGroundItems) items[d++] = i;
-
-                    try
-                    {
-
-                        GroundItemList.listView.Items.AddRange(items);
-
-                    }
-
-                    catch (Exception ex) { LogLib.WriteLine("Error Loading GroundItem: ", ex); }
-
+                    GroundItemList.AddRows(newGroundItems, false);
                     newGroundItems.Clear();
 
                 }

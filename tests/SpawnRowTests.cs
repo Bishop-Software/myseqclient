@@ -11,52 +11,10 @@ namespace MySEQ.Tests
     [TestFixture]
     public class SpawnRowTests
     {
-        private sealed class Row : IListRow
-        {
-            public readonly List<string> Columns;
-            public bool Listed, Selected, Shown, Bold;
-            public Color Color;
-
-            public Row(IEnumerable<string> columns) => Columns = columns.ToList();
-
-            public string this[int column] { get => Columns[column]; set => Columns[column] = value; }
-            public bool InList => Listed;
-            public void SetColor(Color color) => Color = color;
-            public void Select(bool selected) => Selected = selected;
-            public void Show() => Selected = Shown = true;
-        }
-
-        private sealed class List : IRowList
-        {
-            public readonly List<Row> Rows = new List<Row>();
-            public readonly List<string> Calls = new List<string>();
-
-            public IListRow CreateRow(IEnumerable<string> columns, Color color, bool bold) => new Row(columns) { Color = color, Bold = bold };
-
-            public void AddRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
-            {
-                Calls.Add($"add {rows.Count}");
-                foreach (Row row in rows) { row.Listed = true; Rows.Add(row); }
-            }
-
-            public void RemoveRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
-            {
-                Calls.Add($"remove {rows.Count}" + (pauseDrawing ? " paused" : ""));
-                foreach (Row row in rows) { row.Listed = false; Rows.Remove(row); }
-            }
-
-            public void ChangeRows(IReadOnlyCollection<IListRow> removed, IReadOnlyCollection<IListRow> added)
-            {
-                Calls.Add($"change -{removed.Count} +{added.Count}");
-                foreach (Row row in removed) { row.Listed = false; Rows.Remove(row); }
-                foreach (Row row in added) { row.Listed = true; Rows.Add(row); }
-            }
-        }
-
         private TempFolder folder;
         private SettingsSnapshot settings;
         private EQData eq;
-        private List list;
+        private FakeRowList list;
 
         [SetUp]
         public void SetUp()
@@ -74,7 +32,7 @@ namespace MySEQ.Tests
             eq.playerinfo.Name = "Tester";
             eq.playerinfo.Level = 50;
             eq.fillConColors();
-            list = new List();
+            list = new FakeRowList();
         }
 
         [TearDown]
@@ -136,7 +94,7 @@ namespace MySEQ.Tests
         public void Con_colors_reach_every_row()
         {
             SendMany(2);
-            foreach (Row row in list.Rows)
+            foreach (FakeRow row in list.Rows)
                 row.Color = Color.Empty;
             eq.UpdateMobListColors();
             Assert.That(list.Rows.Select(r => r.Color), Is.All.EqualTo(eq.conColors[50].Color));

@@ -179,7 +179,7 @@ namespace MySEQ.Tests
             eq.alerts.LoadSpawnInfo();
             var item = new SPAWNINFO();
             item.frombytes(new RecordBuilder(SPAWNINFO.PacketType.GroundItem).Name(name).Build(), 0);
-            eq.ProcessGroundItems(item, filters, null);
+            eq.ProcessGroundItems(item, filters, new FakeRowList());
             return eq.GetItemsReadonly().Cast<GroundItem>().Single();
         }
 
