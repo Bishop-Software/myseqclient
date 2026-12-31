@@ -1,11 +1,27 @@
 # Changelog
 
-## Unreleased
+## 3.2.0
+
+30 December 2026
+
+You can filter the spawn list, see and remove your alert filters in a window, and get Discord alerts for more kinds of mobs.
 
 ### Before you upgrade
 
+- You still need 64-bit Windows 10 or 11 and the **.NET 11 Desktop Runtime (x64)**. If version 3.0.0 or 3.1.0 works, you have it. Otherwise, [download it from Microsoft](https://aka.ms/dotnet/11.0/windowsdesktop-runtime-win-x64.exe) and install it once.
+- Close MySEQ, then extract the zip over your old folder. Your settings, filters, timers and own maps are kept.
 - The Discord webhook address is now saved encrypted. Version 3.1.0 and older cannot read it, so if you go back to one of them, enter the address again in the options.
 - If you have edited files in the `cfg` folder, copy them somewhere else before you extract the zip, because it replaces them this time too. Then put only the lines you changed in the new folder `%APPDATA%\MySEQ\cfg`. Later versions leave that folder alone. [The README lists the files](https://github.com/Bishop-Software/myseqclient#your-own-names-and-colors). Changes to `Races.txt` and `Classes.txt` go in `Races.ini` and `Classes.ini`, as `number=name`.
+- If your version is older than 3.1.0, read the notes for the versions in between too.
+
+### Alerts and filters
+
+- Discord alerts can now also be sent for hunt, caution and danger mobs. Choose which on the Alerts tab of the options. Only rare mobs are on at first.
+- Discord alerts no longer need a sound. If Discord alerts are on and the sound for rare mobs is None, you now get messages for them.
+- Discord gets at most one message every 3 seconds. Mobs that appear in between are sent together.
+- "View and Remove Alert Filters" in the Edit menu lists the filters for the zone and for all zones, and can remove them.
+- Adding a filter from the map or a list keeps the rest of the filter file, such as comments, and no longer deletes old `.conf` files.
+- Spoken alerts take turns when there are several at once.
 
 ### Map, lists and spawns
 
@@ -15,6 +31,7 @@
 
 ### Settings and windows
 
+- When MySEQ starts, it looks for a new version on GitHub. If there is one, the menu bar shows it with a link. Nothing is downloaded, and you can turn this off on the General tab of the options.
 - Only your Windows account on this computer can read the saved Discord webhook address. If you copy your settings to another computer, enter the address again there.
 - The options hide the Discord webhook address until you choose to show it.
 - Your own zone, race, class and item names, colors and con levels can now be in `%APPDATA%\MySEQ\cfg`, where a new version does not replace them.
