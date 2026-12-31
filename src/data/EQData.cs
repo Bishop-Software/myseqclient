@@ -58,7 +58,7 @@ namespace myseq
 
         public readonly SpawnProcessor spawnProcessor;
 
-        private ArrayList mobtrails = new ArrayList();//MobTrailPoint[1000];
+        public readonly MobTrails mobTrails = new MobTrails();
 
         // Mobs
 
@@ -231,17 +231,6 @@ namespace myseq
 
 
 
-        public void AddMobTrailPoint(MobTrailPoint work)
-        {
-
-            if (!mobtrails.Contains(work))
-
-                mobtrails.Add(work);
-
-        }
-
-
-
         // TODO: make sure it is not changed... 
 
         public Hashtable GetMobsReadonly()
@@ -252,15 +241,6 @@ namespace myseq
         }
 
 
-
-        // TODO: make sure it is not changed... 
-
-        public ArrayList GetMobTrailsReadonly()
-        {
-
-            return mobtrails;
-
-        }
 
 
 
@@ -2292,7 +2272,7 @@ namespace myseq
 
             items.Clear();
 
-            mobtrails.Clear();
+            mobTrails.Clear();
 
         }
 
