@@ -1513,9 +1513,40 @@ namespace myseq
 
 
 
+        #region Con level
+
+        /// <summary>The level that the con colors are for, or -1 for the player's own level.</summary>
+        public int ConLevel { get; private set; } = -1;
+
+        /// <summary>The mob that the con level was taken from, or empty. The level then changes along with the player's.</summary>
+        public string ConLevelMob { get; private set; } = "";
+
+        private int lastConLevel = -1;
+
+        /// <summary>Changes the con level. The next reply from the server updates the colors.</summary>
+        public void SetConLevel(int level, string mob = "")
+        {
+            ConLevel = level;
+            ConLevelMob = mob ?? "";
+            settings.LevelOverride = level;
+        }
+
+        #endregion
+
+        /// <summary>The name of the player is new, for example after a switch to another character.</summary>
+        public event Action PlayerRenamed;
+
+        /// <summary>The player or target that the map follows moved.</summary>
+        public event Action FollowedSpawnMoved;
+
+        /// <summary>The con colors were made again, maybe for another level.</summary>
+        public event Action ConColorsChanged;
+
+        internal void OnFollowedSpawnMoved() => FollowedSpawnMoved?.Invoke();
+
         #region ProcessPlayer
 
-        public void ProcessPlayer(SPAWNINFO si, myseq.frmMain f1)
+        public void ProcessPlayer(SPAWNINFO si)
         {
 
             LogLib.WriteLine("Entering ProcessPlayer()", LogLevel.Trace);
@@ -1528,9 +1559,7 @@ namespace myseq
                 if (playerinfo.Name != si.Name || playerinfo.Name.ToString() == string.Empty)
                 {
                     playerinfo.Name = si.Name;
-                    f1.SetCharSelection(playerinfo.Name.ToString());
-                    f1.SetTitle();
-
+                    PlayerRenamed?.Invoke();
                 }
                 else
                 {
@@ -1550,7 +1579,7 @@ namespace myseq
 
                     if (settings.FollowOption == FollowOption.Player)
 
-                        f1.ReAdjust();
+                        OnFollowedSpawnMoved();
 
                 }
 
@@ -1564,41 +1593,27 @@ namespace myseq
 
                 if (playerinfo.Level != si.Level)
                 {
-                    if (f1.gConBaseName.Length > 0)
+                    if (ConLevelMob.Length > 0)
                     {
-                        if (si.Level > playerinfo.Level)
-                        {
-                            int diff = si.Level - playerinfo.Level;
-                            f1.gconLevel += diff;
-                        }
+                        int level = Math.Min(ConLevel + si.Level - playerinfo.Level, MaxLevel);
+                        if (level < 1)
+                            SetConLevel(-1);
                         else
-                        {
-                            int diff = playerinfo.Level - si.Level;
-                            f1.gconLevel -= diff;
-                        }
-                        if (f1.gconLevel > MaxLevel)
-                            f1.gconLevel = MaxLevel;
-                        if (f1.gconLevel < 1)
-                            f1.gconLevel = -1;
-                        if (f1.gconLevel == -1)
-                        {
-                            f1.gConBaseName = "";
-                        }
-                        f1.gLastconLevel = f1.gconLevel;
-                        settings.LevelOverride = f1.gconLevel;
+                            SetConLevel(level, ConLevelMob);
+                        lastConLevel = ConLevel;
                     }
                     playerinfo.Level = si.Level;
-                    fillConColors(f1);
+                    fillConColors();
 
                     // update mob list con colors
 
                     UpdateMobListColors();
 
                 }
-                if (f1.gLastconLevel != f1.gconLevel)
+                if (lastConLevel != ConLevel)
                 {
-                    f1.gLastconLevel = f1.gconLevel;
-                    fillConColors(f1);
+                    lastConLevel = ConLevel;
+                    fillConColors();
                     UpdateMobListColors();
                 }
 
@@ -1626,7 +1641,7 @@ namespace myseq
 
 
 
-        public void fillConColors(frmMain f1)
+        public void fillConColors()
         {
 
             try
@@ -1638,16 +1653,9 @@ namespace myseq
 
 
 
-                if (settings.LevelOverride == -1)
-                {
-                    f1.toolStripLevel.Text = "Auto";
-                    level = playerinfo.Level;
-                }
-                else
-                {
-                    level = settings.LevelOverride;
-                    f1.toolStripLevel.Text = level.ToString();
-                }
+                level = settings.LevelOverride == -1 ? playerinfo.Level : settings.LevelOverride;
+                ConColorsChanged?.Invoke();
+
                 yellowRange = 3;
 
                 cyanRange = -5;

@@ -41,7 +41,7 @@ namespace MySEQ.Tests
 
             // As when connecting: the zone and the player come before the spawns.
             main.ProcessMap(new SPAWNINFO { Name = "freporte" });
-            eq.fillConColors(main);
+            eq.fillConColors();
 
             Add(1, "a_rat00", 10, 1, 2);
             Add(2, "a_cleric00", 60, 2, 1);

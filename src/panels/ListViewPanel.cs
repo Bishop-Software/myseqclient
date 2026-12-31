@@ -1191,9 +1191,7 @@ namespace myseq
         private void toolStriConcolor_Click(object sender, EventArgs e)
         {
             //mobname;
-            settings.LevelOverride = moblevel;
-            f1.gconLevel = moblevel;
-            f1.gConBaseName = mobname;
+            eq.SetConLevel(moblevel, mobname);
         }
     }
 
