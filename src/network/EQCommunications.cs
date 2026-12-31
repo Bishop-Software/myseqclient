@@ -13,8 +13,6 @@ using System.Collections;
 
 using System.Diagnostics;
 
-using System.Windows.Forms;
-
 using System.ComponentModel;
 
 using System.Text.RegularExpressions;
@@ -100,9 +98,9 @@ namespace myseq
 
         private EQData eq;
 
-        private frmMain f1; // TODO: get rid of this
+        private readonly IServerEvents events;
 
-        private readonly Control window;
+        private readonly IWindowThread windowThread;
 
         /// <summary>
         /// The socket calls back on its own threads. Everything it changes is also used to draw
@@ -111,20 +109,12 @@ namespace myseq
         /// </summary>
         private void RunOnWindowThread(CSocketClient pSocket, Action action)
         {
-            if (!window.IsHandleCreated)
-                return;
-
-            try
+            windowThread.Run(() =>
             {
-                window.Invoke((Action)(() =>
-                {
-                    // Ignore a connection that was closed or replaced while this was waiting.
-                    if (pSocket == pSocketClient)
-                        action();
-                }));
-            }
-            // The window closed while this was waiting, so nothing needs the data any more.
-            catch (Exception) when (window.Disposing || window.IsDisposed || !window.IsHandleCreated) { }
+                // Ignore a connection that was closed or replaced while this was waiting.
+                if (pSocket == pSocketClient)
+                    action();
+            });
         }
 
         public void UpdateHidden()
@@ -132,15 +122,15 @@ namespace myseq
             update_hidden = true;
         }
 
-        public EQCommunications(EQData eq,frmMain f1,Control window = null)
+        public EQCommunications(EQData eq, IServerEvents events, IWindowThread windowThread)
 
         {
 
             this.eq = eq;
 
-            this.f1 = f1;
+            this.events = events;
 
-            this.window = window ?? f1;
+            this.windowThread = windowThread;
 
         }
 
@@ -189,16 +179,14 @@ namespace myseq
             pSocketClient = socket;
             mbGetProcessInfo = true;
 
-            // Not RunOnWindowThread, because connecting on startup can finish before the window exists
-            var windowThread = new WindowsFormsSynchronizationContext();
-
             Task.Run(() =>
             {
                 string error = null;
                 try { socket.Connect(address, port); }
                 catch (Exception ex) { error = ex.Message; }
 
-                windowThread.Post(state => FinishConnecting(socket, error, done), null);
+                // Not RunOnWindowThread, because connecting on startup can finish before the window exists
+                windowThread.Post(() => FinishConnecting(socket, error, done));
             });
         }
 
@@ -247,14 +235,11 @@ namespace myseq
 
             // Not now, because the socket still reads on after this reply
             CSocketClient socket = pSocketClient;
-            window.BeginInvoke((Action)(() =>
+            windowThread.Post(() =>
             {
-                if (socket != pSocketClient)
-                    return;
-
-                f1.StopListening();
-                MessageBox.Show(f1, message, "Server Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }));
+                if (socket == pSocketClient)
+                    events.ConnectionLost(message);
+            });
         }
 
 
@@ -292,13 +277,7 @@ namespace myseq
         {
 
             try {
-                RunOnWindowThread(pSocket, () =>
-                {
-                    if (f1 != null)
-                        f1.StopListening();
-                    else
-                        StopListening();
-                });
+                RunOnWindowThread(pSocket, () => events.ConnectionLost(null));
             }
 
             catch (Exception pException) {LogLib.WriteLine("Error with CloseHandler(): " + pException.Message);}
@@ -318,8 +297,6 @@ namespace myseq
         {
 
             LogLib.WriteLine("Error with ErrorHandler(): " + pException.Message);
-
-            MessageBox.Show (pException.Message);
 
         }
 
@@ -504,7 +481,7 @@ namespace myseq
 
                         incompleteCount = 0;
 
-                        f1.StartNewPackets();
+                        events.ReplyStarted();
 
                     } 
 
@@ -583,17 +560,13 @@ namespace myseq
                         if (si.flags == SPAWNINFO.PacketType.Version)
                             CheckVersion(si.SpawnID);
                         else
-                            f1.ProcessPacket(si, update_hidden);
+                            events.RecordReceived(si, update_hidden);
 
 
 
                     }
 
-                    f1.ProcessSpawnList();
-
-                    f1.ProcessGroundItemList();
-
-                    //f1.ProcessSpawnTimer();
+                    events.ReadFinished();
 
                 }
 
@@ -663,9 +636,7 @@ namespace myseq
                     for (int pp = 0; pp < incompletebuffer.Length; pp++)
                         incompletebuffer[pp] = 0;
 
-                f1.checkMobs();
-
-                f1.mapCon.Invalidate();
+                events.ReplyFinished();
 
             }
 

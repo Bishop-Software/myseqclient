@@ -44,7 +44,7 @@ namespace myseq
 
 {
 
-    public partial class frmMain : System.Windows.Forms.Form
+    public partial class frmMain : System.Windows.Forms.Form, IServerEvents
 
     {
 
@@ -128,6 +128,31 @@ namespace myseq
             ShowConnection(ConnectionState.Stopped, "");
         }
 
+        #region IServerEvents
+        void IServerEvents.ReplyStarted() => StartNewPackets();
+
+        void IServerEvents.RecordReceived(SPAWNINFO record, bool updateHidden) => ProcessPacket(record, updateHidden);
+
+        void IServerEvents.ReadFinished()
+        {
+            ProcessSpawnList();
+            ProcessGroundItemList();
+        }
+
+        void IServerEvents.ReplyFinished()
+        {
+            checkMobs();
+            mapCon.Invalidate();
+        }
+
+        void IServerEvents.ConnectionLost(string message)
+        {
+            StopListening();
+            if (message != null)
+                MessageBox.Show(this, message, "Server Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        #endregion
+
         /// <summary>Connects to the chosen server and starts asking it for the zone.</summary>
         private void Connect(bool showError)
         {
@@ -201,7 +226,7 @@ namespace myseq
             eq = new EQData(settings);
             eq.cfg.UserFolder = Path.Combine(prefsFolder, "cfg");
 
-            comm = new EQCommunications(eq,this);
+            comm = new EQCommunications(eq, this, new WindowThread(this));
 
             map = new EQMap();
 
