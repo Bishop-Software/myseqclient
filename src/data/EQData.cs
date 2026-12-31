@@ -80,7 +80,7 @@ namespace myseq
 
         // Mobs / UI Lists        
 
-        public ArrayList newSpawns = new ArrayList();
+        public List<IListRow> newSpawns = new List<IListRow>();
 
         public ArrayList newGroundItems = new ArrayList();
 
@@ -156,36 +156,36 @@ namespace myseq
         public int HeldBackCount() => mobs.Values.Cast<SPAWNINFO>().Count(sp => sp.rowHeldBack);
 
         /// <summary>Adds and removes the rows of the spawn list after the filter changed.</summary>
-        public void ApplySpawnFilter(ListViewPanel SpawnList)
+        public void ApplySpawnFilter(IRowList SpawnList)
         {
-            var removed = new List<ListViewItem>();
-            var added = new List<ListViewItem>();
+            var removed = new List<IListRow>();
+            var added = new List<IListRow>();
             foreach (SPAWNINFO sp in mobs.Values)
             {
                 bool filteredOut = !spawnFilter.Matches(sp);
-                if (sp.listitem == null || filteredOut == sp.filteredOut)
+                if (sp.row == null || filteredOut == sp.filteredOut)
                     continue;
 
                 sp.filteredOut = filteredOut;
                 if (filteredOut)
                 {
                     // A row that is not in the list, or is about to go, is hidden for another reason.
-                    if (sp.listitem.ListView != null && !sp.delFromList)
+                    if (sp.row.InList && !sp.delFromList)
                     {
                         sp.rowHeldBack = true;
-                        removed.Add(sp.listitem);
+                        removed.Add(sp.row);
                     }
                 }
                 else if (sp.rowHeldBack)
                 {
                     sp.rowHeldBack = false;
-                    if (sp.listitem.ListView != null)
+                    if (sp.row.InList)
                         sp.delFromList = false; // not removed yet
                     else
                     {
                         // Another spawn may have been selected since it was removed.
-                        sp.listitem.Selected = sp.SpawnID == selectedID;
-                        added.Add(sp.listitem);
+                        sp.row.Select(sp.SpawnID == selectedID);
+                        added.Add(sp.row);
                     }
                 }
             }
@@ -357,9 +357,7 @@ namespace myseq
                 if (settings.AutoSelectSpawnList)
                 {
 
-                    sp.listitem.EnsureVisible();
-
-                    sp.listitem.Selected = true;
+                    sp.row.Show();
 
                 }
 
@@ -904,7 +902,7 @@ namespace myseq
 
         }
 
-        public void checkMobs(ListViewPanel SpawnList, ListViewPanel GroundItemList)
+        public void checkMobs(IRowList SpawnList, ListViewPanel GroundItemList)
         {
 
             ArrayList deletedItems = new ArrayList();
@@ -977,29 +975,17 @@ namespace myseq
 
             if (deletedItems.Count > 0 || delListItems.Count > 0)
             {
-                if (zoning || deletedItems.Count > 5 || delListItems.Count > 5)
-                    SpawnList.listView.BeginUpdate();
-
+                var rows = new List<IListRow>();
                 foreach (SPAWNINFO sp in deletedItems)
                 {
-
-                    SpawnList.listView.Items.Remove(sp.listitem);
-
-                    sp.listitem = null;
-
+                    rows.Add(sp.row);
+                    sp.row = null;
                     mobs.Remove(sp.SpawnID);
-
                 }
-
                 foreach (SPAWNINFO sp in delListItems)
-                {
+                    rows.Add(sp.row);
 
-                    SpawnList.listView.Items.Remove(sp.listitem);
-
-                }
-
-                if (zoning || deletedItems.Count > 5 || delListItems.Count > 5)
-                    SpawnList.listView.EndUpdate();
+                SpawnList.RemoveRows(rows, zoning || rows.Count > 5);
 
                 delListItems.Clear();
 
@@ -1128,9 +1114,7 @@ namespace myseq
                                 if (settings.AutoSelectSpawnList)
                                 {
 
-                                    sp.listitem.EnsureVisible();
-
-                                    sp.listitem.Selected = true;
+                                    sp.row.Show();
 
                                 }
 
@@ -1189,32 +1173,17 @@ namespace myseq
                 foreach (SPAWNINFO si in mobs.Values)
                 {
 
-                    ListViewItem li = si.listitem;
+                    if (si.row == null)
+                        continue;
 
-                    if (li != null)
-                    {
-
-                        if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
-
-                            li.ForeColor = Theme.ListText(Color.Gray, Theme.ListBackground(settings));
-
-                        else if (si.isEventController)
-
-                            li.ForeColor = Theme.ListText(Color.DarkOrchid, Theme.ListBackground(settings));
-
-                        else
-                        {
-
-                            li.ForeColor = Theme.ListText(conColors[si.Level].Color, Theme.ListBackground(settings));
-
-                        }
-
-                    }
-
+                    if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
+                        si.row.SetColor(Color.Gray);
+                    else if (si.isEventController)
+                        si.row.SetColor(Color.DarkOrchid);
+                    else
+                        si.row.SetColor(conColors[si.Level].Color);
                 }
-
             }
-
         }
 
         public void SaveMobs()
@@ -1408,7 +1377,7 @@ namespace myseq
 
         }
 
-        public void ProcessSpawnList(ListViewPanel SpawnList)
+        public void ProcessSpawnList(IRowList SpawnList)
         {
 
             LogLib.WriteLine("Entering ProcessSpawnList()", LogLevel.Trace);
@@ -1418,24 +1387,8 @@ namespace myseq
 
                 if (newSpawns.Count > 0)
                 {
-                    if (zoning)
-                        SpawnList.listView.BeginUpdate();
-                    ListViewItem[] items = new ListViewItem[newSpawns.Count];
-
-                    int d = 0;
-
-                    foreach (ListViewItem i in newSpawns) items[d++] = i;
-
-                    try
-                    {
-                        SpawnList.listView.Items.AddRange(items);
-                    }
-
-                    catch (Exception ex) { LogLib.WriteLine("Error Loading SpawnList: ", ex); }
-
+                    SpawnList.AddRows(newSpawns, zoning);
                     newSpawns.Clear();
-                    if (zoning)
-                        SpawnList.listView.EndUpdate();
                 }
 
             }

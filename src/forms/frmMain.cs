@@ -229,6 +229,7 @@ namespace myseq
 
             InitializeComponent();
             CreateMobSearchBoxes();
+            eq.spawnProcessor.MobSearches = () => mobSearchBoxes.Select(box => box.SearchText);
             CreateCharacterMenu();
             ShowPlayerChanges();
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
@@ -1790,7 +1791,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Spawn:
 
-                    eq.spawnProcessor.ProcessSpawns(si,this,SpawnList,filters,mapPane,reHelper, update_hidden);
+                    eq.spawnProcessor.ProcessSpawns(si, SpawnList, filters,mapPane,reHelper, update_hidden);
 
                     break;
 
