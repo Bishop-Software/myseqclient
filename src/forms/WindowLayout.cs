@@ -114,10 +114,10 @@ namespace myseq
             Settings s = settings;
 
             // The screen it was on may be gone
-            if (s.WindowsPosition == FormStartPosition.Manual)
+            if (s.WindowsPosition == SavedStartPosition.Manual)
                 MoveWindowOnScreen();
 
-            if (s.WindowState == FormWindowState.Maximized)
+            if (s.WindowState == SavedWindowState.Maximized)
             {
                 main.Location = s.WindowsLocation;
                 main.StartPosition = FormStartPosition.Manual;
@@ -125,10 +125,10 @@ namespace myseq
             }
             else
             {
-                main.WindowState = s.WindowState;
+                main.WindowState = (FormWindowState)s.WindowState;
                 main.Size = Dpi.ToScreen(s.WindowsSize);
                 main.Location = s.WindowsLocation;
-                main.StartPosition = s.WindowsPosition;
+                main.StartPosition = (FormStartPosition)s.WindowsPosition;
             }
         }
 
@@ -139,8 +139,8 @@ namespace myseq
                 main.WindowState = FormWindowState.Normal;
 
             Settings s = settings;
-            s.WindowState = main.WindowState;
-            s.WindowsPosition = FormStartPosition.Manual;
+            s.WindowState = (SavedWindowState)main.WindowState;
+            s.WindowsPosition = SavedStartPosition.Manual;
 
             if (main.WindowState == FormWindowState.Maximized)
             {

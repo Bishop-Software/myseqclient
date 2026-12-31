@@ -4,8 +4,6 @@ using Structures;
 
 namespace myseq
 {
-    public enum ColorTheme { Light, Dark, Windows }
-
     /// <summary>The light or dark colors of the windows. They are chosen when the client starts.</summary>
     public static class Theme
     {

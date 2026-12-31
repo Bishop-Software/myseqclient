@@ -14,10 +14,6 @@ using System.Security.Cryptography;
 
 using System.Reflection;
 
-using System.Drawing.Drawing2D;
-
-using System.Windows.Forms;
-
 using System.Runtime.InteropServices;
 
 
@@ -96,6 +92,16 @@ namespace Structures
 
 
     /// <summary>Text encrypted by Windows, so that only the same Windows account can read it.</summary>
+    public enum FollowOption{None, Player, Target}
+
+    public enum ColorTheme { Light, Dark, Windows }
+
+    /// <summary>The names and values are those of FormWindowState, because they are in the saved settings.</summary>
+    public enum SavedWindowState { Normal, Minimized, Maximized }
+
+    /// <summary>The names and values are those of FormStartPosition, because they are in the saved settings.</summary>
+    public enum SavedStartPosition { Manual, CenterScreen, WindowsDefaultLocation, WindowsDefaultBounds, CenterParent }
+
     internal static class ProtectedText
     {
         private const string Mark = "dpapi:";
@@ -369,7 +375,7 @@ namespace Structures
 
         private static object syncObj = new object();
 
-        private FormWindowState windowState = FormWindowState.Normal;
+        private SavedWindowState windowState = SavedWindowState.Normal;
 
         private Size windowsSize = new Size(800, 600);
 
@@ -379,7 +385,7 @@ namespace Structures
 
         private Size optionWindowsSize = new Size(296, 480);
 
-        private FormStartPosition windowsPosition = FormStartPosition.Manual;
+        private SavedStartPosition windowsPosition = SavedStartPosition.Manual;
 
         private string ipAddress1 = "127.0.0.1";
 
@@ -503,7 +509,7 @@ namespace Structures
 
         private Color listBackColor = Color.White;
 
-        private myseq.ColorTheme colorTheme = myseq.ColorTheme.Light;
+        private ColorTheme colorTheme = ColorTheme.Light;
 
         private Color pcBorderColor = Color.Fuchsia;
 
@@ -694,7 +700,7 @@ namespace Structures
 
         
 
-        private myseq.FollowOption followOption = myseq.FollowOption.Player;
+        private FollowOption followOption = FollowOption.Player;
 
         private bool keepCentered = false;
 
@@ -835,13 +841,13 @@ namespace Structures
 
         public Color RangeCircleColor { get { return rangeCircleColor; } set { rangeCircleColor = value; } }
 
-        public myseq.ColorTheme ColorTheme { get { return colorTheme; } set { colorTheme = value; } }
+        public ColorTheme ColorTheme { get { return colorTheme; } set { colorTheme = value; } }
 
         public Color ListBackColor {get{return listBackColor;} set{listBackColor = value;}}
 
         public Color PCBorderColor {get{return pcBorderColor;} set{pcBorderColor = value;}}
 
-        public myseq.FollowOption FollowOption {get {return followOption;} set{followOption = value;}}
+        public FollowOption FollowOption {get {return followOption;} set{followOption = value;}}
 
         public bool ShowMobList {get{return showMobList;} set{showMobList = value;}}
 
@@ -980,7 +986,7 @@ namespace Structures
 
         public int SplitterLoc { get { return splitterLoc; } set { splitterLoc = value; } }
 
-        public FormWindowState WindowState {get{return windowState;} set{windowState = value;}}
+        public SavedWindowState WindowState {get{return windowState;} set{windowState = value;}}
 
         public Size WindowsSize { get { return windowsSize; } set { windowsSize = value; } }
 
@@ -990,7 +996,7 @@ namespace Structures
 
         public Point OptionsWindowsLocation { get { return optionWindowsLocation; } set { optionWindowsLocation = value; } }
 
-        public FormStartPosition WindowsPosition { get { return windowsPosition; } set { windowsPosition = value; } }
+        public SavedStartPosition WindowsPosition { get { return windowsPosition; } set { windowsPosition = value; } }
         
         public bool PrefixStars {get{return prefixStars;} set{prefixStars = value;}}
 

@@ -2,10 +2,7 @@ using System;
 using System.Collections;
 using System.ComponentModel;
 using System.Net.Mail;
-using System.Runtime.InteropServices;
-using System.Speech.Synthesis;
 using System.Text.RegularExpressions;
-using System.Threading;
 using Structures;
 
 namespace myseq
@@ -24,11 +21,8 @@ namespace myseq
             this.discord = discord ?? new DiscordQueue(DiscordQueue.SendToWebhook, TimeSpan.FromSeconds(3));
         }
 
-        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
-        public static extern bool PlaySound(string lpszName, IntPtr hModule, uint dwFlags);
-
-        [DllImport("kernel32.dll", ExactSpelling = true)]
-        internal static extern bool Beep(uint freq, uint dur);
+        /// <summary>Makes the sounds. Alerts are silent without it.</summary>
+        public IAlertSounds Sounds;
 
         // Copied from the settings to improve packet processing speed
         private bool PrefixStars = true;
@@ -44,8 +38,6 @@ namespace myseq
         private string AlertPrefix = "";
 
         private bool playAlerts = false;
-        private static string sndFile;
-
         public void LoadSpawnInfo()
         {
             // Used to improve packet processing speed
@@ -350,20 +342,15 @@ namespace myseq
                         {
                             if (TalkOnMatch)
                             {
-                                Talker T = new Talker();
-                                T.speakText = TalkDescr + ", " + FixMobNameToSpeak(t) + ", is up.";
-                                ThreadStart threadDelegate = new ThreadStart(T.SpeakText);
-                                Thread newThread = new Thread(threadDelegate);
-                                newThread.Start();
+                                Sounds?.Speak(TalkDescr + ", " + FixMobNameToSpeak(t) + ", is up.");
                             }
                             else if (PlayOnMatch)
                             {
-                                String tempstr = AudioFile.Replace("\\", "\\\\");
-                                Play(tempstr);
+                                Sounds?.PlayFile(AudioFile.Replace("\\", "\\\\"));
                             }
                             else if (BeepOnMatch)
                             {
-                                ThreadPool.QueueUserWorkItem(_ => Beep(300, 100)); // waits until the beep ends
+                                Sounds?.Beep();
                             }
                             if (EmailOnMatch)
                             {
@@ -392,7 +379,6 @@ namespace myseq
                                 }
                                 mailMessage.Subject = "MySEQ Spawn Alert";
                                 mailMessage.Body = FixMobNameToSpeak(t) + " Spawned at " + DateTime.Now.ToShortTimeString() + " " + DateTime.Now.ToShortDateString();
-                                //MessageBox.Show(mailMessage.Subject + "\r\n" + mailMessage.Body);
                                 SmtpClient smtpClient = new SmtpClient(SMTPSettings.Instance.SmtpServer, SMTPSettings.Instance.SmtpPort);
                                 smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network;
                                 if (SMTPSettings.Instance.UseNetworkCredentials)
@@ -481,59 +467,6 @@ namespace myseq
             playAlerts = false;
         }
 
-        public void PlayAlertSound()
-        {
-            switch (settings.AlertSound)
-            {
-                case "Asterisk":
-                    System.Media.SystemSounds.Asterisk.Play();
-                    break;
-                case "Beep":
-                    System.Media.SystemSounds.Beep.Play();
-                    break;
-                case "Exclamation":
-                    System.Media.SystemSounds.Exclamation.Play();
-                    break;
-                case "Hand":
-                    System.Media.SystemSounds.Hand.Play();
-                    break;
-                case "Question":
-                    System.Media.SystemSounds.Question.Play();
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        public static void Play(string fileName)
-        {
-            sndFile = fileName;
-            System.Threading.ThreadStart entry =
-                               new System.Threading.ThreadStart(PlaySnd);
-            System.Threading.Thread thrd =
-                                    new System.Threading.Thread(entry);
-            thrd.Start();
-        }
-
-        private static void PlaySnd()
-        {
-            PlaySound(sndFile, IntPtr.Zero, 0);
-        }
-    }
-
-    public class Talker
-    {
-        public string speakText;
-        public static SpeechSynthesizer speech = new SpeechSynthesizer();
-        private static readonly object speaking = new object();
-
-        /// <summary>Speaks the text and waits until it is done. Alerts take turns, because Speak can hang when threads call it at the same time.</summary>
-        public void SpeakText()
-        {
-            lock (speaking)
-            {
-                speech.Speak(speakText);
-            }
-        }
+        public void PlayAlertSound() => Sounds?.PlaySystemSound(settings.AlertSound);
     }
 }

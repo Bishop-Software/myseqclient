@@ -36,8 +36,8 @@ namespace MySEQ.Tests
             Settings s = Settings.Instance;
             s.MapDir = s.CfgDir = s.FilterDir = s.LogDir = s.TimerDir = folder.Path;
             s.AutoConnect = s.saveSpawnTimers = s.AlwaysOnTop = false;
-            s.WindowState = FormWindowState.Normal;
-            s.WindowsPosition = FormStartPosition.Manual;
+            s.WindowState = SavedWindowState.Normal;
+            s.WindowsPosition = SavedStartPosition.Manual;
             s.WindowsLocation = OnScreen(30, 40);
             s.WindowsSize = new Size(700, 500);
             s.TitleBar = "Test title";
@@ -181,7 +181,7 @@ namespace MySEQ.Tests
         [Test]
         public void A_maximized_window_is_maximized_after_a_restart()
         {
-            Settings.Instance.WindowState = FormWindowState.Maximized;
+            Settings.Instance.WindowState = SavedWindowState.Maximized;
             for (int start = 1; start <= 2; start++)
             {
                 using (frmMain main = Start())
