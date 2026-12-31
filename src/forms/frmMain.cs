@@ -269,6 +269,7 @@ namespace myseq
             mapPane.SetComponents(this,eq);
 
             SpawnList.SetComponents(eq,mapCon,mapPane,filters,this);
+            SpawnList.ShowFilters(settings.ShowSpawnFilters);
 
             SpawnTimerList.SetComponents(eq, mapCon, mapPane, filters, this);
 
@@ -700,6 +701,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
+            settingMenu.Add(nameof(Settings.ShowSpawnFilters), () => SpawnList.ShowFilters(settings.ShowSpawnFilters), mnuShowSpawnFilters);
             settingMenu.Add(nameof(Settings.ShowMenuBar), ShowBars, mnuViewMenuBar, mnuShowMenuBar);
             settingMenu.Add(nameof(Settings.ShowStatusBar), ShowBars, mnuViewStatusBar);
             settingMenu.Add(nameof(Settings.ShowToolBar), ShowBars, mnuViewDepthFilterBar);
@@ -848,6 +850,8 @@ namespace myseq
         {
             
             eq.checkMobs(SpawnList, GroundItemList);
+            if (eq.spawnFilter.IsOn)
+                SpawnList.ShowFilterStatus();
 
         }
 
@@ -960,6 +964,7 @@ namespace myseq
                 if (settings.DepthFilter != depthFilter)
                     ToggleDepthFilter();
 
+                SpawnList.ClearFilters();
                 eq.Zoning = !isZone;
                 maps.LoadZone(zone);
                 eq.zoneMap.longname = mapPane.TabText;

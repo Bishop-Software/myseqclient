@@ -111,8 +111,15 @@ namespace myseq
                                 si.hidden = true;
                         }
                     }
-                    if (si.hidden && !mob.hidden) mob.delFromList = true;
-                    if (!si.hidden && mob.hidden) listReAdd = true;
+                    if (si.hidden != mob.hidden)
+                    {
+                        if (mob.filteredOut)
+                            mob.rowHeldBack = !si.hidden;
+                        else if (si.hidden)
+                            mob.delFromList = true;
+                        else
+                            listReAdd = true;
+                    }
                     mob.hidden = si.hidden;
                 } // end update_hidden
                 // Update mob types
@@ -248,6 +255,24 @@ namespace myseq
                     mob.Hide = si.Hide;
                     li.SubItems[9].Text = eq.hideNumToString(si.Hide);
                 }
+                bool filteredOut = !eq.spawnFilter.Matches(mob);
+                if (filteredOut != mob.filteredOut)
+                {
+                    mob.filteredOut = filteredOut;
+                    if (!filteredOut)
+                    {
+                        listReAdd = mob.rowHeldBack;
+                        mob.rowHeldBack = false;
+                    }
+                    else if (listReAdd)
+                    {
+                        listReAdd = false;
+                        mob.rowHeldBack = true;
+                    }
+                    else if (li.ListView != null && !mob.delFromList)
+                        mob.rowHeldBack = mob.delFromList = true;
+                }
+
                 mob.refresh = 0;
             } // end refresh > 10
             mob.refresh++;
@@ -511,7 +536,9 @@ namespace myseq
                 catch (Exception ex) { LogLib.WriteLine("Error adding " + si.Name + " to mobs hashtable: ", ex); }
 
                 // Add it to the spawn list if it's not supposed to be hidden
-                if (!si.hidden) eq.newSpawns.Add(item1);
+                si.filteredOut = !eq.spawnFilter.Matches(si);
+                si.rowHeldBack = si.filteredOut && !si.hidden;
+                if (!si.hidden && !si.filteredOut) eq.newSpawns.Add(item1);
             }
         }
 

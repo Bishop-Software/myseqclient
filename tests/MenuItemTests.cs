@@ -28,6 +28,7 @@ namespace MySEQ.Tests
             ["ShowGroundItemList"] = new[] { "mnuShowGroundItemList" },
             ["ShowListGridLines"] = new[] { "mnuShowListGridLines" },
             ["ShowListSearchBox"] = new[] { "mnuShowListSearchBox" },
+            ["ShowSpawnFilters"] = new[] { "mnuShowSpawnFilters" },
             ["CollectMobTrails"] = new[] { "mnuCollectMobTrails" },
             ["ShowNPCs"] = new[] { "mnuShowNPCs" },
             ["ShowCorpses"] = new[] { "mnuShowCorpses" },

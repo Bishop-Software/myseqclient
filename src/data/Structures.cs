@@ -195,6 +195,12 @@ namespace Structures
 
         public bool delFromList = false;
 
+        // The spawn list filters leave it out
+        public bool filteredOut = false;
+
+        // Its row would be in the spawn list without the filters
+        public bool rowHeldBack = false;
+
         public bool proxAlert = false;
 
         public bool alertMob = false;

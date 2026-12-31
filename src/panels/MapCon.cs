@@ -2592,7 +2592,7 @@ namespace myseq {
 
                 // Draw Corpses
 
-                if (sp.isCorpse && !sp.hidden)
+                if (sp.isCorpse && !eq.IsHiddenOnMap(sp))
 
                 {
 
@@ -2825,7 +2825,7 @@ namespace myseq {
 
                     // Draw Spawn if not Hidden
 
-                    if (!sp.hidden)
+                    if (!eq.IsHiddenOnMap(sp))
                     {
 
                         // Draw Spawn if the Spawn is within the Players Depth Filter
