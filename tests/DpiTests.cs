@@ -58,8 +58,8 @@ namespace MySEQ.Tests
         public void The_window_and_columns_are_larger_but_saved_as_they_were([Values(1f, 1.5f, 2f)] float scale)
         {
             Dpi.Scale = scale;
-            Settings.Instance.WindowState = FormWindowState.Normal;
-            Settings.Instance.WindowsPosition = FormStartPosition.Manual;
+            Settings.Instance.WindowState = SavedWindowState.Normal;
+            Settings.Instance.WindowsPosition = SavedStartPosition.Manual;
             Settings.Instance.WindowsLocation = Screen.PrimaryScreen.WorkingArea.Location + new Size(10, 10);
             Settings.Instance.WindowsSize = new Size(400, 300);
             prefs.Write("config.ini", "[SpawnList]", "ColumnWidths=101,33");

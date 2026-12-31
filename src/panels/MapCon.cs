@@ -33,7 +33,6 @@ using Structures;
 
 namespace myseq {
 
-    public enum FollowOption{None, Player, Target};
 
 
 

@@ -6,8 +6,6 @@ using System.Data;
 
 using System.Text;
 
-using System.Media;
-
 using System.Drawing;
 
 using System.Threading;
@@ -19,8 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 
 using System.Globalization;
-
-using System.Drawing.Drawing2D;
 
 using System.Text.RegularExpressions;
 

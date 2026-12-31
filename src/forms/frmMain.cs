@@ -221,6 +221,7 @@ namespace myseq
             Control.CheckForIllegalCrossThreadCalls = false;
 
             eq = new EQData(settings);
+            eq.alerts.Sounds = new AlertSounds();
             eq.cfg.UserFolder = Path.Combine(prefsFolder, "cfg");
 
             comm = new EQCommunications(eq, this, new WindowThread(this));
@@ -865,7 +866,7 @@ namespace myseq
 
             }
 
-            settings.WindowState = this.WindowState;
+            settings.WindowState = (SavedWindowState)WindowState;
 
             if (mapCon != null)
                 mapCon.ReAdjust();

@@ -15,8 +15,6 @@ using System.Globalization;
 
 using System.ComponentModel;
 
-using System.Drawing.Drawing2D;
-
 using System.Text.RegularExpressions;
 
 using System.Runtime.InteropServices;

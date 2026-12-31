@@ -86,7 +86,7 @@ namespace MySEQ.Tests
                 Assert.That(Settings.Instance, Is.SameAs(s), "classes keep the settings they were given");
                 Assert.That(s.Port, Is.EqualTo(5555));
                 Assert.That(s.BackColor, Is.EqualTo(System.Drawing.Color.Black));
-                Assert.That(s.WindowState, Is.EqualTo(System.Windows.Forms.FormWindowState.Normal));
+                Assert.That(s.WindowState, Is.EqualTo(SavedWindowState.Normal));
                 Assert.That(s.IPAddress1, Is.EqualTo("127.0.0.1"));
                 Assert.That(s.TitleBar, Is.EqualTo("2020-01-02T03:04:05Z"));
                 Assert.That(s.UpdateDelay, Is.EqualTo(200));
