@@ -1,6 +1,5 @@
 using System;
 
-using SpeechLib;
 
 using System.IO;
 using System.Linq;
@@ -18,6 +17,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 
 using System.Text;
+
+using System.Threading.Tasks;
 
 using System.Windows.Forms;
 
@@ -198,6 +199,7 @@ namespace myseq
             Control.CheckForIllegalCrossThreadCalls = false;
 
             eq = new EQData(settings);
+            eq.cfg.UserFolder = Path.Combine(prefsFolder, "cfg");
 
             comm = new EQCommunications(eq,this);
 
@@ -268,6 +270,7 @@ namespace myseq
             mapPane.SetComponents(this,eq);
 
             SpawnList.SetComponents(eq,mapCon,mapPane,filters,this);
+            SpawnList.ShowFilters(settings.ShowSpawnFilters);
 
             SpawnTimerList.SetComponents(eq, mapCon, mapPane, filters, this);
 
@@ -318,6 +321,29 @@ namespace myseq
             if (settings.AutoConnect)
                 Connect(false);
 
+        }
+
+        /// <summary>Adds a link to the main menu when there is a newer version. The window can be used in the meantime.</summary>
+        /// <param name="latestRelease">Where to ask for the latest release. Tests use a server of their own.</param>
+        public async Task LookForUpdate(Uri latestRelease)
+        {
+            if (!settings.CheckForUpdates)
+                return;
+
+            // On another thread, because looking up the proxy can take a while
+            System.Version current = typeof(frmMain).Assembly.GetName().Version;
+            string newer = await Task.Run(() => UpdateCheck.FindNewer(latestRelease, current));
+            if (newer == null || IsDisposed)
+                return;
+
+            var link = new ToolStripMenuItem("Version " + newer + " is available")
+            {
+                Name = "mnuNewVersion",
+                ToolTipText = "Open the download page",
+            };
+            link.Click += (sender, e) => WebLink.Open(UpdateCheck.ReleasePage(newer));
+            mnuMainMenu.ShowItemToolTips = true;
+            mnuMainMenu.Items.Add(link);
         }
 
         /// <summary>The path of a settings file from before 3.0.0. Even older versions kept these next to the program.</summary>
@@ -676,6 +702,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
+            settingMenu.Add(nameof(Settings.ShowSpawnFilters), () => SpawnList.ShowFilters(settings.ShowSpawnFilters), mnuShowSpawnFilters);
             settingMenu.Add(nameof(Settings.ShowMenuBar), ShowBars, mnuViewMenuBar, mnuShowMenuBar);
             settingMenu.Add(nameof(Settings.ShowStatusBar), ShowBars, mnuViewStatusBar);
             settingMenu.Add(nameof(Settings.ShowToolBar), ShowBars, mnuViewDepthFilterBar);
@@ -824,6 +851,8 @@ namespace myseq
         {
             
             eq.checkMobs(SpawnList, GroundItemList);
+            if (eq.spawnFilter.IsOn)
+                SpawnList.ShowFilterStatus();
 
         }
 
@@ -919,7 +948,7 @@ namespace myseq
                 curZone = zone.ToUpper();
                 toolStripShortName.Text = curZone;
                 mapPane.TabText = curZone.Length > 0
-                    ? new IniFile(Path.Combine(settings.CfgDir, "Zones.ini")).ReadValue("Zones", curZone, curZone.ToLower())
+                    ? eq.cfg.ReadIni("Zones.ini", "Zones", curZone, curZone.ToLower())
                     : "map_pane";
 
                 // Turn off collecting mob trails anytime load a new map
@@ -936,6 +965,7 @@ namespace myseq
                 if (settings.DepthFilter != depthFilter)
                     ToggleDepthFilter();
 
+                SpawnList.ClearFilters();
                 eq.Zoning = !isZone;
                 maps.LoadZone(zone);
                 eq.zoneMap.longname = mapPane.TabText;
@@ -1548,6 +1578,26 @@ namespace myseq
 
         }
 
+        private void mnuAlertFilters_Click(object sender, EventArgs e)
+        {
+            using (FilterWindow window = CreateFilterWindow())
+            {
+                window.TopMost = TopMost;
+                window.ShowDialog(this);
+            }
+        }
+
+        public FilterWindow CreateFilterWindow()
+        {
+            bool hasZone = !curZone.Equals("map_pane", StringComparison.OrdinalIgnoreCase);
+            // Without a zone, no filters are loaded yet
+            return new FilterWindow(filters, hasZone ? curZone : null, () =>
+            {
+                if (!curZone.Equals("map_pane", StringComparison.OrdinalIgnoreCase))
+                    reloadAlertFiles();
+            });
+        }
+
         private void mnuGlobalAlerts_Click(object sender, System.EventArgs e) 
 
         {
@@ -1886,9 +1936,7 @@ namespace myseq
             if (dialogBox("Add to Zone Hunt Filters", "Add name to Hunt list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.hunt, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Hunt, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1900,9 +1948,7 @@ namespace myseq
             if (dialogBox("Add to Zone Caution Filters", "Add name to Caution list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.caution, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Caution, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1914,9 +1960,7 @@ namespace myseq
             if (dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.danger, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Danger, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1928,9 +1972,7 @@ namespace myseq
             if (dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.alert, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Rare, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -2323,9 +2365,7 @@ namespace myseq
             if (dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.emailAlert, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Email, alertAddmobname);
 
                 reloadAlertFiles();
 

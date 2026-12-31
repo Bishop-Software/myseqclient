@@ -130,6 +130,162 @@ namespace MySEQ.Tests
 
         #endregion
 
+        #region Spawn list filters
+
+        private void Filter(Action<SpawnFilter> change)
+        {
+            change(eq.spawnFilter);
+            eq.ApplySpawnFilter(spawnList);
+        }
+
+        private void SendMixedSpawns()
+        {
+            Send(Spawn(1, "Tester", Player, 50, 2, 1));
+            Send(Spawn(2, "a_rat00", Npc, 10, 1, 2));
+            Send(Spawn(3, "a_cleric00", Npc, 60, 2, 1));
+            Send(Spawn(4, "a_cleric01", Npc, 66, 2, 2));
+            Send(Spawn(5, "a_rat's_corpse00", Corpse, 10, 1, 2));
+            Send(Spawn(6, "Pet00", Npc, 40, 1, 1, owner: 1));
+            Send(Spawn(7, "Merc00", Npc, 50, 1, 1, lastName: "Tester's Mercenary"));
+            EndOfReply();
+        }
+
+        [TestCase("Barbarian", "", null, null, SpawnKind.Any, "2 4 5")]
+        [TestCase("", "Cleric", null, null, SpawnKind.Any, "1 3 4")]
+        [TestCase("", "Cleric", 60, 65, SpawnKind.Any, "3")]
+        [TestCase("", "", 50, null, SpawnKind.Any, "1 3 4 7")]
+        [TestCase("", "", null, 10, SpawnKind.Any, "2 5")]
+        [TestCase("", "", null, null, SpawnKind.NPC, "2 3 4")]
+        [TestCase("", "", null, null, SpawnKind.Player, "1")]
+        [TestCase("", "", null, null, SpawnKind.Corpse, "5")]
+        [TestCase("", "", null, null, SpawnKind.Pet, "6")]
+        [TestCase("", "", null, null, SpawnKind.Mercenary, "7")]
+        [TestCase("", "", null, null, SpawnKind.Any, "1 2 3 4 5 6 7")]
+        public void Filters_choose_what_is_listed(string race, string @class, int? lowest, int? highest, SpawnKind kind, string expected)
+        {
+            void Choose(SpawnFilter f)
+            {
+                f.Race = race;
+                f.Class = @class;
+                f.LowestLevel = lowest;
+                f.HighestLevel = highest;
+                f.Kind = kind;
+            }
+
+            SendMixedSpawns();
+            Filter(Choose);
+            Assert.That(Listed(), Is.EquivalentTo(expected.Split(' ')), "spawns that were listed");
+            Assert.That(eq.HeldBackCount(), Is.EqualTo(7 - Listed().Length));
+
+            Filter(f => f.Clear());
+            Assert.That(Listed(), Has.Length.EqualTo(7));
+            Assert.That(eq.HeldBackCount(), Is.Zero);
+
+            eq.Clear();
+            spawnList.listView.Items.Clear();
+            Filter(Choose);
+            SendMixedSpawns();
+            Assert.That(Listed(), Is.EquivalentTo(expected.Split(' ')), "new spawns");
+        }
+
+        [Test]
+        public void Races_and_classes_are_those_in_the_zone()
+        {
+            Assert.That(eq.spawnFilter.Races(), Is.Empty);
+            Send(Spawn(1, "a_rat00", @class: 1, race: 2));
+            Send(Spawn(2, "a_cleric00", @class: 2, race: 1));
+            Send(Spawn(3, "a_cleric01", @class: 2, race: 1));
+
+            Assert.That(eq.spawnFilter.Races(), Is.EqualTo(new[] { "Barbarian", "Human" }));
+            Assert.That(eq.spawnFilter.Classes(), Is.EqualTo(new[] { "Cleric", "Warrior" }));
+            eq.spawnFilter.Race = "Human";
+            Assert.That(eq.spawnFilter.Classes(), Is.EqualTo(new[] { "Cleric" }));
+        }
+
+        [Test]
+        public void A_spawn_that_changes_enters_and_leaves_the_filtered_list()
+        {
+            Send(Spawn(1, "a_rat00", level: 10));
+            EndOfReply();
+            Filter(f => f.LowestLevel = 20);
+            Assert.That(Listed(), Is.Empty);
+
+            SendChange(Spawn(1, "a_rat00", level: 20));
+            EndOfReply();
+            Assert.That(Listed(), Is.EqualTo(new[] { "1" }));
+
+            SendChange(Spawn(1, "a_rat00", level: 19));
+            EndOfReply();
+            Assert.That(Listed(), Is.Empty);
+        }
+
+        [Test]
+        public void A_filter_that_changes_before_a_row_is_removed_keeps_one_row()
+        {
+            Send(Spawn(1, "a_rat00", level: 10));
+            EndOfReply();
+            Filter(f => f.HighestLevel = 15);
+            SendChange(Spawn(1, "a_rat00", level: 20)); // removed at the end of the reply
+            Filter(f => f.Clear());
+            EndOfReply();
+            Assert.That(Listed(), Is.EqualTo(new[] { "1" }));
+        }
+
+        [Test]
+        public void Filters_and_the_view_menu_work_together()
+        {
+            Send(Spawn(1, "a_rat00", level: 10));
+            EndOfReply();
+            Filter(f => f.LowestLevel = 20);
+
+            SetShow("ShowNPCs", false);
+            Send(Spawn(1, "a_rat00", level: 10), updateHidden: true);
+            EndOfReply();
+            Filter(f => f.Clear());
+            Assert.That(Listed(), Is.Empty, "still hidden by the menu");
+
+            Filter(f => f.LowestLevel = 20);
+            SetShow("ShowNPCs", true);
+            Send(Spawn(1, "a_rat00", level: 10), updateHidden: true);
+            EndOfReply();
+            Assert.That(Listed(), Is.Empty, "still held back by the filter");
+
+            Filter(f => f.Clear());
+            Assert.That(Listed(), Is.EqualTo(new[] { "1" }));
+        }
+
+        [Test]
+        public void Filtered_spawns_are_only_hidden_on_the_map_when_asked()
+        {
+            Send(Spawn(1, "a_rat00", level: 10, x: 5, y: 5));
+            EndOfReply();
+            Filter(f => f.LowestLevel = 20);
+
+            Settings.Instance.HideFilteredOnMap = false;
+            Assert.That(eq.IsHiddenOnMap(Mob(1)), Is.False);
+            Assert.That(eq.FindMob(1, 5, 5), Is.SameAs(Mob(1)));
+
+            Settings.Instance.HideFilteredOnMap = true;
+            Assert.That(eq.IsHiddenOnMap(Mob(1)), Is.True);
+            Assert.That(eq.FindMob(1, 5, 5), Is.Null);
+            Filter(f => f.Clear());
+            Assert.That(eq.IsHiddenOnMap(Mob(1)), Is.False);
+        }
+
+        [Test]
+        public void A_filtered_spawn_still_gives_an_alert()
+        {
+            Settings.Instance.HideFilteredOnMap = true;
+            Filter(f => f.LowestLevel = 60);
+            FilterList("hunt").Add("Fippy");
+            Send(Spawn(1, "Fippy_Darkpaw00", level: 5));
+            EndOfReply();
+            Assert.That(Listed(), Is.Empty);
+            Assert.That(Mob(1).isHunt, Is.True);
+        }
+
+        #endregion
+
         #region New spawns
 
         [Test]
@@ -828,6 +984,64 @@ namespace MySEQ.Tests
             eq.InitLookups();
             Assert.That(eq.raceNumtoString(race), Is.EqualTo(expected));
         }
+
+        #region Names and colors from the user
+
+        private void UserFile(string name, params string[] lines)
+        {
+            eq.cfg.UserFolder = folder.File("user");
+            Directory.CreateDirectory(eq.cfg.UserFolder);
+            File.WriteAllLines(Path.Combine(eq.cfg.UserFolder, name), lines);
+        }
+
+        [Test]
+        public void Race_and_class_names_of_the_user_are_used_first()
+        {
+            UserFile("Races.ini", "; my names", "[Races]", "2 = Northman", "2250=Thing", "3000=New Race", "x=Bad", "1=");
+            UserFile("Classes.ini", "1=Fighter");
+            eq.InitLookups();
+
+            Assert.That(new[] { 1, 2, 3, 2250, 3000 }.Select(eq.raceNumtoString),
+                Is.EqualTo(new[] { "Human", "Northman", "3: Unknown", "Thing", "New Race" }));
+            Assert.That(new[] { 1, 2 }.Select(eq.classNumToString), Is.EqualTo(new[] { "Fighter", "Cleric" }));
+        }
+
+        [Test]
+        public void Item_names_of_the_user_are_used_first_and_bad_lines_are_ignored()
+        {
+            UserFile("GroundItems.ini", "; IT10500_ACTORDEF=Comment", "x=y", "ITx_ACTORDEF=Bad", "IT10400_ACTORDEF=My Sword", "IT5_ACTORDEF=New Item");
+            eq.InitLookups();
+            Assert.That(new[] { 10400, 10500, 5 }.Select(eq.itemNumToString), Is.EqualTo(new[] { "My Sword", "Round Shield", "New Item" }));
+        }
+
+        [Test]
+        public void Colors_of_the_user_are_added()
+        {
+            folder.Write("RGB.txt", "1 2 3\t\tfirst", "4 5 6\t\tsecond");
+            UserFile("RGB.txt", "300 0 0\t\tbad", "7 8 9\t\tfirst");
+            eq.InitLookups();
+            Assert.That(eq.zoneMap.ColorChart.StringToColor("first").ToArgb(), Is.EqualTo(Color.FromArgb(7, 8, 9).ToArgb()));
+            Assert.That(eq.zoneMap.ColorChart.StringToColor("second").ToArgb(), Is.EqualTo(Color.FromArgb(4, 5, 6).ToArgb()));
+        }
+
+        [TestCase(80, "50/64/75/79/82")]
+        [TestCase(20, "12/14/15/19/22")]
+        public void Con_levels_of_the_user_are_used_first(int level, string expected)
+        {
+            folder.Write("ConLevels.ini", "[Con Levels]", "0=2", "20=12/14/15", "80=59/64/75");
+            UserFile("ConLevels.ini", "[Con Levels]", "80=50/64/75");
+            Assert.That(ConColors(level), Is.EqualTo(expected));
+        }
+
+        [TestCase("Races.txt")]
+        [TestCase("Classes.txt")]
+        [TestCase("GroundItems.ini")]
+        [TestCase("Zones.ini")]
+        [TestCase("RGB.txt")]
+        public void The_files_that_a_new_version_replaces_say_so(string name) =>
+            Assert.That(File.ReadLines(Path.Combine(SourceFolder(), "..", "cfg", name)).First(), Does.Contain(@"%APPDATA%\MySEQ\cfg"));
+
+        #endregion
 
         private static string SourceFolder([CallerFilePath] string file = null) => System.IO.Path.GetDirectoryName(file);
     }

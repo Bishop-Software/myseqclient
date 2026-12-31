@@ -56,7 +56,8 @@ namespace myseq
         public readonly NumericUpDown spnUpdateDelay = Number(10, 1000), spnOverrideLevel = Number(-1, 255), spnLogLevel = Number(0, 100);
         public readonly TextBox txtWindowName = Box(300), txtSearchString = Box(300);
         public readonly CheckBox chkShowZoneName = Check("Show the zone name"), chkShowCharName = Check("Show the character name"),
-            chkSaveOnExit = Check("Save settings when MySEQ closes");
+            chkSaveOnExit = Check("Save settings when MySEQ closes"),
+            chkCheckForUpdates = Check("Look for a new version when MySEQ starts");
 
         // Map
         private readonly CheckBox chkMap = Check("Map"), chkText = Check("Zone labels"), chkGrid = Check("Grid lines"),
@@ -78,6 +79,8 @@ namespace myseq
             optDangerNone = Option("None"), optDangerBeep = Option("Beep"), optDangerSpeak = Option("Speak"), optDangerPlay = Option("Play file:"),
             optAlertNone = Option("None"), optAlertBeep = Option("Beep"), optAlertSpeak = Option("Speak"), optAlertPlay = Option("Play file:");
         public readonly TextBox txtHuntAudioFile = Box(130), txtCautionAudioFile = Box(130), txtDangerAudioFile = Box(130), txtAlertAudioFile = Box(130);
+        public readonly CheckBox chkHuntDiscord = Check("Discord"), chkCautionDiscord = Check("Discord"),
+            chkDangerDiscord = Check("Discord"), chkAlertDiscord = Check("Discord");
         public readonly CheckBox chkColorRangeCircle = Check("Range circle");
         public readonly NumericUpDown spnRangeCircle = Number(0, 1000), numMinAlertLevel = Number(-1, 255);
         public readonly ComboBox cmbHatch = new ComboBox { Width = Dpi.ToScreen(160) }, cmbAlertSound = new ComboBox { Width = Dpi.ToScreen(160) };
@@ -94,7 +97,8 @@ namespace myseq
             textSMTPUsername = Box(240), textSMTPPassword = Box(240), textSMTPFromEmail = Box(300), textSMTPToEmail = Box(300),
             textSMTPCCEmail = Box(300), textDiscordWebhookUrl = Box(440);
         private readonly CheckBox checkBoxSMTPUseSecureAuthentication = Check("Use a secure connection (SSL)"),
-            checkBoxSMTPUseNetworkCredentials = Check("Sign in with my Windows account"), checkBoxSavePassword = Check("Save the password");
+            checkBoxSMTPUseNetworkCredentials = Check("Sign in with my Windows account"), checkBoxSavePassword = Check("Save the password"),
+            checkBoxShowDiscordWebhookUrl = Check("Show the address");
         private readonly Button btnTestEmail = Command("Send Test Email"), btnTestMessage = Command("Send Test Message");
 
         private readonly TabControl tabOptions = new TabControl();
@@ -169,6 +173,7 @@ namespace myseq
             spnOverrideLevel.Value = settings.LevelOverride;
             spnUpdateDelay.Value = settings.UpdateDelay;
             chkSaveOnExit.Checked = settings.SaveOnExit;
+            chkCheckForUpdates.Checked = settings.CheckForUpdates;
             chkPrefixAlerts.Checked = settings.PrefixStars;
             chkAffixAlerts.Checked = settings.AffixStars;       // affix
             chkCorpsesAlerts.Checked = settings.CorpseAlerts;
@@ -179,6 +184,7 @@ namespace myseq
             optHuntSpeak.Checked = settings.TalkOnHunt;
             optHuntPlay.Checked = settings.PlayOnHunt;
             txtHuntAudioFile.Text = settings.HuntAudioFile;
+            chkHuntDiscord.Checked = settings.DiscordOnHunt;
             txtCautionPrefix.Text = settings.CautionPrefix;
             chkCautionMatchFull.Checked = settings.MatchFullTextC;  //Caution
             optCautionNone.Checked = settings.NoneOnCaution;
@@ -186,6 +192,7 @@ namespace myseq
             optCautionSpeak.Checked = settings.TalkOnCaution;
             optCautionPlay.Checked = settings.PlayOnCaution;
             txtCautionAudioFile.Text = settings.CautionAudioFile;
+            chkCautionDiscord.Checked = settings.DiscordOnCaution;
             txtDangerPrefix.Text = settings.DangerPrefix;
             chkDangerMatchFull.Checked = settings.MatchFullTextD;  //danger
             optDangerNone.Checked = settings.NoneOnDanger;
@@ -193,6 +200,7 @@ namespace myseq
             optDangerSpeak.Checked = settings.TalkOnDanger;
             optDangerPlay.Checked = settings.PlayOnDanger;
             txtDangerAudioFile.Text = settings.DangerAudioFile;
+            chkDangerDiscord.Checked = settings.DiscordOnDanger;
             txtAlertPrefix.Text = settings.AlertPrefix;
             chkAlertMatchFull.Checked = settings.MatchFullTextA;  //Rare
             optAlertNone.Checked = settings.NoneOnAlert;
@@ -200,6 +208,7 @@ namespace myseq
             optAlertSpeak.Checked = settings.TalkOnAlert;
             optAlertPlay.Checked = settings.PlayOnAlert;
             txtAlertAudioFile.Text = settings.AlertAudioFile;
+            chkAlertDiscord.Checked = settings.DiscordOnAlert;
             spnRangeCircle.Value = settings.RangeCircle;
             numMinAlertLevel.Value = settings.MinAlertLevel;
             spnSpawnSize.Value = settings.SpawnDrawSize;
@@ -278,6 +287,7 @@ namespace myseq
                 settings.Port = port;
             settings.LevelOverride = (int)spnOverrideLevel.Value;
             settings.SaveOnExit = chkSaveOnExit.Checked;
+            settings.CheckForUpdates = chkCheckForUpdates.Checked;
             settings.UpdateDelay = (int)spnUpdateDelay.Value;
             settings.CorpseAlerts = chkCorpsesAlerts.Checked;
             settings.BackColor = picMapBackgroundColor.BackColor;
@@ -291,6 +301,7 @@ namespace myseq
             settings.TalkOnHunt = optHuntSpeak.Checked;
             settings.PlayOnHunt = optHuntPlay.Checked;
             settings.HuntAudioFile = txtHuntAudioFile.Text;
+            settings.DiscordOnHunt = chkHuntDiscord.Checked;
             settings.CautionPrefix = txtCautionPrefix.Text;
             settings.MatchFullTextC = chkCautionMatchFull.Checked;  //Caution
             settings.NoneOnCaution = optCautionNone.Checked;
@@ -298,6 +309,7 @@ namespace myseq
             settings.TalkOnCaution = optCautionSpeak.Checked;
             settings.PlayOnCaution = optCautionPlay.Checked;
             settings.CautionAudioFile = txtCautionAudioFile.Text;
+            settings.DiscordOnCaution = chkCautionDiscord.Checked;
             settings.DangerPrefix = txtDangerPrefix.Text;
             settings.MatchFullTextD = chkDangerMatchFull.Checked;  //Caution
             settings.NoneOnDanger = optDangerNone.Checked;
@@ -305,6 +317,7 @@ namespace myseq
             settings.TalkOnDanger = optDangerSpeak.Checked;
             settings.PlayOnDanger = optDangerPlay.Checked;
             settings.DangerAudioFile = txtDangerAudioFile.Text;
+            settings.DiscordOnDanger = chkDangerDiscord.Checked;
             settings.AlertPrefix = txtAlertPrefix.Text;
             settings.MatchFullTextA = chkAlertMatchFull.Checked;  //Rare
             settings.NoneOnAlert = optAlertNone.Checked;
@@ -312,6 +325,7 @@ namespace myseq
             settings.TalkOnAlert = optAlertSpeak.Checked;
             settings.PlayOnAlert = optAlertPlay.Checked;
             settings.AlertAudioFile = txtAlertAudioFile.Text;
+            settings.DiscordOnAlert = chkAlertDiscord.Checked;
             settings.RangeCircle = (int)spnRangeCircle.Value;
             settings.DrawOptions = GetDrawOptions();
             settings.ShowTargetInfo = chkShowTargetInfo.Checked;
@@ -374,7 +388,7 @@ namespace myseq
                     Caption("Your level for con colors (-1 is automatic)"), spnOverrideLevel,
                     Caption("Log level (0 is off, 1 is errors, 9 is everything)"), spnLogLevel,
                     Caption("Page for searches"), txtSearchString,
-                    chkSaveOnExit));
+                    chkSaveOnExit, chkCheckForUpdates));
 
             AddPage("Map",
                 Group("Show on the map", 3,
@@ -390,11 +404,11 @@ namespace myseq
                 Group("Behavior", 1, chkAddjust, chkSelectSpawnList));
 
             AddPage("Alerts",
-                Group("Spawns in your filters", 5,
-                    Caption("Hunt"), txtHuntPrefix, chkHuntMatchFull, Row(optHuntNone, optHuntBeep, optHuntSpeak, optHuntPlay), txtHuntAudioFile,
-                    Caption("Caution"), txtCautionPrefix, chkCautionMatchFull, Row(optCautionNone, optCautionBeep, optCautionSpeak, optCautionPlay), txtCautionAudioFile,
-                    Caption("Danger"), txtDangerPrefix, chkDangerMatchFull, Row(optDangerNone, optDangerBeep, optDangerSpeak, optDangerPlay), txtDangerAudioFile,
-                    Caption("Rare"), txtAlertPrefix, chkAlertMatchFull, Row(optAlertNone, optAlertBeep, optAlertSpeak, optAlertPlay), txtAlertAudioFile),
+                Group("Spawns in your filters", 6,
+                    Caption("Hunt"), txtHuntPrefix, chkHuntMatchFull, Row(optHuntNone, optHuntBeep, optHuntSpeak, optHuntPlay), txtHuntAudioFile, chkHuntDiscord,
+                    Caption("Caution"), txtCautionPrefix, chkCautionMatchFull, Row(optCautionNone, optCautionBeep, optCautionSpeak, optCautionPlay), txtCautionAudioFile, chkCautionDiscord,
+                    Caption("Danger"), txtDangerPrefix, chkDangerMatchFull, Row(optDangerNone, optDangerBeep, optDangerSpeak, optDangerPlay), txtDangerAudioFile, chkDangerDiscord,
+                    Caption("Rare"), txtAlertPrefix, chkAlertMatchFull, Row(optAlertNone, optAlertBeep, optAlertSpeak, optAlertPlay), txtAlertAudioFile, chkAlertDiscord),
                 Group("Text and names", 3, chkPrefixAlerts, chkAffixAlerts, chkCorpsesAlerts),
                 Group("Spawns near you", 2,
                     chkColorRangeCircle, spnRangeCircle,
@@ -433,9 +447,13 @@ namespace myseq
                     Caption("From"), textSMTPFromEmail, Caption("To"), textSMTPToEmail, Caption("CC"), textSMTPCCEmail,
                     Caption(""), btnTestEmail));
 
-            AddPage("Discord", Group("Webhook", 2, Caption("Address"), textDiscordWebhookUrl, Caption(""), btnTestMessage));
+            AddPage("Discord", Group("Webhook", 2, Caption("Address"), textDiscordWebhookUrl,
+                Caption(""), checkBoxShowDiscordWebhookUrl, Caption(""), btnTestMessage,
+                Caption(""), Caption("Choose which spawns to send on the Alerts tab. The Discord button on the toolbar turns them all on or off.")));
 
-            textSMTPPassword.UseSystemPasswordChar = true;
+            textSMTPPassword.UseSystemPasswordChar = textDiscordWebhookUrl.UseSystemPasswordChar = true;
+            checkBoxShowDiscordWebhookUrl.CheckedChanged += (s, e) =>
+                textDiscordWebhookUrl.UseSystemPasswordChar = !checkBoxShowDiscordWebhookUrl.Checked;
             cmbAlertSound.Items.AddRange(new object[] { "Asterisk", "Beep", "Exclamation", "Hand", "Question" });
 
             spnSpawnSize.ValueChanged += spnSpawnSize_ValueChanged;
@@ -1313,8 +1331,8 @@ namespace myseq
                 }
                 catch (Exception ex)
                 {
-                    LogLib.WriteLine("Error sending Discord test message: ", ex);
-                    MessageBox.Show("Could not send the test message: " + ex.Message, "Discord Test Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    DiscordQueue.LogError("Error sending Discord test message: ", ex);
+                    MessageBox.Show("Could not send the test message: " + DiscordSettings.Instance.HideAddress(ex.Message), "Discord Test Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

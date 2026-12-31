@@ -31,6 +31,8 @@ namespace myseq
                 var main = new frmMain();
                 if (ServerToConnect(args) is int server)
                     main.ConnectTo(server);
+                // Only here, so that tests that start the form do not go online
+                main.Shown += (sender, e) => _ = main.LookForUpdate(UpdateCheck.LatestRelease);
                 Application.Run(main);
 
                 // The settings are saved and the server is free again, so the next one can start

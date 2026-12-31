@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 
 namespace myseq
@@ -61,9 +62,9 @@ namespace myseq
 					{
 						NamedColor nc = new NamedColor();
 						nc.Name = (colorName);
-						byte red   = byte.Parse(colorValues[0]);
-						byte green = byte.Parse(colorValues[1]);
-						byte blue  = byte.Parse(colorValues[2]);
+						if (!byte.TryParse(colorValues[0], out byte red) || !byte.TryParse(colorValues[1], out byte green) ||
+							!byte.TryParse(colorValues[2], out byte blue))
+							return;
 						nc.Color   = Color.FromArgb(red, green, blue);
 						if (!NamedColors.ContainsKey(nc.Name))
 							NamedColors.Add(nc.Name, nc);
@@ -73,10 +74,10 @@ namespace myseq
 
 		}
 
-		public void Initialise(string filename)
+		public void Initialise(IEnumerable<string> filenames)
 		{
 			NamedColors = new Hashtable();
-			if (File.Exists(filename)) 
+			foreach (string filename in filenames)
 			{
 				using (StreamReader sr = new StreamReader(filename)) 
 				{

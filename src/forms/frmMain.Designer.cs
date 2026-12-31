@@ -70,6 +70,7 @@ namespace myseq
             this.toolStripSeparator18 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuReloadAlerts = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
+            this.mnuAlertFilters = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuEditGlobalAlerts = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuEditZoneAlerts = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
@@ -88,6 +89,7 @@ namespace myseq
             this.toolStripSeparator7 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuShowListGridLines = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowListSearchBox = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuShowSpawnFilters = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowGridLines = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator8 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuShowCorpses = new System.Windows.Forms.ToolStripMenuItem();
@@ -581,6 +583,7 @@ namespace myseq
             this.toolStripSeparator18,
             this.mnuReloadAlerts,
             this.toolStripSeparator4,
+            this.mnuAlertFilters,
             this.mnuEditGlobalAlerts,
             this.mnuEditZoneAlerts,
             this.toolStripSeparator5,
@@ -680,6 +683,13 @@ namespace myseq
             this.toolStripSeparator4.Name = "toolStripSeparator4";
             this.toolStripSeparator4.Size = new System.Drawing.Size(170, 6);
             //
+            // mnuAlertFilters
+            //
+            this.mnuAlertFilters.Name = "mnuAlertFilters";
+            this.mnuAlertFilters.Size = new System.Drawing.Size(173, 22);
+            this.mnuAlertFilters.Text = "&View and Remove Alert Filters...";
+            this.mnuAlertFilters.Click += new System.EventHandler(this.mnuAlertFilters_Click);
+            //
             // mnuEditGlobalAlerts
             //
             this.mnuEditGlobalAlerts.Name = "mnuEditGlobalAlerts";
@@ -730,6 +740,7 @@ namespace myseq
             this.toolStripSeparator7,
             this.mnuShowListGridLines,
             this.mnuShowListSearchBox,
+            this.mnuShowSpawnFilters,
             this.mnuShowGridLines,
             this.toolStripSeparator8,
             this.mnuShowCorpses,
@@ -818,6 +829,12 @@ namespace myseq
             this.mnuShowListSearchBox.Name = "mnuShowListSearchBox";
             this.mnuShowListSearchBox.Size = new System.Drawing.Size(172, 22);
             this.mnuShowListSearchBox.Text = "List Search Box";
+            // 
+            // mnuShowSpawnFilters
+            // 
+            this.mnuShowSpawnFilters.Name = "mnuShowSpawnFilters";
+            this.mnuShowSpawnFilters.Size = new System.Drawing.Size(172, 22);
+            this.mnuShowSpawnFilters.Text = "Spawn List Filters";
             //
             // mnuShowGridLines
             //
@@ -2508,6 +2525,7 @@ namespace myseq
         private ToolStripMenuItem mnuEditMain;
         private ToolStripMenuItem mnuReloadAlerts;
         private ToolStripSeparator toolStripSeparator4;
+        private ToolStripMenuItem mnuAlertFilters;
         private ToolStripMenuItem mnuEditGlobalAlerts;
         private ToolStripMenuItem mnuEditZoneAlerts;
         private ToolStripSeparator toolStripSeparator5;
@@ -2714,6 +2732,7 @@ namespace myseq
         private ToolStripMenuItem mnuViewDepthFilterBar;
         private ToolStripMenuItem addMapTextToolStripMenuItem;
         private ToolStripMenuItem mnuShowListSearchBox;
+        private ToolStripMenuItem mnuShowSpawnFilters;
         private ToolStripMenuItem mnuSmallTargetInfo;
         private ToolStripMenuItem mnuSmallTargetInfo2;
         private ToolStripButton toolStripEmailAlerts;

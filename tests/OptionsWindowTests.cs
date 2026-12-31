@@ -62,6 +62,7 @@ namespace MySEQ.Tests
             {
                 Add($"txt{type[0]}Prefix", type[0] + "Prefix", "a" + type[1], "b" + type[1]);
                 Add($"txt{type[0]}AudioFile", type[0] + "AudioFile", type[0] + "1.wav", type[0] + "2.wav");
+                Add($"chk{type[0]}Discord", "DiscordOn" + type[0], false, true);
                 Add($"chk{type[0]}MatchFull", "MatchFullText" + type[1], false, true);
                 Add($"opt{type[0]}None", "NoneOn" + type[0], false, true);
                 Add($"opt{type[0]}Beep", "BeepOn" + type[0], false, true);
@@ -71,7 +72,8 @@ namespace MySEQ.Tests
 
             foreach (string[] check in new[]
             {
-                new[] { "chkSaveOnExit", "SaveOnExit" }, new[] { "chkPrefixAlerts", "PrefixStars" },
+                new[] { "chkSaveOnExit", "SaveOnExit" }, new[] { "chkCheckForUpdates", "CheckForUpdates" },
+                new[] { "chkPrefixAlerts", "PrefixStars" },
                 new[] { "chkAffixAlerts", "AffixStars" }, new[] { "chkCorpsesAlerts", "CorpseAlerts" },
                 new[] { "chkColorRangeCircle", "ColorRangeCircle" }, new[] { "chkDrawFoV", "DrawFoV" },
                 new[] { "chkShowZoneName", "ShowZoneName" }, new[] { "chkShowCharName", "ShowCharName" },
@@ -295,6 +297,18 @@ namespace MySEQ.Tests
                 SMTPSettings.Instance = email;
                 DiscordSettings.Instance.DiscordWebhookUrl = discord;
             }
+        }
+
+        [Test]
+        public void Discord_address_is_hidden_until_asked()
+        {
+            var address = (TextBox)Field("textDiscordWebhookUrl").GetValue(window);
+            var show = (CheckBox)Field("checkBoxShowDiscordWebhookUrl").GetValue(window);
+            Assert.That(address.UseSystemPasswordChar, Is.True);
+            show.Checked = true;
+            Assert.That(address.UseSystemPasswordChar, Is.False);
+            show.Checked = false;
+            Assert.That(address.UseSystemPasswordChar, Is.True);
         }
 
         [TestCase(false, DialogResult.None)]
