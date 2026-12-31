@@ -70,9 +70,9 @@ namespace MySEQ.Tests
             Application.DoEvents();
 
             main.ProcessMap(new SPAWNINFO { Name = zone });
-            main.gconLevel = 50;
+            eq.SetConLevel(50);
             eq.playerinfo.Level = 50;
-            eq.fillConColors(main);
+            eq.fillConColors();
             AddSpawns();
             Application.DoEvents();
         }

@@ -325,7 +325,7 @@ namespace myseq
                     ((si.Z - eq.playerinfo.Z) * (si.Z - eq.playerinfo.Z)));
 
                 if (settings.FollowOption == FollowOption.Target)
-                    f1.ReAdjust();
+                    eq.OnFollowedSpawnMoved();
                 li.SubItems[16].Text = sd.ToString("#.000");
             }
             if (listReAdd) eq.newSpawns.Add(li);

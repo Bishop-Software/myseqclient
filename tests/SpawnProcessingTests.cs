@@ -66,7 +66,7 @@ namespace MySEQ.Tests
             main.toolStripLookupBox3 = searchBoxes[3];
             main.toolStripLookupBox4 = searchBoxes[4];
             main.toolStripLookupBox5 = searchBoxes[5];
-            eq.fillConColors(main);
+            eq.fillConColors();
 
             filters = new Filters(Settings.Instance);
             spawnList = new ListViewPanel(0, Settings.Instance);
@@ -942,7 +942,7 @@ namespace MySEQ.Tests
             Settings.Instance.SoDCon = Settings.Instance.SoFCon = false;
             Settings.Instance.DefaultCon = true;
             Settings.Instance.LevelOverride = level;
-            eq.fillConColors(main);
+            eq.fillConColors();
 
             // The last level below the player with each color, and the last yellow level
             int Last(Color color) => Array.FindLastIndex(eq.conColors, b => b.Color == color);

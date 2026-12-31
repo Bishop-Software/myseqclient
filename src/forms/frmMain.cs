@@ -98,9 +98,6 @@ namespace myseq
         private readonly Settings settings;
 
         private WindowLayout layout;
-        public int gLastconLevel = -1;
-        public int gconLevel = -1;
-        public string gConBaseName = "";
 
         private ConnectionState connection;
 
@@ -233,6 +230,7 @@ namespace myseq
             InitializeComponent();
             CreateMobSearchBoxes();
             CreateCharacterMenu();
+            ShowPlayerChanges();
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             CreateSettingMenu();
@@ -1662,6 +1660,20 @@ namespace myseq
                 mapCon.ReAdjust();
         }
 
+        /// <summary>Keeps the title, menu, map and level box up to date with the player.</summary>
+        private void ShowPlayerChanges()
+        {
+            eq.PlayerRenamed += () =>
+            {
+                SetCharSelection(eq.playerinfo.Name);
+                SetTitle();
+            };
+            eq.FollowedSpawnMoved += ReAdjust;
+            eq.ConColorsChanged += () => toolStripLevel.Text = ConLevelText;
+        }
+
+        private string ConLevelText => settings.LevelOverride == -1 ? "Auto" : settings.LevelOverride.ToString();
+
         private void CreateCharacterMenu()
         {
             characterMenu = new CharacterMenu(comm, mnuChar1, mnuChar2, mnuChar3, mnuChar4, mnuChar5, mnuChar6,
@@ -1754,7 +1766,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Player:
 
-                    eq.ProcessPlayer(si, this);
+                    eq.ProcessPlayer(si);
 
                     break;
 
@@ -1945,7 +1957,7 @@ namespace myseq
             settings.DefaultCon = sender == mnuConDefault;
             UpdateConMenu();
 
-            eq.fillConColors(this);
+            eq.fillConColors();
             eq.UpdateMobListColors();
         }
 
@@ -2523,7 +2535,7 @@ namespace myseq
 
         private void toolStripLevel_Leave(object sender, EventArgs e)
         {
-            string current = settings.LevelOverride == -1 ? "Auto" : settings.LevelOverride.ToString();
+            string current = ConLevelText;
             string text = toolStripLevel.Text.Trim();
 
             if (text == current || SetConLevel(text))
@@ -2542,9 +2554,7 @@ namespace myseq
                 && !(int.TryParse(text, out level) && level >= 1 && level <= EQData.MaxLevel))
                 return false;
 
-            gConBaseName = "";
-            gconLevel = level; // the next reply from the server updates the colors
-            settings.LevelOverride = level;
+            eq.SetConLevel(level);
             return true;
         }
 
