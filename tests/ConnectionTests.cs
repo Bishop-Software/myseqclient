@@ -43,7 +43,7 @@ namespace MySEQ.Tests
             Set(main, "characterMenu", new CharacterMenu(null));
             Set(main, "mapCon", mapCon);
             Set(main, "filters", new Filters(Settings.Instance));
-            comm = new EQCommunications(eq, main, window);
+            comm = new EQCommunications(eq, main, new WindowThread(window));
 
             listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();

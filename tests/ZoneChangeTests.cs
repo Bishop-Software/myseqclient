@@ -51,7 +51,7 @@ namespace MySEQ.Tests
             main.GroundItemList = new ListViewPanel(2, Settings.Instance);
             Set("settings", Settings.Instance);
             Set("eq", eq = new EQData(Settings.Instance));
-            Set("comm", new EQCommunications(eq, main));
+            Set("comm", new EQCommunications(eq, main, new WindowThread(main)));
             Set("configIni", ConfigIni);
             var map = new EQMap();
             Set("map", map);

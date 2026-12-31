@@ -35,7 +35,7 @@ namespace MySEQ.Tests
             Set(main, "mapCon", mapCon);
             Set(main, "filters", new Filters(Settings.Instance));
 
-            comm = new EQCommunications(eq, main);
+            comm = new EQCommunications(eq, main, new WindowThread(main));
         }
 
         [TearDown]

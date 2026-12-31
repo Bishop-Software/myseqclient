@@ -36,7 +36,7 @@ namespace MySEQ.Tests
             typeof(Form).GetConstructor(Type.EmptyTypes).Invoke(main, null);
             Set("settings", Settings.Instance);
             Set("eq", eq = new EQData(Settings.Instance));
-            Set("comm", comm = new EQCommunications(eq, main));
+            Set("comm", comm = new EQCommunications(eq, main, new WindowThread(main)));
             Call("InitializeComponent");
             Call("CreateCharacterMenu");
 
