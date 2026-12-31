@@ -1,3 +1,5 @@
+# A new version replaces this file. Put your own changes in %APPDATA%\MySEQ\cfg\Races.ini
+# See https://github.com/Bishop-Software/myseqclient#your-own-names-and-colors
 UNKNOWN RACE
 Human
 Barbarian

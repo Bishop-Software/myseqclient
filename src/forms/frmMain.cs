@@ -199,6 +199,7 @@ namespace myseq
             Control.CheckForIllegalCrossThreadCalls = false;
 
             eq = new EQData(settings);
+            eq.cfg.UserFolder = Path.Combine(prefsFolder, "cfg");
 
             comm = new EQCommunications(eq,this);
 
@@ -947,7 +948,7 @@ namespace myseq
                 curZone = zone.ToUpper();
                 toolStripShortName.Text = curZone;
                 mapPane.TabText = curZone.Length > 0
-                    ? new IniFile(Path.Combine(settings.CfgDir, "Zones.ini")).ReadValue("Zones", curZone, curZone.ToLower())
+                    ? eq.cfg.ReadIni("Zones.ini", "Zones", curZone, curZone.ToLower())
                     : "map_pane";
 
                 // Turn off collecting mob trails anytime load a new map

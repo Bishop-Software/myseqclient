@@ -985,6 +985,64 @@ namespace MySEQ.Tests
             Assert.That(eq.raceNumtoString(race), Is.EqualTo(expected));
         }
 
+        #region Names and colors from the user
+
+        private void UserFile(string name, params string[] lines)
+        {
+            eq.cfg.UserFolder = folder.File("user");
+            Directory.CreateDirectory(eq.cfg.UserFolder);
+            File.WriteAllLines(Path.Combine(eq.cfg.UserFolder, name), lines);
+        }
+
+        [Test]
+        public void Race_and_class_names_of_the_user_are_used_first()
+        {
+            UserFile("Races.ini", "; my names", "[Races]", "2 = Northman", "2250=Thing", "3000=New Race", "x=Bad", "1=");
+            UserFile("Classes.ini", "1=Fighter");
+            eq.InitLookups();
+
+            Assert.That(new[] { 1, 2, 3, 2250, 3000 }.Select(eq.raceNumtoString),
+                Is.EqualTo(new[] { "Human", "Northman", "3: Unknown", "Thing", "New Race" }));
+            Assert.That(new[] { 1, 2 }.Select(eq.classNumToString), Is.EqualTo(new[] { "Fighter", "Cleric" }));
+        }
+
+        [Test]
+        public void Item_names_of_the_user_are_used_first_and_bad_lines_are_ignored()
+        {
+            UserFile("GroundItems.ini", "; IT10500_ACTORDEF=Comment", "x=y", "ITx_ACTORDEF=Bad", "IT10400_ACTORDEF=My Sword", "IT5_ACTORDEF=New Item");
+            eq.InitLookups();
+            Assert.That(new[] { 10400, 10500, 5 }.Select(eq.itemNumToString), Is.EqualTo(new[] { "My Sword", "Round Shield", "New Item" }));
+        }
+
+        [Test]
+        public void Colors_of_the_user_are_added()
+        {
+            folder.Write("RGB.txt", "1 2 3\t\tfirst", "4 5 6\t\tsecond");
+            UserFile("RGB.txt", "300 0 0\t\tbad", "7 8 9\t\tfirst");
+            eq.InitLookups();
+            Assert.That(eq.zoneMap.ColorChart.StringToColor("first").ToArgb(), Is.EqualTo(Color.FromArgb(7, 8, 9).ToArgb()));
+            Assert.That(eq.zoneMap.ColorChart.StringToColor("second").ToArgb(), Is.EqualTo(Color.FromArgb(4, 5, 6).ToArgb()));
+        }
+
+        [TestCase(80, "50/64/75/79/82")]
+        [TestCase(20, "12/14/15/19/22")]
+        public void Con_levels_of_the_user_are_used_first(int level, string expected)
+        {
+            folder.Write("ConLevels.ini", "[Con Levels]", "0=2", "20=12/14/15", "80=59/64/75");
+            UserFile("ConLevels.ini", "[Con Levels]", "80=50/64/75");
+            Assert.That(ConColors(level), Is.EqualTo(expected));
+        }
+
+        [TestCase("Races.txt")]
+        [TestCase("Classes.txt")]
+        [TestCase("GroundItems.ini")]
+        [TestCase("Zones.ini")]
+        [TestCase("RGB.txt")]
+        public void The_files_that_a_new_version_replaces_say_so(string name) =>
+            Assert.That(File.ReadLines(Path.Combine(SourceFolder(), "..", "cfg", name)).First(), Does.Contain(@"%APPDATA%\MySEQ\cfg"));
+
+        #endregion
+
         private static string SourceFolder([CallerFilePath] string file = null) => System.IO.Path.GetDirectoryName(file);
     }
 }

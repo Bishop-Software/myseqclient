@@ -1,3 +1,5 @@
+! A new version replaces this file. Put your own changes in %APPDATA%\MySEQ\cfg\RGB.txt
+! See https://github.com/Bishop-Software/myseqclient#your-own-names-and-colors
 ! $Xorg: rgb.txt,v 1.3 2000/08/17 19:54:00 cpqbld Exp $
 255 250 250		snow
 248 248 255		ghost white

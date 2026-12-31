@@ -5,6 +5,7 @@
 ### Before you upgrade
 
 - The Discord webhook address is now saved encrypted. Version 3.1.0 and older cannot read it, so if you go back to one of them, enter the address again in the options.
+- If you have edited files in the `cfg` folder, copy them somewhere else before you extract the zip, because it replaces them this time too. Then put only the lines you changed in the new folder `%APPDATA%\MySEQ\cfg`. Later versions leave that folder alone. [The README lists the files](https://github.com/Bishop-Software/myseqclient#your-own-names-and-colors). Changes to `Races.txt` and `Classes.txt` go in `Races.ini` and `Classes.ini`, as `number=name`.
 
 ### Map, lists and spawns
 
@@ -15,6 +16,7 @@
 
 - Only your Windows account on this computer can read the saved Discord webhook address. If you copy your settings to another computer, enter the address again there.
 - The options hide the Discord webhook address until you choose to show it.
+- Your own zone, race, class and item names, colors and con levels can now be in `%APPDATA%\MySEQ\cfg`, where a new version does not replace them.
 
 ## 3.1.0
 

@@ -100,6 +100,11 @@ namespace myseq
 
         public string[] Races = null;
 
+        // Names from the user, by number
+        private Dictionary<int, string> userClasses = new Dictionary<int, string>(), userRaces = new Dictionary<int, string>();
+
+        public readonly CfgFiles cfg;
+
         public string[] VisTypes = { "Visible", "Invisible", "Hidden/Stealth", "Invis to Undead", "Invis to Animals" };
 
         // Blech, some UI stuff... but at least it's shareable between several users
@@ -135,6 +140,7 @@ namespace myseq
         public EQData(Settings settings)
         {
             this.settings = settings;
+            cfg = new CfgFiles(settings);
             zoneMap = new ZoneMap(settings);
             alerts = new Alerts(settings);
             mobsTimers = new MobsTimers(settings);
@@ -721,15 +727,24 @@ namespace myseq
         public void InitLookups()
         {
 
+            userClasses = cfg.ReadUserNames("Classes.ini");
+
+            userRaces = cfg.ReadUserNames("Races.ini");
+
             Classes = GetStrArrayFromTextFile(Path.Combine(settings.CfgDir, "Classes.txt"));
 
             Races = GetStrArrayFromTextFile(Path.Combine(settings.CfgDir, "Races.txt"));
 
             itemList.Clear();
 
-            ReadItemList(Path.Combine(settings.CfgDir, "GroundItems.ini"));
+            // The first name of an item is used, so the one of the user wins.
+            string[] itemFiles = cfg.Find("GroundItems.ini").ToArray();
+            if (itemFiles.Length == 0)
+                LogLib.WriteLine("GroundItems.ini file not found", LogLevel.Warning);
+            foreach (string file in itemFiles)
+                ReadItemList(file);
 
-            zoneMap.ColorChart.Initialise(Path.Combine(settings.CfgDir, "RGB.txt"));
+            zoneMap.ColorChart.Initialise(cfg.Find("RGB.txt"));
 
         }
 
@@ -788,19 +803,6 @@ namespace myseq
 
             IFormatProvider NumFormat = new CultureInfo("en-US");
 
-            if (!File.Exists(filePath))
-            {
-
-                // we did not find the GroundItems file
-
-                LogLib.WriteLine("GroundItems.ini file not found", LogLevel.Warning);
-
-                return;
-
-            }
-
-
-
             FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
             StreamReader sr = new StreamReader(fs);
@@ -817,7 +819,7 @@ namespace myseq
 
                     line = line.Trim();
 
-                    if (line.Length > 0 && (!line.StartsWith("[") && !line.StartsWith("#")))
+                    if (line.Length > 0 && !line.StartsWith("[") && !line.StartsWith("#") && !line.StartsWith(";"))
                     {
 
                         ListItem thisitem = new ListItem();
@@ -834,12 +836,12 @@ namespace myseq
 
                                 // Remove the starting IT to get at ID number
 
-                                string temp = thisitem.ActorDef.Remove(0, 2);
+                                string temp = thisitem.ActorDef.StartsWith("IT") ? thisitem.ActorDef.Remove(0, 2) : "";
 
-                                if ((tok = ZoneMap.getnexttoken(ref temp, '_')) != null)
+                                if ((tok = ZoneMap.getnexttoken(ref temp, '_')) != null && int.TryParse(tok, NumberStyles.Integer, NumFormat, out int id))
                                 {
 
-                                    thisitem.ID = int.Parse(tok, NumFormat);
+                                    thisitem.ID = id;
 
                                     // We got this far, so we have a valid item to add
 
@@ -1361,7 +1363,7 @@ namespace myseq
         public string classNumToString(int num)
         {
 
-            return ArrayIndextoStr(Classes, num);
+            return userClasses.TryGetValue(num, out string name) ? name : ArrayIndextoStr(Classes, num);
 
         }
 
@@ -1392,6 +1394,9 @@ namespace myseq
 
         public string raceNumtoString(int num)
         {
+            if (userRaces.TryGetValue(num, out string name))
+                return name;
+
             if (num == 2250)
                 return "Interactive Object";
 
@@ -1673,17 +1678,12 @@ namespace myseq
 
 
 
-                String ConColorsFile = Path.Combine(settings.CfgDir, "ConLevels.Ini");
                 string conLevels = "";
-                if (File.Exists(ConColorsFile))
-                {
-                    var ini = new IniFile(ConColorsFile);
-                    // The file does not list every level. The others get the built-in colors. Level 0 is the yellow range.
-                    if (level > 0)
-                        conLevels = ini.ReadValue("Con Levels", level.ToString(), "");
-                    if (int.TryParse(ini.ReadValue("Con Levels", "0", ""), out int yellow))
-                        yellowRange = yellow;
-                }
+                // The file does not list every level. The others get the built-in colors. Level 0 is the yellow range.
+                if (level > 0)
+                    conLevels = cfg.ReadIni("ConLevels.ini", "Con Levels", level.ToString(), "");
+                if (int.TryParse(cfg.ReadIni("ConLevels.ini", "Con Levels", "0", ""), out int yellow))
+                    yellowRange = yellow;
 
                 // If using SoD/Titanium Con Colors
 
