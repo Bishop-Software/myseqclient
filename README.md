@@ -34,10 +34,25 @@ These folders are next to `client.exe` by default. You can change them under **F
 | `maps` | Zone maps |
 | `filters` | Alert lists, for all zones and for each zone |
 | `timers` | Saved spawn timers |
-| `cfg` | Zone, race, class and item names |
+| `cfg` | Zone, race, class and item names. A new version replaces these files |
 | `logs` | One log file per day |
 
-To use your own con colors, create `ConLevels.Ini` in the `cfg` folder. Levels that are not listed get the built-in colors.
+### Your own names and colors
+
+Do not edit the files in the `cfg` folder next to `client.exe`, because a new version replaces them. Create the folder `%APPDATA%\MySEQ\cfg` and put files with only your changes there. MySEQ uses them first, and takes everything else from its own files. Restart MySEQ after a change.
+
+| File | Example |
+| --- | --- |
+| `Zones.ini` | `[Zones]` on the first line, then `qeynos=South Qeynos` |
+| `GroundItems.ini` | `IT1_ACTORDEF=My sword` |
+| `Races.ini` | `12=Gnome`, with the number of the race |
+| `Classes.ini` | `2=Cleric`, with the number of the class |
+| `RGB.txt` | `255 250 250`, two tabs, then `mycolor`. You can add colors, but not change standard ones such as red |
+| `ConLevels.ini` | See below |
+
+An unknown race is shown with its number, for example "1008: Unknown".
+
+To use your own con colors, create `ConLevels.ini`. Levels that are not listed get the built-in colors. A `ConLevels.ini` in the `cfg` folder next to `client.exe` still works too.
 
 ```ini
 [Con Levels]

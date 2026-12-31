@@ -1,3 +1,5 @@
+# A new version replaces this file. Put your own changes in %APPDATA%\MySEQ\cfg\Classes.ini
+# See https://github.com/Bishop-Software/myseqclient#your-own-names-and-colors
 Unknown0
 Warrior
 Cleric

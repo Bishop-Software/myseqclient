@@ -115,6 +115,22 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Zone_names_of_the_user_are_used_first()
+        {
+            eq.cfg.UserFolder = folder.File("user");
+            System.IO.Directory.CreateDirectory(eq.cfg.UserFolder);
+            string file = System.IO.Path.Combine(eq.cfg.UserFolder, "Zones.ini");
+
+            System.IO.File.WriteAllText(file, "[Zones]\r\nfreporte=My Zone\r\n");
+            Zone("Qeynos");
+            Assert.That(main.mapPane.TabText, Is.EqualTo("South Qeynos"));
+
+            System.IO.File.WriteAllText(file, "[Zones]\r\nqeynos=My Qeynos\r\n");
+            Zone("Qeynos");
+            Assert.That(main.mapPane.TabText, Is.EqualTo("My Qeynos"));
+        }
+
+        [Test]
         public void Zone_names_are_lower_case_without_a_zones_file()
         {
             System.IO.File.Delete(System.IO.Path.Combine(folder.Path, "Zones.ini"));

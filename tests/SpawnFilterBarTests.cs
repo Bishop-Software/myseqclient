@@ -134,6 +134,12 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Changes_of_the_user_are_next_to_the_settings()
+        {
+            Assert.That(eq.cfg.UserFolder, Is.EqualTo(prefs.File("cfg")));
+        }
+
+        [Test]
         public void Zoning_clears_the_filters()
         {
             Choose("type", "NPC");
