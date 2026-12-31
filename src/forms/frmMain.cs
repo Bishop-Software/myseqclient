@@ -229,6 +229,7 @@ namespace myseq
 
             InitializeComponent();
             CreateMobSearchBoxes();
+            eq.spawnProcessor.ShowsWholeMap = () => mapPane.scale.Value == 100M;
             eq.spawnProcessor.MobSearches = () => mobSearchBoxes.Select(box => box.SearchText);
             CreateCharacterMenu();
             ShowPlayerChanges();
@@ -300,7 +301,7 @@ namespace myseq
 
             GroundItemList.SetComponents(eq, mapCon, mapPane, filters, this);
 
-            map.SetComponents(mapCon,SpawnList,SpawnTimerList,GroundItemList,mapPane,eq);
+            map.SetComponents(SpawnList, SpawnTimerList, GroundItemList, eq);
 
             eq.mobsTimers.SetComponents(map);
 
@@ -831,6 +832,7 @@ namespace myseq
         private void CreateMapLoader()
         {
             maps = new MapLoader(map, eq, settings);
+            maps.LoadFailed += message => MessageBox.Show(message);
             mapLabels = new MapLabels(eq, maps, settings);
         }
 
@@ -1791,7 +1793,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Spawn:
 
-                    eq.spawnProcessor.ProcessSpawns(si, SpawnList, filters,mapPane,reHelper, update_hidden);
+                    eq.spawnProcessor.ProcessSpawns(si, SpawnList, filters, reHelper, update_hidden);
 
                     break;
 

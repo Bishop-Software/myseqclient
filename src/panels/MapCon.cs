@@ -361,6 +361,8 @@ namespace myseq {
             this.eq = eq;
 
             map.EnterMap += new EQMap.EnterMapHandler(MapChanged);
+            map.ExitMap += ResetMobInfo;
+            map.MapCleared += SetDistinctPens;
 
             Invalidate();
 
@@ -3961,6 +3963,13 @@ namespace myseq {
         public float GetYAadjust()
         {
             return y_adjust;
+        }
+
+        private void ResetMobInfo(EQMap map)
+        {
+            lblMobInfo.Text = "Spawn Information Window";
+            lblMobInfo.BackColor = Theme.InfoBackground;
+            lblMobInfo.Visible = true;
         }
 
         private void MapChanged(EQMap map)

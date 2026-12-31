@@ -60,7 +60,7 @@ namespace MySEQ.Tests
 
         private void Add(uint id, string name, byte level, byte @class, int race) => eq.spawnProcessor.ProcessSpawns(
             new SPAWNINFO { SpawnID = id, Name = name, Type = 1, Level = level, Class = @class, Race = race },
-            main.SpawnList, new Filters(Settings.Instance), null, new RegexHelper(), false);
+            main.SpawnList, new Filters(Settings.Instance), new RegexHelper(), false);
 
         private void EndOfReply()
         {

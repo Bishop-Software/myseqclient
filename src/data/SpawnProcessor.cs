@@ -18,13 +18,16 @@ namespace myseq
         /// <summary>The texts in the mob search boxes. Spawns that match one are marked. Empty texts are ignored.</summary>
         public Func<IEnumerable<string>> MobSearches = Enumerable.Empty<string>;
 
+        /// <summary>True while the map is not zoomed. It then grows to show spawns outside of it.</summary>
+        public Func<bool> ShowsWholeMap = () => false;
+
         public SpawnProcessor(EQData eq, Settings settings)
         {
             this.settings = settings;
             this.eq = eq;
         }
 
-        public void ProcessSpawns(SPAWNINFO si, IRowList SpawnList, Filters filters, MapPane mapPane, RegexHelper reh, bool update_hidden)
+        public void ProcessSpawns(SPAWNINFO si, IRowList SpawnList, Filters filters, RegexHelper reh, bool update_hidden)
         {
             eq.alerts.CorpseAlerts = settings.CorpseAlerts;
 
@@ -38,14 +41,14 @@ namespace myseq
                 // Converted mob collection to a hashtable so we can do
                 // a fast lookup to see if a mob already exists
                 if (eq.mobs.ContainsKey(si.SpawnID))
-                    UpdateSpawn(si, SpawnList, mapPane, update_hidden);
+                    UpdateSpawn(si, SpawnList, update_hidden);
                 else if (si.Name.Length > 0)
-                    AddSpawn(si, SpawnList, filters, mapPane, reh);
+                    AddSpawn(si, SpawnList, filters, reh);
             }
             catch (Exception ex) { LogLib.WriteLine("Error in ProcessSpawns(): ", ex); }
         }
 
-        private void UpdateSpawn(SPAWNINFO si, IRowList SpawnList, MapPane mapPane, bool update_hidden)
+        private void UpdateSpawn(SPAWNINFO si, IRowList SpawnList, bool update_hidden)
         {
             bool listReAdd = false;
 
@@ -286,7 +289,7 @@ namespace myseq
                 if (mob.X != si.X)
                 {
                     // ensure that map is big enough to show all spawns.
-                    if (mapPane != null && mapPane.scale.Value == 100M)
+                    if (ShowsWholeMap())
                         CheckMapMinMax(si);
                     mob.X = si.X;
                     if (mob.Y != si.Y)
@@ -314,7 +317,7 @@ namespace myseq
             {
                 // this should be the selected id
                 // ensure that map is big enough to show all spawns.
-                if (mapPane != null && mapPane.scale.Value == 100M)
+                if (ShowsWholeMap())
                     CheckMapMinMax(si);
                 mob.X = si.X;
                 li[14] = si.Y.ToString("g7");
@@ -335,12 +338,12 @@ namespace myseq
             if (listReAdd) eq.newSpawns.Add(li);
         }
 
-        private void AddSpawn(SPAWNINFO si, IRowList SpawnList, Filters filters, MapPane mapPane, RegexHelper reh)
+        private void AddSpawn(SPAWNINFO si, IRowList SpawnList, Filters filters, RegexHelper reh)
         {
             // LogLib.WriteLine(String.Format("Spawninfo Name: {0} Type: {1} Class {2} Race {3}",si.Name,si.Type,si.Class,si.Race), LogLevel.Info);
             bool alert = false;
             // ensure that map is big enough to show all spawns.
-            if (mapPane != null && mapPane.scale.Value == 100M)
+            if (ShowsWholeMap())
                 CheckMapMinMax(si);
             // Set mob type info
             if (si.Type == 0)

@@ -37,6 +37,8 @@ namespace myseq
         /// <param name="pauseDrawing">Draw the list only once, after all rows.</param>
         void RemoveRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing);
 
+        void Clear();
+
         /// <summary>Removes and adds many rows quickly. The selection and the scroll position stay.</summary>
         void ChangeRows(IReadOnlyCollection<IListRow> removed, IReadOnlyCollection<IListRow> added);
     }
