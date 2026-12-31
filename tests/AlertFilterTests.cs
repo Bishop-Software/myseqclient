@@ -82,25 +82,59 @@ namespace MySEQ.Tests
 
         [TestCase("ecommons")]
         [TestCase("global")]
-        public void What_is_written_reads_back(string zone)
+        public void What_is_added_reads_back(string zone)
         {
-            bool global = zone == "global";
-            (global ? filters.globalHunt : filters.hunt).Add("a hunted mob");
-            (global ? filters.globalCaution : filters.caution).Add("a griffon");
-            (global ? filters.globalDanger : filters.danger).Add("a cyclops");
-            (global ? filters.globalAlert : filters.alert).Add("Kizdean Gix");
-            if (!global)
-            {
-                filters.emailAlert.Add("an emailed mob");
-                filters.primaryItem.Add("10400");
-                filters.offhandItem.Add("10500");
-            }
-            filters.writeAlertFile(zone);
+            var added = new[] { FilterType.Hunt, FilterType.Caution, FilterType.Danger, FilterType.Rare, FilterType.Email, FilterType.Primary, FilterType.Offhand }
+                .Take(zone == "global" ? 4 : 7).Select(type => new AlertFilter(zone, type, "a " + type)).ToArray();
+            foreach (AlertFilter filter in added)
+                filters.Add(zone, filter.Type, filter.Name);
 
-            var read = new Filters(Settings.Instance);
-            read.ReadNewAlertFile(zone);
+            Assert.That(filters.Read(zone), Is.EquivalentTo(added));
+            string[] lines = File.ReadAllLines(folder.File(zone + ".xml"));
+            Assert.That(lines.Count(l => l.Contains("</section>")), Is.EqualTo(lines.Count(l => l.Contains("<section"))));
+        }
 
-            Assert.That(All(read), Is.EqualTo(All(filters)));
+        private const string Edited =
+            "<!-- my notes -->\n<seqfilters>\n\n" +
+            "    <section name=\"Hunt\">\n" +
+            "        <oldfilter><regex>Name:a.*[bc]at</regex></oldfilter>\n" +
+            "        <oldfilter><regex>Name:a rat</regex></oldfilter>\n" +
+            "    </section>\n" +
+            "    <section name=\"Filtered\">\n        Name:a bat\n    </section>\n" +
+            "    <section name=\"Email\">\n    <section name=\"Offhand\">\n    </section>\n" +
+            "</seqfilters>";
+
+        private const string NewLine = "        <oldfilter><regex>Name:a bat</regex></oldfilter>\n";
+
+        [TestCase(FilterType.Hunt, "Name:a rat</regex></oldfilter>\n", NewLine)]
+        [TestCase(FilterType.Email, "    <section name=\"Email\">\n", NewLine)]
+        [TestCase(FilterType.Rare, "    <section name=\"Offhand\">\n    </section>\n", "    <section name=\"Alert\">\n" + NewLine + "    </section>\n")]
+        public void Only_the_new_filter_is_added(FilterType type, string after, string added)
+        {
+            File.WriteAllText(folder.File("ecommons.xml"), Edited);
+
+            filters.Add("ECOMMONS", type, "a bat");
+
+            Assert.That(File.ReadAllText(folder.File("ecommons.xml")), Is.EqualTo(Edited.Replace(after, after + added)));
+            Assert.That(filters.Read("ecommons"), Has.Member(new AlertFilter("ecommons", type, "a bat")));
+        }
+
+        [TestCase("A Rat")]
+        [TestCase("a.*[bc]at")]
+        [TestCase(" ")]
+        public void Names_that_are_there_or_cannot_be_used_are_not_added(string name)
+        {
+            File.WriteAllText(folder.File("ecommons.xml"), Edited);
+            filters.Add("ecommons", FilterType.Hunt, name);
+            Assert.That(File.ReadAllText(folder.File("ecommons.xml")), Is.EqualTo(Edited));
+        }
+
+        [Test]
+        public void A_section_at_the_end_without_a_line_end_gets_the_filter()
+        {
+            File.WriteAllText(folder.File("ecommons.xml"), "<section name=\"Hunt\">");
+            filters.Add("ecommons", FilterType.Hunt, "a bat");
+            Assert.That(filters.Read("ecommons"), Is.EqualTo(new[] { new AlertFilter("ecommons", FilterType.Hunt, "a bat") }));
         }
 
         private static string[] All(Filters f) => new[]
@@ -110,7 +144,7 @@ namespace MySEQ.Tests
         }.Select(list => string.Join("|", list.Cast<string>())).ToArray();
 
         [Test]
-        public void Old_conf_files_are_read_and_replaced_on_save()
+        public void Old_conf_files_are_read_and_kept()
         {
             folder.Write("custom_ecommons.conf", "# comment", "[Hunt]", "Name:a hunted mob", "[Rare]", "Name:Kizdean Gix", "[Other]", "Name:ignored");
             folder.Write("filters_ecommons.conf", "[Danger]", "Name:a cyclops");
@@ -120,9 +154,12 @@ namespace MySEQ.Tests
             Assert.That(filters.alert, Is.EqualTo(new[] { "Kizdean Gix" }));
             Assert.That(filters.caution, Is.EqualTo(new[] { "a cyclops" }), "the old format had no separate danger list");
 
-            filters.writeAlertFile("ecommons");
-            Assert.That(Directory.GetFiles(folder.Path, "*.conf"), Is.Empty);
-            Assert.That(File.Exists(folder.File("ecommons.xml")), Is.True);
+            string old = File.ReadAllText(folder.File("custom_ecommons.conf"));
+            filters.Add("ecommons", FilterType.Hunt, "a hunted mob");
+            filters.Add("ecommons", FilterType.Hunt, "a rat");
+            Assert.That(Directory.GetFiles(folder.Path, "*.conf"), Has.Length.EqualTo(2));
+            Assert.That(File.ReadAllText(folder.File("custom_ecommons.conf")), Is.EqualTo(old));
+            Assert.That(FilterFile.Xml(folder.Path, "ecommons").Read().Select(f => f.Name), Is.EqualTo(new[] { "a rat" }));
         }
 
         [Test]
