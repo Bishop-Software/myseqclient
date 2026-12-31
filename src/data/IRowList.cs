@@ -25,7 +25,8 @@ namespace myseq
     public interface IRowList
     {
         /// <summary>Makes a row without adding it to the list.</summary>
-        IListRow CreateRow(IEnumerable<string> columns, Color color, bool bold);
+        /// <param name="color">Null uses the text color of the list.</param>
+        IListRow CreateRow(IEnumerable<string> columns, Color? color = null, bool bold = false);
 
         /// <param name="pauseDrawing">Draw the list only once, after all rows.</param>
         void AddRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing);

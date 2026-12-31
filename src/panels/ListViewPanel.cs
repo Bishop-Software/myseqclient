@@ -195,10 +195,11 @@ namespace myseq
             PlaceControls(); // the status can need another line
         }
 
-        public IListRow CreateRow(IEnumerable<string> columns, Color color, bool bold)
+        public IListRow CreateRow(IEnumerable<string> columns, Color? color = null, bool bold = false)
         {
             var row = new ListRow(listView, columns);
-            row.SetColor(color);
+            if (color != null)
+                row.SetColor(color.Value);
             if (bold)
                 row.Font = new Font(settings.ListFontName, settings.ListFontSize, FontStyle.Bold);
             return row;

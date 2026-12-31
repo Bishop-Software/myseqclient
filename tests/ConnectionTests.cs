@@ -20,6 +20,7 @@ namespace MySEQ.Tests
     {
         private EQData eq;
         private MapCon mapCon;
+        private ListViewPanel groundItemList;
         private Control window;
         private EQCommunications comm;
         private TcpListener listener;
@@ -42,6 +43,7 @@ namespace MySEQ.Tests
             Set(main, "eq", eq);
             Set(main, "characterMenu", new CharacterMenu(null));
             Set(main, "mapCon", mapCon);
+            Set(main, "GroundItemList", groundItemList = new ListViewPanel(2, Settings.Instance));
             Set(main, "filters", new Filters(Settings.Instance));
             comm = new EQCommunications(eq, main, new WindowThread(window));
 
@@ -71,6 +73,7 @@ namespace MySEQ.Tests
             listener.Stop();
             Pump(() => false, 50);
             window.Dispose();
+            groundItemList.Dispose();
             mapCon.Dispose();
         }
 

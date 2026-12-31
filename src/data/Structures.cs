@@ -9,7 +9,6 @@ using System.Text.RegularExpressions;
 
 using System.Drawing;
 
-using System.Windows.Forms;
 
 using System.Runtime.InteropServices;
 
@@ -240,7 +239,7 @@ namespace Structures
 
         public string Desc = "";
 
-        public ListViewItem listitem = null;
+        public IListRow row = null;
 
         public int gone = 0;
 
