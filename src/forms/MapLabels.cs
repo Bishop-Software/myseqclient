@@ -61,7 +61,7 @@ namespace myseq
                     x = (int)x,
                     y = (int)y,
                     z = (int)z,
-                    color = new SolidBrush(mapBox.txtColr)
+                    color = mapBox.txtColr
                 };
                 if (!file.EndsWith(".map"))
                     label.size = mapBox.txtSize; // .map files have no label sizes

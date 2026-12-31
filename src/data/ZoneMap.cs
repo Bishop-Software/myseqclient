@@ -207,7 +207,7 @@ namespace myseq
                                     bOK = false;
 
                                 if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new Pen(new SolidBrush(ColorChart.StringToColor(tok)));
+                                    work.color = ColorChart.StringToColor(tok);
                                 else
                                     bOK = false;
 
@@ -253,7 +253,7 @@ namespace myseq
                                     bOK = false;
 
                                 if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new Pen(new SolidBrush(ColorChart.StringToColor(tok)));
+                                    work.color = ColorChart.StringToColor(tok);
                                 else
                                     bOK = false;
 
@@ -303,7 +303,7 @@ namespace myseq
                                     bOK = false;
 
                                 if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new SolidBrush(ColorChart.StringToColor(tok));
+                                    work.color = ColorChart.StringToColor(tok);
                                 else
                                     bOK = false;
 
@@ -446,7 +446,7 @@ namespace myseq
 
                                 if (bOK)
                                 {
-                                    work.color = new Pen(new SolidBrush(Color.FromArgb(r, g, b)));
+                                    work.color = Color.FromArgb(r, g, b);
                                     work.aPoints.Add(point1);
                                     work.aPoints.Add(point2);
                                     work.linePoints = new PointF[2];
@@ -496,7 +496,7 @@ namespace myseq
                                 else
                                     bOK = false;
 
-                                work.color = new SolidBrush(Color.FromArgb(r, g, b));
+                                work.color = Color.FromArgb(r, g, b);
 
                                 if ((tok = getnexttoken(ref line, ',')) != null)
                                 {
@@ -594,8 +594,6 @@ namespace myseq
             if (lines == null)
                 return;
             ArrayList linesToRemove = new ArrayList();
-            Pen thisColor = null;
-            Pen lastColor = null;
             MapLine thisline = null;
             MapLine lastline = null;
             MapPoint thisprev = null;
@@ -617,13 +615,10 @@ namespace myseq
                     thiscount = thisline.aPoints.Count;
                     thispoint = (MapPoint)thisline.aPoints[0];
                     thisnext = (MapPoint)thisline.aPoints[1];
-                    thisColor = thisline.color;
                     lastcount = lastline.aPoints.Count;
                     lastpoint = (MapPoint)lastline.aPoints[lastcount - 1];
                     lastprev = (MapPoint)lastline.aPoints[lastcount - 2];
-                    lastColor = lastline.color;
-
-                    if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisColor.Color == lastColor.Color)
+                    if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisline.color.ToArgb() == lastline.color.ToArgb())
                     {
                         prod = 0f;
                         droppoint = 0;
@@ -668,7 +663,7 @@ namespace myseq
                         thisprev = (MapPoint)thisline.aPoints[thiscount - 2];
                         lastpoint = (MapPoint)lastline.aPoints[0];
                         lastnext = (MapPoint)lastline.aPoints[1];
-                        if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisColor.Color == lastColor.Color)
+                        if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisline.color.ToArgb() == lastline.color.ToArgb())
                         {
                             prod = CalcDotProduct(thisprev.x, thisprev.y, thisprev.z, thispoint.x, thispoint.y, thispoint.z, lastnext.x, lastnext.y, lastnext.z);
                             if (prod > 0.9999f)
@@ -749,33 +744,20 @@ namespace myseq
             return (float)(lenV3 / (lenV1 + lenV2));
         }
 
-        public void CalculateMapLinePens()
+        /// <summary>Works out the colors to draw with, which must be easy to see on the background.</summary>
+        public void CalculateMapColors()
         {
             if (lines == null)
                 return;
-            Pen darkpen = new Pen(Color.Black);
+
             foreach (MapLine line in lines)
             {
-                if (settings.ForceDistinct)
-                {
-                    line.draw_color = MapColors.GetDistinctColor(darkpen, settings.BackColor);
-                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
-                }
-                else
-                {
-                    line.draw_color = MapColors.GetDistinctColor(new Pen(line.color.Color), settings.BackColor);
-                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
-                }
+                line.draw_color = MapColors.GetDistinctColor(settings.ForceDistinct ? Color.Black : line.color, settings.BackColor);
+                line.fade_color = Color.FromArgb(settings.FadedLines * 255 / 100, line.draw_color);
             }
-            SolidBrush distinctbrush = new SolidBrush(Color.Black);
+
             foreach (MapText t in texts)
-            {
-                if (settings.ForceDistinctText)
-                    t.draw_color = MapColors.GetDistinctColor(distinctbrush, settings.BackColor);
-                else
-                    t.draw_color = MapColors.GetDistinctColor(t.color, settings.BackColor);
-                t.draw_pen = new Pen(t.draw_color.Color);
-            }
+                t.draw_color = MapColors.GetDistinctColor(settings.ForceDistinctText ? Color.Black : t.color, settings.BackColor);
         }
 
         /// <summary>Grows the bounds to include a position, ignoring ones that are far outside any zone.</summary>

@@ -942,7 +942,7 @@ namespace MySEQ.Tests
             eq.fillConColors();
 
             // The last level below the player with each color, and the last yellow level
-            int Last(Color color) => Array.FindLastIndex(eq.conColors, b => b.Color == color);
+            int Last(Color color) => Array.FindLastIndex(eq.conColors, c => c == color);
             return Last(Color.Gray) + "/" + Last(Color.Lime) + "/" + Last(Color.Aqua) + "/" + Last(Color.Blue) + "/" + Last(Color.Yellow);
         }
 

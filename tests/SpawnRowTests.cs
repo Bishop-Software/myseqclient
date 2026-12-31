@@ -76,7 +76,7 @@ namespace MySEQ.Tests
             Mob(1).refresh = 100;
             Send(1, "a_rat01", 60);
             Assert.That(list.Rows[0][1], Is.EqualTo("60"));
-            Assert.That(list.Rows[0].Color, Is.EqualTo(eq.conColors[60].Color));
+            Assert.That(list.Rows[0].Color, Is.EqualTo(eq.conColors[60]));
         }
 
         [TestCase(2, "remove 2")]
@@ -97,7 +97,7 @@ namespace MySEQ.Tests
             foreach (FakeRow row in list.Rows)
                 row.Color = Color.Empty;
             eq.UpdateMobListColors();
-            Assert.That(list.Rows.Select(r => r.Color), Is.All.EqualTo(eq.conColors[50].Color));
+            Assert.That(list.Rows.Select(r => r.Color), Is.All.EqualTo(eq.conColors[50]));
         }
 
         [TestCase("rat", true)]

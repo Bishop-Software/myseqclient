@@ -217,7 +217,7 @@ namespace myseq {
 
                 eq.zoneMap.OptimizeMap();
 
-                eq.zoneMap.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
+                eq.zoneMap.CalculateMapColors();
 
                 //eq.NewZone = true;
                 OnEnterMap();
@@ -263,7 +263,7 @@ namespace myseq {
 
                 eq.zoneMap.OptimizeMap();
 
-                eq.zoneMap.CalculateMapLinePens(); // pre-calculate all pen colors used for map drawing.
+                eq.zoneMap.CalculateMapColors();
 
                 //eq.NewZone = true;
                 OnEnterMap();

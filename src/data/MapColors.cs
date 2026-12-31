@@ -52,17 +52,5 @@ namespace myseq
                     return Color.Black;
             }
         }
-
-        public static Pen GetDistinctColor(Pen curPen, Color backColor)
-        {
-            curPen.Color = GetDistinctColor(curPen.Color, backColor);
-            return curPen;
-        }
-
-        public static SolidBrush GetDistinctColor(SolidBrush curBrush, Color backColor)
-        {
-            curBrush.Color = GetDistinctColor(curBrush.Color, backColor);
-            return curBrush;
-        }
     }
 }

@@ -40,7 +40,7 @@ namespace MySEQ.Tests
             Assert.That(Lines, Has.Length.EqualTo(1));
             Assert.That(Points(Lines[0]), Is.EqualTo("(-10,20,3) (-40,-50,-6)"));
             Assert.That(Lines[0].linePoints, Is.EqualTo(new[] { new PointF(-10, 20), new PointF(-40, -50) }));
-            Assert.That(Lines[0].color.Color.ToArgb(), Is.EqualTo(Color.FromArgb(255, 128, 1).ToArgb()));
+            Assert.That(Lines[0].color.ToArgb(), Is.EqualTo(Color.FromArgb(255, 128, 1).ToArgb()));
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace MySEQ.Tests
             Assert.That(Texts, Has.Length.EqualTo(1));
             Assert.That(Texts[0].text.Trim(), Is.EqualTo("to_The_Bank"));
             Assert.That(new[] { Texts[0].x, Texts[0].y, Texts[0].z }, Is.EqualTo(new[] { -10, 20, 3 }));
-            Assert.That(Texts[0].color.Color.ToArgb(), Is.EqualTo(Color.Blue.ToArgb()));
+            Assert.That(Texts[0].color.ToArgb(), Is.EqualTo(Color.Blue.ToArgb()));
         }
 
         [TestCase("L 1, 2, 3")]
@@ -102,7 +102,7 @@ namespace MySEQ.Tests
             Assert.That(Lines, Has.Length.EqualTo(1));
             Assert.That(Lines[0].name, Is.EqualTo("wall"));
             Assert.That(Points(Lines[0]), Is.EqualTo("(1,2,3) (4,5,6) (7,8,9)"), "z is stored in tenths");
-            Assert.That(Lines[0].color.Color.ToArgb(), Is.EqualTo(Color.Red.ToArgb()));
+            Assert.That(Lines[0].color.ToArgb(), Is.EqualTo(Color.Red.ToArgb()));
         }
 
         [Test]

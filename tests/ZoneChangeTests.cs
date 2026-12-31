@@ -365,7 +365,7 @@ namespace MySEQ.Tests
                 MapText added = eq.zoneMap.GetTextsReadonly().Cast<MapText>().Last();
                 Assert.That(new[] { added.x, added.z }, Is.EqualTo(new[] { file.EndsWith(".map") ? 13 : 12, 3 }));
                 Assert.That(added.y, Is.EqualTo(-20));
-                Assert.That(added.color.Color.ToArgb(), Is.EqualTo(System.Drawing.Color.Red.ToArgb()));
+                Assert.That(added.color.ToArgb(), Is.EqualTo(System.Drawing.Color.Red.ToArgb()));
             }
             finally
             {
