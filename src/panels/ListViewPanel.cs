@@ -234,6 +234,13 @@ namespace myseq
             }
         }
 
+        public void Clear()
+        {
+            listView.BeginUpdate();
+            listView.Items.Clear();
+            listView.EndUpdate();
+        }
+
         // Selects a row again without moving the focus, for example out of a level box.
         private bool changingRows;
 

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Windows.Forms;
 using Structures;
 
 namespace myseq
@@ -22,6 +21,9 @@ namespace myseq
             this.map = map;
             this.eq = eq;
         }
+
+        /// <summary>A map file could not be loaded. Gives the message for the user.</summary>
+        public event Action<string> LoadFailed;
 
         /// <summary>The map file that new labels are added to, or empty when there is none.</summary>
         public string LabelFile { get; private set; } = "";
@@ -129,7 +131,7 @@ namespace myseq
             {
                 string msg = String.Format("Failed to load map {0}: {1}", filename, ex.Message);
                 LogLib.WriteLine(msg);
-                MessageBox.Show(msg);
+                LoadFailed?.Invoke(msg);
                 return false;
             }
         }

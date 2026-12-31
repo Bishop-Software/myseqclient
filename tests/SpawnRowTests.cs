@@ -44,7 +44,7 @@ namespace MySEQ.Tests
 
         private void Send(uint id, string name, byte level = 50) => eq.spawnProcessor.ProcessSpawns(
             new SPAWNINFO { SpawnID = id, Name = name, Lastname = "", Type = 1, Level = level, Class = 1, Race = 1 },
-            list, new Filters(Settings.Instance), null, new RegexHelper(), false);
+            list, new Filters(Settings.Instance), new RegexHelper(), false);
 
         private void SendMany(int count)
         {

@@ -96,7 +96,7 @@ namespace MySEQ.Tests
         }
 
         private void Send(SPAWNINFO si, bool updateHidden = false) =>
-            eq.spawnProcessor.ProcessSpawns(si, spawnList, filters, null, new RegexHelper(), updateHidden);
+            eq.spawnProcessor.ProcessSpawns(si, spawnList, filters, new RegexHelper(), updateHidden);
 
         /// <summary>Sends a change to a known mob. Most details are only looked at every tenth time or so.</summary>
         private void SendChange(SPAWNINFO si)

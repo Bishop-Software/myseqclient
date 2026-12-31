@@ -41,6 +41,13 @@ namespace MySEQ.Tests
             foreach (FakeRow row in rows) { row.Listed = false; Rows.Remove(row); }
         }
 
+        public void Clear()
+        {
+            Calls.Add("clear");
+            foreach (FakeRow row in Rows) row.Listed = false;
+            Rows.Clear();
+        }
+
         public void ChangeRows(IReadOnlyCollection<IListRow> removed, IReadOnlyCollection<IListRow> added)
         {
             Calls.Add($"change -{removed.Count} +{added.Count}");
