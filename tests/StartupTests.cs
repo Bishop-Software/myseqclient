@@ -281,30 +281,17 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void Program_runs_as_a_randomly_named_copy()
+        public void Copies_of_older_versions_are_deleted()
         {
-            folder.Write("client.exe", "the program");
-            folder.Write("Old1.bin", "an old copy");
+            folder.Write("aB3x.bin", "an old copy");
             string running = folder.Write("Old2.bin", "a copy that is still running");
-            string first, second;
+            string program = folder.Write("client.exe", "the program");
+            string other = folder.Write("my-notes.bin", "not a name that the client made");
             using (File.OpenRead(running))
-            {
-                first = Program.CreateCopy(folder.Path, "client.exe");
-                Assert.That(Directory.GetFiles(folder.Path, "*.bin"), Is.EquivalentTo(new[] { running, first }));
-                Thread.Sleep(50); // the names depend on the time
-                second = Program.CreateCopy(folder.Path, "client.exe");
-            }
+                Program.DeleteOldCopies(folder.Path);
 
-            Assert.That(Path.GetFileName(first), Does.Match("^[a-zA-Z0-9]{4,15}[.]bin$"));
-            Assert.That(second, Is.Not.EqualTo(first));
-            Assert.That(File.ReadAllText(second), Is.EqualTo(File.ReadAllText(Path.Combine(folder.Path, "client.exe"))));
-            Assert.That(File.Exists(first), Is.False);
+            Assert.That(Directory.GetFiles(folder.Path), Is.EquivalentTo(new[] { running, program, other }));
         }
-
-        [TestCase(@"C:\MySEQ\client.exe", false)]
-        [TestCase(@"C:\MySEQ\aB3x.bin", true)]
-        public void Only_the_copy_runs_without_making_another(string program, bool isCopy) =>
-            Assert.That(Program.IsCopy(program), Is.EqualTo(isCopy));
 
         [Test]
         public void Links_open_in_the_browser() =>
