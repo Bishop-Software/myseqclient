@@ -1727,7 +1727,7 @@ namespace myseq
 
         public void resetMapPens()
         {
-            eq.zoneMap.CalculateMapLinePens();
+            eq.zoneMap.CalculateMapColors();
 
             if (mapCon != null)
 

@@ -185,10 +185,6 @@ namespace Structures
 
         public IListRow row = null;
 
-        public Pen DrawPen = null;
-
-        public Brush DrawBrush = null;
-
         public bool m_isPlayer = false;
 
         public bool m_isMyCorpse = false;

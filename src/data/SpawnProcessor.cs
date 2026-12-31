@@ -158,7 +158,7 @@ namespace myseq
                     }
                     else
                     {
-                        li.SetColor(eq.conColors[si.Level].Color);
+                        li.SetColor(eq.conColors[si.Level]);
                     }
                 }
                 // check if the mob name has changed - eg when a mob dies.
@@ -200,7 +200,7 @@ namespace myseq
                     }
                     else
                     {
-                        li.SetColor(eq.conColors[mob.Level].Color);
+                        li.SetColor(eq.conColors[mob.Level]);
                     }
                 }
                 if (mob.Class != si.Class)
@@ -528,7 +528,7 @@ namespace myseq
                     rowColor = Color.DarkOrchid;
                 else
                 {
-                    rowColor = eq.conColors[si.Level].Color;
+                    rowColor = eq.conColors[si.Level];
                 }
 
                 IListRow item1 = SpawnList.CreateRow(columns, rowColor, alert);

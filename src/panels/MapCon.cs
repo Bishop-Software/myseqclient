@@ -244,10 +244,6 @@ namespace myseq {
 
         private Pen PCBorder = new Pen(new SolidBrush(Color.Fuchsia));
 
-        private SolidBrush distinctBrush = new SolidBrush(Color.Black);
-
-        private SolidBrush darkBrush = new SolidBrush(Color.Black);
-
         private SolidBrush whiteBrush = new SolidBrush(Color.White);
 
         private SolidBrush purpleBrush = new SolidBrush(Color.Purple);
@@ -278,6 +274,8 @@ namespace myseq {
        
 
         private frmMain f1 = null;          // Caution: this may be null
+
+        private readonly DrawingTools tools = new DrawingTools();
 
         private MapPane mapPane = null;     // Caution: this may be null
 
@@ -2882,7 +2880,7 @@ namespace myseq {
                             if (!PCDepthFilter || ((sp.Z > pZ - filterneg) && (sp.Z < pZ + filterpos)))
                             {
                                 sp.filtered = false;
-                                if (eq.conColors[sp.Level] != null)
+                                if (!eq.conColors[sp.Level].IsEmpty)
                                 {
 
                                     if ((DrawOpts & DrawOptions.DirectionLines) != DrawOptions.DrawNone)
@@ -2896,7 +2894,7 @@ namespace myseq {
                                     if ((settings.ShowPVP) && ((Math.Abs(eq.playerinfo.Level - sp.Level) <= settings.PVPLevels) || (settings.PVPLevels == -1)))
                                     {
 
-                                        FillTriangle(eq.conColors[sp.Level], x, y, SelectSizeOffset);
+                                        FillTriangle(tools.Brush(eq.conColors[sp.Level]), x, y, SelectSizeOffset);
 
                                         DrawTriangle(PCBorder, x, y, SelectSizeOffset);
 
@@ -2930,7 +2928,7 @@ namespace myseq {
                                     else
                                     {
 
-                                        FillRectangle(eq.conColors[sp.Level], x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
+                                        FillRectangle(tools.Brush(eq.conColors[sp.Level]), x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
 
                                         DrawRectangle(PCBorder, x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
 
@@ -3007,9 +3005,9 @@ namespace myseq {
                                 {
                                     FillEllipse(grayBrush, x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
                                 }
-                                else if (eq.conColors[sp.Level] != null)
+                                else if (!eq.conColors[sp.Level].IsEmpty)
                                 {
-                                    FillEllipse(eq.conColors[sp.Level], x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
+                                    FillEllipse(tools.Brush(eq.conColors[sp.Level]), x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
                                 }
 
 
@@ -3167,12 +3165,10 @@ namespace myseq {
             // the goal is to create as few pens as possible at runtime for performance reasons
 
             // Always set up distinct colors.  But will only use map colors if not going with the few.
-            darkPen = MapColors.GetDistinctColor(new Pen(Color.Black), settings.BackColor);
-            lightPen = MapColors.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)), settings.BackColor);
+            darkPen = new Pen(MapColors.GetDistinctColor(Color.Black, settings.BackColor));
+            lightPen = new Pen(MapColors.GetDistinctColor(Color.FromArgb(32, darkPen.Color), settings.BackColor));
 
             drawPen = darkPen;
-
-            darkBrush = MapColors.GetDistinctColor(distinctBrush, settings.BackColor);
 
         }
 
@@ -3195,7 +3191,7 @@ namespace myseq {
                     // No depth filtering
                     {
                             foreach (MapLine l in eq.zoneMap.GetLinesReadonly())
-                                DrawLines(l.draw_color, l.linePoints);
+                                DrawLines(tools.Pen(l.draw_color), l.linePoints);
                     } 
                     
                     else
@@ -3211,11 +3207,11 @@ namespace myseq {
                             // All the points in this set of lines are good
                             if (l.maxZ < maxZ && l.minZ > minZ)
                             {
-                                DrawLines(l.draw_color, l.linePoints);
+                                DrawLines(tools.Pen(l.draw_color), l.linePoints);
                             }
                             else if (l.maxZ < minZ || l.minZ > maxZ)
                             {
-                                DrawLines(l.fade_color, l.linePoints);
+                                DrawLines(tools.Pen(l.fade_color), l.linePoints);
                             }
                             else
                             {
@@ -3252,14 +3248,14 @@ namespace myseq {
                                     {
                                         if (settings.UseDynamicAlpha)
                                         {
-                                            DrawLine(l.fade_color, lastX, lastY, curX, curY);
+                                            DrawLine(tools.Pen(l.fade_color), lastX, lastY, curX, curY);
                                         }
                                     }
 
                                     else
                                     {
 
-                                        DrawLine(l.draw_color, lastX, lastY, curX, curY);
+                                        DrawLine(tools.Pen(l.draw_color), lastX, lastY, curX, curY);
 
                                     }
 
@@ -3391,13 +3387,13 @@ namespace myseq {
                                 int x_cord = (int)CalcScreenCoordX(t.x);
                                 int y_cord = (int)CalcScreenCoordY(t.y);
                                 if (t.size == 2)
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont, t.draw_color, x_cord, y_cord - t.offset);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                                 else if (t.size == 1)
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont1, t.draw_color, x_cord, y_cord - t.offset);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont1, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                                 else
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont3, t.draw_color, x_cord, y_cord - t.offset);
-                                DrawIntLine(t.draw_pen, x_cord - 1, y_cord, x_cord + 1, y_cord);
-                                DrawIntLine(t.draw_pen, x_cord, y_cord - 1, x_cord, y_cord + 1);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont3, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
+                                DrawIntLine(tools.Pen(t.draw_color), x_cord - 1, y_cord, x_cord + 1, y_cord);
+                                DrawIntLine(tools.Pen(t.draw_color), x_cord, y_cord - 1, x_cord, y_cord + 1);
                             }
                         }
 
@@ -3409,13 +3405,13 @@ namespace myseq {
                             int x_cord = (int)CalcScreenCoordX(t.x);
                             int y_cord = (int)CalcScreenCoordY(t.y);
                             if (t.size == 2)
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont, t.draw_color, x_cord, y_cord - t.offset);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                             else if (t.size == 1)
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont1, t.draw_color, x_cord, y_cord - t.offset);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont1, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                             else
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont3, t.draw_color, x_cord, y_cord - t.offset);
-                            DrawIntLine(t.draw_pen, x_cord - 1, y_cord, x_cord + 1, y_cord);
-                            DrawIntLine(t.draw_pen, x_cord, y_cord - 1, x_cord, y_cord + 1);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont3, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
+                            DrawIntLine(tools.Pen(t.draw_color), x_cord - 1, y_cord, x_cord + 1, y_cord);
+                            DrawIntLine(tools.Pen(t.draw_color), x_cord, y_cord - 1, x_cord, y_cord + 1);
                         }
 
                     }
@@ -3546,13 +3542,13 @@ namespace myseq {
 
                         if (flash)
 
-                            DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                            DrawEllipse(new Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                     }
 
                     else
 
-                        DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                        DrawEllipse(new Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                 }
 
@@ -4248,90 +4244,4 @@ namespace myseq {
         }
 
     }
-
-
-
-    #region Map Structures
-
-    public class MapPoint 
-
-    {
-
-        public int x = 0;
-
-        public int y = 0;
-
-        public int z = 0;
-
-    }       
-
-
-
-
-
-    public class MapLine 
-
-    {
-
-        public MapLine() {aPoints = new ArrayList();}
-
-        public int maxZ;
-
-        public int minZ;
-
-        public string name = "";
-
-        public Pen color = null;
-
-        public Pen draw_color = null;
-
-        public Pen fade_color = null;
-
-        public ArrayList aPoints;
-
-        public PointF[] linePoints;
-
-        public MapPoint Point(int index)
-
-        {
-
-            return (MapPoint) aPoints[index];
-
-        }
-
-
-
-    }
-
-
-
-
-
-    public class MapText {
-
-        public string text = "";
-
-        public int offset = 0;
-
-        public SolidBrush color = null;
-
-        public SolidBrush draw_color = null;
-
-        public Pen draw_pen = null;
-
-        public int x = 0;
-
-        public int y = 0;
-
-        public int z = 0;
-
-        public int size = 2;
-
-    }
-
-    #endregion
-
 }
-
-
-

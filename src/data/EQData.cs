@@ -107,7 +107,7 @@ namespace myseq
 
         // Blech, some UI stuff... but at least it's shareable between several users
 
-        public SolidBrush[] conColors = new SolidBrush[1000];
+        public Color[] conColors = new Color[1000];
 
         public int greenRange = 0;
 
@@ -1161,7 +1161,7 @@ namespace myseq
                     else if (si.isEventController)
                         si.row.SetColor(Color.DarkOrchid);
                     else
-                        si.row.SetColor(conColors[si.Level].Color);
+                        si.row.SetColor(conColors[si.Level]);
                 }
             }
         }
@@ -2108,7 +2108,7 @@ namespace myseq
                 for (c = 0; c < (greyRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Gray);
+                    conColors[c] = Color.Gray;
 
                 }
 
@@ -2117,7 +2117,7 @@ namespace myseq
                 for (; c < (greenRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Lime);
+                    conColors[c] = Color.Lime;
 
                 }
 
@@ -2128,7 +2128,7 @@ namespace myseq
                 for (; c < (cyanRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Aqua);
+                    conColors[c] = Color.Aqua;
 
                 }
 
@@ -2139,7 +2139,7 @@ namespace myseq
                 for (; c < level; c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Blue);
+                    conColors[c] = Color.Blue;
 
                 }
 
@@ -2147,7 +2147,7 @@ namespace myseq
 
                 // Set the Same Level Con
 
-                conColors[c++] = new SolidBrush(Color.White);
+                conColors[c++] = Color.White;
 
 
 
@@ -2156,7 +2156,7 @@ namespace myseq
                 for (; c < (level + yellowRange + 1); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Yellow);
+                    conColors[c] = Color.Yellow;
 
                 }
 
@@ -2164,13 +2164,13 @@ namespace myseq
 
                 // 4 levels of bright red
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
 
 
@@ -2179,7 +2179,7 @@ namespace myseq
                 for (; c < 1000; c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Maroon);
+                    conColors[c] = Color.Maroon;
 
                 }
 
