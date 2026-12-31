@@ -95,6 +95,21 @@ namespace Structures
     };
 
 
+    /// <summary>Text encrypted by Windows, so that only the same Windows account can read it.</summary>
+    internal static class ProtectedText
+    {
+        private const string Mark = "dpapi:";
+
+        public static bool IsProtected(string text) => text.StartsWith(Mark, StringComparison.Ordinal);
+
+        public static string Protect(string text) => string.IsNullOrEmpty(text) ? "" : Mark + Convert.ToBase64String(
+            ProtectedData.Protect(Encoding.UTF8.GetBytes(text), null, DataProtectionScope.CurrentUser));
+
+        /// <summary>Throws an exception if the text came from another computer or Windows account.</summary>
+        public static string Unprotect(string text) => Encoding.UTF8.GetString(
+            ProtectedData.Unprotect(Convert.FromBase64String(text.Substring(Mark.Length)), null, DataProtectionScope.CurrentUser));
+    }
+
     #region DiscordSettings class
 
     public sealed class DiscordSettings
@@ -104,10 +119,40 @@ namespace Structures
 
         private static object syncObj = new object();
 
+        // Encrypted. Versions up to 3.1.0 saved it as plain text.
         private string discordWebhookUrl = "";
 
+        public string DiscordWebhookUrl
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(discordWebhookUrl))
+                    return "";
+                if (!ProtectedText.IsProtected(discordWebhookUrl))
+                    return discordWebhookUrl;
 
-        public string DiscordWebhookUrl { get { return discordWebhookUrl; } set { discordWebhookUrl = value; } }
+                try
+                {
+                    return ProtectedText.Unprotect(discordWebhookUrl);
+                }
+                catch (Exception ex)
+                {
+                    // For example, the file came from another computer or Windows account.
+                    LogLib.WriteLine("The saved Discord webhook address could not be read. Enter it again in Options: ", ex);
+                    return "";
+                }
+            }
+            set { discordWebhookUrl = ProtectedText.Protect(value); }
+        }
+
+        /// <summary>Removes the webhook address, and the secret part of any other one, from an error message.</summary>
+        public string HideAddress(string message)
+        {
+            string address = DiscordWebhookUrl;
+            if (address.Length > 0)
+                message = message.Replace(address, "(webhook address)", StringComparison.OrdinalIgnoreCase);
+            return Regex.Replace(message, @"(webhooks/\d+/)[\w-]+", "$1(hidden)", RegexOptions.IgnoreCase);
+        }
 
         private DiscordSettings() { }
 
@@ -151,6 +196,8 @@ namespace Structures
             if (!SettingsFile.Load(filename, oldFilename, loaded))
                 return;
 
+            // Encrypt an address that was saved as plain text, for the next save.
+            loaded.DiscordWebhookUrl = loaded.DiscordWebhookUrl;
             Instance = loaded;
         }
     }
@@ -199,10 +246,6 @@ namespace Structures
 
         public string SmtpUsername { get { return smtpUsername; } set { smtpUsername = value; } }
 
-        // Marks a password encrypted by Windows for the current user. Older versions
-        // saved it without a mark, encrypted with a key built into the program.
-        private const string ProtectedMark = "dpapi:";
-
         public string SmtpPassword {
             get
             {
@@ -211,11 +254,8 @@ namespace Structures
 
                 try
                 {
-                    if (!smtpPassword.StartsWith(ProtectedMark, StringComparison.Ordinal))
-                        return DecryptOldPassword(smtpPassword);
-
-                    byte[] data = Convert.FromBase64String(smtpPassword.Substring(ProtectedMark.Length));
-                    return Encoding.UTF8.GetString(ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser));
+                    // Older versions encrypted it with a key built into the program.
+                    return ProtectedText.IsProtected(smtpPassword) ? ProtectedText.Unprotect(smtpPassword) : DecryptOldPassword(smtpPassword);
                 }
                 catch (Exception ex)
                 {
@@ -226,8 +266,7 @@ namespace Structures
             }
             set
             {
-                smtpPassword = string.IsNullOrEmpty(value) ? "" : ProtectedMark + Convert.ToBase64String(
-                    ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser));
+                smtpPassword = ProtectedText.Protect(value);
             }
         }
 

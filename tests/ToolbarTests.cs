@@ -162,6 +162,22 @@ namespace MySEQ.Tests
             Assert.That(Settings.Instance.EmailAlerts, Is.False, "email needs its password again");
         }
 
+        [Test]
+        public void Discord_alerts_are_turned_off_when_the_address_cannot_be_decrypted()
+        {
+            DiscordSettings.Instance.DiscordWebhookUrl = "https://server.example/hook";
+            Settings.Instance.DiscordAlerts = true;
+            main.savePrefs();
+            main.Dispose();
+            prefs.Write("discord.json", "{ \"discordWebhookUrl\": \"dpapi:AAAA\" }");
+
+            main = new frmMain(prefs.Path);
+
+            Assert.That(DiscordSettings.Instance.DiscordWebhookUrl, Is.Empty);
+            Assert.That(Settings.Instance.DiscordAlerts, Is.False);
+            Assert.That(((ToolStripButton)Get("toolStripDiscordAlerts")).Checked, Is.False);
+        }
+
         #endregion
 
         #region Helpers

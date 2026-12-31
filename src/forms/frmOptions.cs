@@ -97,7 +97,8 @@ namespace myseq
             textSMTPUsername = Box(240), textSMTPPassword = Box(240), textSMTPFromEmail = Box(300), textSMTPToEmail = Box(300),
             textSMTPCCEmail = Box(300), textDiscordWebhookUrl = Box(440);
         private readonly CheckBox checkBoxSMTPUseSecureAuthentication = Check("Use a secure connection (SSL)"),
-            checkBoxSMTPUseNetworkCredentials = Check("Sign in with my Windows account"), checkBoxSavePassword = Check("Save the password");
+            checkBoxSMTPUseNetworkCredentials = Check("Sign in with my Windows account"), checkBoxSavePassword = Check("Save the password"),
+            checkBoxShowDiscordWebhookUrl = Check("Show the address");
         private readonly Button btnTestEmail = Command("Send Test Email"), btnTestMessage = Command("Send Test Message");
 
         private readonly TabControl tabOptions = new TabControl();
@@ -446,10 +447,13 @@ namespace myseq
                     Caption("From"), textSMTPFromEmail, Caption("To"), textSMTPToEmail, Caption("CC"), textSMTPCCEmail,
                     Caption(""), btnTestEmail));
 
-            AddPage("Discord", Group("Webhook", 2, Caption("Address"), textDiscordWebhookUrl, Caption(""), btnTestMessage,
+            AddPage("Discord", Group("Webhook", 2, Caption("Address"), textDiscordWebhookUrl,
+                Caption(""), checkBoxShowDiscordWebhookUrl, Caption(""), btnTestMessage,
                 Caption(""), Caption("Choose which spawns to send on the Alerts tab. The Discord button on the toolbar turns them all on or off.")));
 
-            textSMTPPassword.UseSystemPasswordChar = true;
+            textSMTPPassword.UseSystemPasswordChar = textDiscordWebhookUrl.UseSystemPasswordChar = true;
+            checkBoxShowDiscordWebhookUrl.CheckedChanged += (s, e) =>
+                textDiscordWebhookUrl.UseSystemPasswordChar = !checkBoxShowDiscordWebhookUrl.Checked;
             cmbAlertSound.Items.AddRange(new object[] { "Asterisk", "Beep", "Exclamation", "Hand", "Question" });
 
             spnSpawnSize.ValueChanged += spnSpawnSize_ValueChanged;
@@ -1327,8 +1331,8 @@ namespace myseq
                 }
                 catch (Exception ex)
                 {
-                    LogLib.WriteLine("Error sending Discord test message: ", ex);
-                    MessageBox.Show("Could not send the test message: " + ex.Message, "Discord Test Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    DiscordQueue.LogError("Error sending Discord test message: ", ex);
+                    MessageBox.Show("Could not send the test message: " + DiscordSettings.Instance.HideAddress(ex.Message), "Discord Test Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
