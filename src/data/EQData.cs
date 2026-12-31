@@ -15,6 +15,8 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 using System.Globalization;
 
@@ -137,6 +139,51 @@ namespace myseq
             alerts = new Alerts(settings);
             mobsTimers = new MobsTimers(settings);
             spawnProcessor = new SpawnProcessor(this, settings);
+            spawnFilter = new SpawnFilter(this);
+        }
+
+        public readonly SpawnFilter spawnFilter;
+
+        public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || (sp.filteredOut && settings.HideFilteredOnMap);
+
+        /// <summary>How many spawns are not in the list only because of the filters.</summary>
+        public int HeldBackCount() => mobs.Values.Cast<SPAWNINFO>().Count(sp => sp.rowHeldBack);
+
+        /// <summary>Adds and removes the rows of the spawn list after the filter changed.</summary>
+        public void ApplySpawnFilter(ListViewPanel SpawnList)
+        {
+            var removed = new List<ListViewItem>();
+            var added = new List<ListViewItem>();
+            foreach (SPAWNINFO sp in mobs.Values)
+            {
+                bool filteredOut = !spawnFilter.Matches(sp);
+                if (sp.listitem == null || filteredOut == sp.filteredOut)
+                    continue;
+
+                sp.filteredOut = filteredOut;
+                if (filteredOut)
+                {
+                    // A row that is not in the list, or is about to go, is hidden for another reason.
+                    if (sp.listitem.ListView != null && !sp.delFromList)
+                    {
+                        sp.rowHeldBack = true;
+                        removed.Add(sp.listitem);
+                    }
+                }
+                else if (sp.rowHeldBack)
+                {
+                    sp.rowHeldBack = false;
+                    if (sp.listitem.ListView != null)
+                        sp.delFromList = false; // not removed yet
+                    else
+                    {
+                        // Another spawn may have been selected since it was removed.
+                        sp.listitem.Selected = sp.SpawnID == selectedID;
+                        added.Add(sp.listitem);
+                    }
+                }
+            }
+            SpawnList.ChangeRows(removed, added);
         }
 
         public void MarkLookups(string name, bool filterMob = false)
@@ -358,7 +405,7 @@ namespace myseq
                 foreach (SPAWNINFO sp in mobs.Values)
                 {
 
-                    if (!sp.filtered && !sp.hidden && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc)
+                    if (!sp.filtered && !IsHiddenOnMap(sp) && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc)
                     {
 
                         if (sp.X < x + delta && sp.X > x - delta && sp.Y < y + delta && sp.Y > y - delta)
@@ -396,7 +443,7 @@ namespace myseq
                 foreach (SPAWNINFO sp in mobs.Values)
                 {
 
-                    if (!sp.hidden && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc && !sp.m_isPlayer && !sp.isCorpse)
+                    if (!IsHiddenOnMap(sp) && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc && !sp.m_isPlayer && !sp.isCorpse)
                     {
 
                         if (sp.X < x + delta && sp.X > x - delta && sp.Y < y + delta && sp.Y > y - delta)
@@ -434,7 +481,7 @@ namespace myseq
                 foreach (SPAWNINFO sp in mobs.Values)
                 {
 
-                    if (!sp.hidden && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc && !sp.isCorpse)
+                    if (!IsHiddenOnMap(sp) && !sp.isFamiliar && !sp.isPet && !sp.isFamiliar && !sp.isMerc && !sp.isCorpse)
                     {
 
                         if (sp.X < x + delta && sp.X > x - delta && sp.Y < y + delta && sp.Y > y - delta)
@@ -472,7 +519,7 @@ namespace myseq
                 foreach (SPAWNINFO sp in mobs.Values)
                 {
 
-                    if (!sp.hidden && !sp.filtered)
+                    if (!IsHiddenOnMap(sp) && !sp.filtered)
                     {
 
                         if (sp.X < x + delta && sp.X > x - delta && sp.Y < y + delta && sp.Y > y - delta)

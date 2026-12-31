@@ -6,6 +6,11 @@
 
 - The Discord webhook address is now saved encrypted. Version 3.1.0 and older cannot read it, so if you go back to one of them, enter the address again in the options.
 
+### Map, lists and spawns
+
+- You can filter the spawn list by race, class, level and type. The bar above the list shows when a filter is on and how many spawns it leaves. Filters are cleared when you zone or close MySEQ, and alerts still work for spawns they hide.
+- Select "Also on the map" to hide the same spawns on the map. To hide the filters, turn off "Spawn List Filters" in the View menu.
+
 ### Settings and windows
 
 - Only your Windows account on this computer can read the saved Discord webhook address. If you copy your settings to another computer, enter the address again there.

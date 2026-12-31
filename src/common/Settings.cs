@@ -515,6 +515,11 @@ namespace Structures
 
         private bool showListSearchBox = false;
 
+        private bool showSpawnFilters = true;
+
+        // Whether spawns that the spawn list filters leave out are also hidden on the map
+        private bool hideFilteredOnMap = false;
+
         private bool showMobList = true;
 
         private bool showMobListTimer = true;
@@ -1018,6 +1023,10 @@ namespace Structures
         public bool ShowListGridLines { get { return showListGridLines; } set { showListGridLines = value; } }
 
         public bool ShowListSearchBox { get { return showListSearchBox; } set { showListSearchBox = value; } }
+
+        public bool ShowSpawnFilters { get { return showSpawnFilters; } set { showSpawnFilters = value; } }
+
+        public bool HideFilteredOnMap { get { return hideFilteredOnMap; } set { hideFilteredOnMap = value; } }
 
         public string MapDir{get {return mapDir;} set {mapDir = value;}}
 

@@ -1,5 +1,9 @@
 using System;
 
+using System.Collections.Generic;
+
+using System.Linq;
+
 using System.Data;
 
 using System.Drawing;
@@ -141,14 +145,113 @@ namespace myseq
             this.cmdReset.Visible = false;
             this.txtSpawnList.Visible = false;
             this.txtSpawnList.Text = "";
-            this.listView.Location = new System.Drawing.Point(0, 0);
+            searchBoxShown = false;
+            PlaceControls();
         }
 
         public void ShowSearchBox()
         {
             this.cmdReset.Visible = true;
             this.txtSpawnList.Visible = true;
-            this.listView.Location = new Point(0, txtSpawnList.Bottom + 1);
+            searchBoxShown = true;
+            PlaceControls();
+        }
+
+        // Control.Visible is false while the whole panel is hidden, so remember what is shown.
+        private bool searchBoxShown = true;
+        private bool filtersShown;
+        private SpawnFilterBar filterBar; // only the spawn list has one
+
+        /// <summary>Shows or hides the filters. Hiding them also turns them off, so that no spawns seem to be missing.</summary>
+        public void ShowFilters(bool show)
+        {
+            filtersShown = show;
+            filterBar.Visible = show;
+            if (!show)
+                ClearFilters();
+            PlaceControls();
+        }
+
+        public void ClearFilters()
+        {
+            if (filterBar == null || !eq.spawnFilter.IsOn)
+                return;
+            filterBar.ClearFilter();
+            FiltersChanged();
+        }
+
+        private void FiltersChanged()
+        {
+            eq.ApplySpawnFilter(this);
+            ShowFilterStatus();
+            mapCon?.Invalidate();
+        }
+
+        public void ShowFilterStatus()
+        {
+            if (filterBar == null)
+                return;
+            filterBar.ShowStatus(listView.Items.Count, eq.spawnFilter.IsOn ? eq.HeldBackCount() : 0);
+            PlaceControls(); // the status can need another line
+        }
+
+        // Selects a row again without moving the focus, for example out of a level box.
+        private bool changingRows;
+
+        public void ChangeRows(List<ListViewItem> removed, List<ListViewItem> added)
+        {
+            if (removed.Count == 0 && added.Count == 0)
+                return;
+
+            changingRows = true;
+            listView.BeginUpdate();
+            try
+            {
+                if (removed.Count > MostSingleRemovals)
+                    Refill(removed, added);
+                else
+                {
+                    foreach (ListViewItem row in removed)
+                        listView.Items.Remove(row);
+                    listView.Items.AddRange(added.ToArray());
+                }
+            }
+            finally
+            {
+                listView.EndUpdate();
+                changingRows = false;
+            }
+        }
+
+        private const int MostSingleRemovals = 20;
+
+        // Removing rows one at a time takes seconds in a busy zone, so put the others back in an empty list.
+        private void Refill(List<ListViewItem> removed, List<ListViewItem> added)
+        {
+            var gone = new HashSet<ListViewItem>(removed);
+            ListViewItem[] kept = listView.Items.Cast<ListViewItem>().Where(row => !gone.Contains(row)).ToArray();
+            ListViewItem selected = listView.SelectedItems.Cast<ListViewItem>().FirstOrDefault(row => !gone.Contains(row));
+            ListViewItem top = listView.IsHandleCreated ? listView.TopItem : null;
+
+            listView.Items.Clear();
+            listView.Items.AddRange(kept.Concat(added).ToArray());
+            if (selected != null)
+                selected.Selected = true;
+            if (top != null && !gone.Contains(top))
+                listView.TopItem = top;
+        }
+
+        private void PlaceControls()
+        {
+            int top = searchBoxShown ? txtSpawnList.Bottom + 1 : 0;
+            if (filtersShown)
+            {
+                int height = filterBar.GetPreferredSize(new Size(Width, 0)).Height;
+                filterBar.SetBounds(0, top, Width, height);
+                top += height;
+            }
+            txtSpawnList.Width = Width - txtSpawnList.Left;
+            listView.SetBounds(0, top, Width, Math.Max(0, Height - top));
         }
 
         public void SetComponents(EQData eq,MapCon mapCon,MapPane mapPane, Filters filters,frmMain f1)
@@ -165,6 +268,11 @@ namespace myseq
 
             this.f1 = f1;
 
+            if (ListType == 0 && eq != null)
+            {
+                filterBar = new SpawnFilterBar(eq.spawnFilter, settings, FiltersChanged) { Visible = false };
+                Controls.Add(filterBar);
+            }
         }
 
 
@@ -654,11 +762,7 @@ namespace myseq
 
             try {
 
-                txtSpawnList.Width = this.Width - txtSpawnList.Left;
-
-                listView.Width = this.Width;
-
-                listView.Height = this.Height - listView.Top;
+                PlaceControls();
 
             }
 
@@ -770,6 +874,9 @@ namespace myseq
         }
 
         private void listView_SelectedIndexChanged(object sender, System.EventArgs e) {
+
+            if (changingRows)
+                return;
 
             ListView.SelectedIndexCollection sel = listView.SelectedIndices;
             listView.HideSelection = false;
