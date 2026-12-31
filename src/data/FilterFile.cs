@@ -13,7 +13,7 @@ namespace myseq
     /// <param name="Zone">The zone it is for, or "global".</param>
     public record AlertFilter(string Zone, FilterType Type, string Name);
 
-    /// <summary>Reads a file with alert filters, and removes filters from it without changing its other lines.</summary>
+    /// <summary>Reads a file with alert filters, and adds and removes filters without changing its other lines.</summary>
     public class FilterFile
     {
         private readonly string path, zone;
@@ -53,11 +53,47 @@ namespace myseq
             if (kept.Length == lines.Length)
                 return;
 
+            Write(kept, encoding);
+        }
+
+        /// <summary>Adds a filter at the end of its section. The file must exist, in the format of version 5.</summary>
+        public void Add(FilterType type, string name)
+        {
+            List<string> lines = Lines(ReadText(out Encoding encoding)).ToList();
+            string lineEnd = lines.Any(l => l.EndsWith('\n')) && !lines.Any(l => l.EndsWith("\r\n")) ? "\n" : "\r\n";
+            var added = new List<string> { "        <oldfilter><regex>Name:" + name + "</regex></oldfilter>" + lineEnd };
+
+            string start = XmlSections.First(s => s.Type == type).Start;
+            int section = lines.FindIndex(l => Starts(l.Trim(), start));
+            int at;
+            if (section == -1)
+            {
+                added.Insert(0, "    <section name=\"" + (type == FilterType.Rare ? "Alert" : type.ToString()) + "\">" + lineEnd);
+                added.Add("    </section>" + lineEnd);
+                at = lines.FindLastIndex(l => Starts(l.Trim(), "</seqfilters>"));
+            }
+            else
+                // Some files do not close every section
+                at = lines.FindIndex(section + 1, l => new[] { "</section>", "<section", "</seqfilters>" }.Any(end => Starts(l.Trim(), end)));
+
+            if (at == -1)
+                at = lines.Count;
+            if (at > 0 && !lines[at - 1].EndsWith('\n') && !lines[at - 1].EndsWith('\r'))
+                lines[at - 1] += lineEnd;
+            lines.InsertRange(at, added);
+            Write(lines, encoding);
+        }
+
+        private void Write(IEnumerable<string> lines, Encoding encoding)
+        {
             // The old file stays complete if writing fails
             string copy = path + ".new";
-            File.WriteAllText(copy, string.Concat(kept), encoding);
+            File.WriteAllText(copy, string.Concat(lines), encoding);
             File.Move(copy, path, true);
         }
+
+        /// <summary>Names with odd characters are not used.</summary>
+        public static bool CanUse(string name) => name.IndexOfAny(new[] { '[', ':', '^', '*' }) == -1;
 
         private string ReadText(out Encoding encoding)
         {
@@ -84,8 +120,7 @@ namespace myseq
             foreach (string line in lines)
             {
                 string name = isXml ? ParseXml(line.Trim(), ref type) : ParseConf(line.TrimEnd('\r', '\n'), ref type);
-                // Names with odd characters are not used
-                yield return name == null || name.IndexOfAny(new[] { '[', ':', '^', '*' }) != -1 ? null : new AlertFilter(zone, type, name);
+                yield return name == null || !CanUse(name) ? null : new AlertFilter(zone, type, name);
             }
         }
 

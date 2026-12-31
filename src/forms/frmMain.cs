@@ -1930,9 +1930,7 @@ namespace myseq
             if (dialogBox("Add to Zone Hunt Filters", "Add name to Hunt list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.hunt, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Hunt, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1944,9 +1942,7 @@ namespace myseq
             if (dialogBox("Add to Zone Caution Filters", "Add name to Caution list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.caution, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Caution, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1958,9 +1954,7 @@ namespace myseq
             if (dialogBox("Add to Zone Danger Alert Filters", "Add name to Danger list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.danger, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Danger, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -1972,9 +1966,7 @@ namespace myseq
             if (dialogBox("Add to Zone Rare Alert Filters", "Add name to Rare list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.alert, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Rare, alertAddmobname);
 
                 reloadAlertFiles();
 
@@ -2367,9 +2359,7 @@ namespace myseq
             if (dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", ref alertAddmobname))
             {
 
-                filters.AddToAlerts(filters.emailAlert, alertAddmobname);
-
-                filters.writeAlertFile(curZone);
+                filters.Add(curZone, FilterType.Email, alertAddmobname);
 
                 reloadAlertFiles();
 

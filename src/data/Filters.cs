@@ -190,286 +190,26 @@ namespace myseq
             catch (Exception ex) { LogLib.WriteLine(String.Format("Error creating the alert file for {0}: ", zoneName), ex); }
         }
 
-        public void writeAlertFile(string zoneName)
-
+        /// <summary>Adds a filter to the file of a zone, or of all zones for "global". Load the alerts again to use the change.</summary>
+        public void Add(string zoneName, FilterType type, string name)
         {
-
-            // Write new xml alert file
-
             try
-
             {
-
-                string filterFile;
-
-                string filterDir = settings.FilterDir;
-
-
-
-                zoneName = zoneName.ToLower();
-
-
-
-                filterFile = Path.Combine(filterDir, String.Format("{0}.xml", zoneName));
-
-
-
-                if (File.Exists(filterFile))
-
+                if (string.IsNullOrWhiteSpace(name) || !FilterFile.CanUse(name))
                 {
-
-                    File.Delete(filterFile);
-
+                    LogLib.WriteLine(String.Format("The alert filter \"{0}\" is not added, because its name cannot be used.", name), LogLevel.Warning);
+                    return;
                 }
-
-
-
-                // create the filter file - truncate if exists - going to write all the filters
-
-                StreamWriter sw = new StreamWriter(File.Open(filterFile, FileMode.Create));
-
-
-
-                sw.WriteLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-
-                sw.WriteLine("<!DOCTYPE seqfilters SYSTEM \"seqfilters.dtd\">");
-
-                sw.WriteLine("<seqfilters>");
-
-                sw.WriteLine("    <section name=\"Hunt\">");
-
-                if (zoneName == "global")
-
-                    foreach (string str in globalHunt)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                else
-
-                    foreach (string str in hunt)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                sw.WriteLine("    </section>");
-
-                sw.WriteLine("    <section name=\"Caution\">");
-
-                if (zoneName == "global")
-
-                    foreach (string str in globalCaution)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                else
-
-                    foreach (string str in caution)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                sw.WriteLine("    </section>");
-
-                sw.WriteLine("    <section name=\"Danger\">");
-
-                if (zoneName == "global")
-
-                    foreach (string str in globalDanger)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                else
-
-                    foreach (string str in danger)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                sw.WriteLine("    </section>");
-
-                sw.WriteLine("    <section name=\"Locate\">"); // Not Used in MySEQ
-
-                sw.WriteLine("    </section>");
-
-                sw.WriteLine("    <section name=\"Alert\">");  // Rares
-
-                if (zoneName == "global")
-
-                    foreach (string str in globalAlert)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                else
-
-                    foreach (string str in alert)
-
-                    {
-
-                        if (str.Length > 0)
-
-                        {
-
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-
-                        }
-
-                    }
-
-                sw.WriteLine("    </section>");
-
-                sw.WriteLine("    <section name=\"Filtered\">");
-
-                sw.WriteLine("    </section>");
-
-                if (zoneName != "global")
-                {
-                    sw.WriteLine("    <section name=\"Email\">");  // Email Alerts - zone only
-                    foreach (string str in emailAlert)
-                    {
-                        if (str.Length > 0)
-                        {
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-                        }
-                    }
-                    sw.WriteLine("    </section>");
-
-                    sw.WriteLine("    <section name=\"Primary\">");  // Item In Primary Hand Alerts - zone only
-                    foreach (string str in primaryItem)
-                    {
-                        if (str.Length > 0)
-                        {
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-                        }
-                    }
-                    sw.WriteLine("    </section>");
-
-                    sw.WriteLine("    <section name=\"Offhand\">");  // Item In Offhand Hand Alerts - zone only
-                    foreach (string str in offhandItem)
-                    {
-                        if (str.Length > 0)
-                        {
-                            sw.WriteLine("        <oldfilter><regex>Name:" + str + "</regex></oldfilter>");
-                        }
-                    }
-                    sw.WriteLine("    </section>");
-                }
-                else
-                {
-
-                }
-
-                sw.WriteLine("</seqfilters>");
-
-                sw.Close();
-
-
-
-                // Only want one alert file.  Get rid of old format files.
-
-                filterFile = Path.Combine(filterDir, String.Format("custom_{0}.conf", zoneName));
-
-                if (File.Exists(filterFile))
-
-                {
-
-                    File.Delete(filterFile);
-
-                }
-
-
-
-                filterFile = Path.Combine(filterDir, String.Format("filters_{0}.conf", zoneName));
-
-                if (File.Exists(filterFile))
-
-                {
-
-                    File.Delete(filterFile);
-
-                }
-
+                if (Read(zoneName).Any(filter => filter.Type == type && string.Compare(filter.Name, name, true) == 0))
+                    return;
+
+                string file = Path.Combine(settings.FilterDir, zoneName.ToLower() + ".xml");
+                if (!File.Exists(file))
+                    createAlertFile(file);
+                FilterFile.Xml(settings.FilterDir, zoneName).Add(type, name);
             }
-
-            catch (Exception ex)
-
-            {
-
-                LogLib.WriteLine(String.Format("Error opening file stream for {0}: ", zoneName), ex);
-
-                return;
-
-            }
-
+            catch (Exception ex) { LogLib.WriteLine(String.Format("Error adding an alert filter for {0}: ", zoneName), ex); }
         }
-
-
 
         public void loadAlerts(string zoneName) 
 
@@ -546,7 +286,11 @@ namespace myseq
             {
                 sw.WriteLine("    <section name=\"Email\">");
 
+                sw.WriteLine("    </section>");
+
                 sw.WriteLine("    <section name=\"Primary\">");
+
+                sw.WriteLine("    </section>");
 
                 sw.WriteLine("    <section name=\"Offhand\">");
 

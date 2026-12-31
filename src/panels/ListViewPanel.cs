@@ -851,9 +851,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.globalHunt,mobname);
-
-                filters.writeAlertFile("global");
+                filters.Add("global", FilterType.Hunt, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -869,9 +867,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.globalCaution, mobname);
-
-                filters.writeAlertFile("global");
+                filters.Add("global", FilterType.Caution, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -889,9 +885,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.globalDanger, mobname);
-
-                filters.writeAlertFile("global");
+                filters.Add("global", FilterType.Danger, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -909,9 +903,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.globalAlert, mobname);
-
-                filters.writeAlertFile("global");
+                filters.Add("global", FilterType.Rare, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -929,9 +921,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.hunt, mobname);
-
-                filters.writeAlertFile(f1.curZone);
+                filters.Add(f1.curZone, FilterType.Hunt, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -949,9 +939,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.caution, mobname);
-
-                filters.writeAlertFile(f1.curZone);
+                filters.Add(f1.curZone, FilterType.Caution, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -969,9 +957,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.danger, mobname);
-
-                filters.writeAlertFile(f1.curZone);
+                filters.Add(f1.curZone, FilterType.Danger, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -989,9 +975,7 @@ namespace myseq
 
             {
 
-                filters.AddToAlerts(filters.alert, mobname);
-
-                filters.writeAlertFile(f1.curZone);
+                filters.Add(f1.curZone, FilterType.Rare, mobname);
 
                 f1.reloadAlertFiles();
 
@@ -1005,9 +989,7 @@ namespace myseq
             if (f1.dialogBox("Add to Zone Email Alert Filters", "Add name to Email list:", ref mobname))
             {
 
-                filters.AddToAlerts(filters.emailAlert, mobname);
-
-                filters.writeAlertFile(f1.curZone);
+                filters.Add(f1.curZone, FilterType.Email, mobname);
 
                 f1.reloadAlertFiles();
 
