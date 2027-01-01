@@ -469,13 +469,16 @@ namespace myseq
 
         /// <summary>Plays the alert sound for each mob that has come within the range circle. Call it once for each server reply.</summary>
         /// <param name="greyRange">The level of the lowest mob that is not grey, relative to the player.</param>
-        /// <param name="depth">How far above or below the player a mob can be while the depth filter is on for NPCs.</param>
-        public void CheckRange(IEnumerable spawns, SPAWNINFO player, int selectedID, int greyRange, int depth)
+        /// <param name="depthAbove">How far above the player a mob can be while the depth filter is on for NPCs.</param>
+        /// <param name="depthBelow">How far below the player it can be then.</param>
+        public void CheckRange(IEnumerable spawns, SPAWNINFO player, int selectedID, int greyRange, int depthAbove, int depthBelow)
         {
             bool isOn = settings.ColorRangeCircle && settings.RangeCircle > 0;
             int minLevel = settings.MinAlertLevel == -1 ? player.Level + greyRange : settings.MinAlertLevel;
             float range = settings.RangeCircle;
-            float height = settings.DepthFilter && settings.FilterNPCs ? depth : range;
+            bool depthFilter = settings.DepthFilter && settings.FilterNPCs;
+            float above = depthFilter ? depthAbove : range;
+            float below = depthFilter ? depthBelow : range;
 
             foreach (SPAWNINFO sp in spawns)
             {
@@ -487,18 +490,18 @@ namespace myseq
 
                 float dx = player.X - sp.X, dy = player.Y - sp.Y;
                 float distance = dx * dx + dy * dy; // squared
-                float above = Math.Abs(sp.Z - player.Z);
+                float height = sp.Z - player.Z;
 
                 if (!sp.proxAlert)
                 {
-                    if (above < height && distance < range * range)
+                    if (height < above && height > -below && distance < range * range)
                     {
                         sp.proxAlert = true;
                         PlayAlertSound();
                     }
                 }
                 // It has to go a bit farther away than it came, so that a mob at the edge does not alert again and again.
-                else if (above > 1.2f * height || distance > 1.4f * range * range)
+                else if (height > 1.2f * above || height < -1.2f * below || distance > 1.4f * range * range)
                     sp.proxAlert = false;
             }
         }

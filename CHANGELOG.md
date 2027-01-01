@@ -10,6 +10,7 @@
 
 - The range circle alert now also sounds while MySEQ is minimized or spawns are turned off on the map.
 - The range circle alert no longer repeats for a mob that stays in range when you are far above or below height 0.
+- With the depth filter on, the range circle alert now uses the Z- setting for mobs below you, as the map does. Before, it used Z+ for them too.
 
 ## 3.2.0
 

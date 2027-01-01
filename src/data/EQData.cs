@@ -894,7 +894,8 @@ namespace myseq
         }
 
         /// <summary>Plays the alert sound for mobs that have come within the range circle.</summary>
-        public void CheckRangeAlerts(int depth) => alerts.CheckRange(mobs.Values, playerinfo, selectedID, greyRange, depth);
+        public void CheckRangeAlerts(int depthAbove, int depthBelow) =>
+            alerts.CheckRange(mobs.Values, playerinfo, selectedID, greyRange, depthAbove, depthBelow);
 
         public void checkMobs(IRowList SpawnList, IRowList GroundItemList)
         {
