@@ -197,6 +197,7 @@ namespace Structures
         // Its row would be in the spawn list without the filters
         public bool rowHeldBack = false;
 
+        // It is within the range circle and has alerted
         public bool proxAlert = false;
 
         public bool alertMob = false;
