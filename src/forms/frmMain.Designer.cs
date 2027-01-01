@@ -30,6 +30,7 @@ namespace myseq
             this.mnuSavePrefs = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuOpenMap = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuDownloadMaps = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuSaveMobs = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuConnect = new System.Windows.Forms.ToolStripMenuItem();
@@ -286,6 +287,7 @@ namespace myseq
             this.mnuSavePrefs,
             this.toolStripSeparator2,
             this.mnuOpenMap,
+            this.mnuDownloadMaps,
             this.mnuSaveMobs,
             this.toolStripSeparator1,
             this.mnuConnect,
@@ -330,6 +332,13 @@ namespace myseq
             this.mnuOpenMap.Size = new System.Drawing.Size(177, 22);
             this.mnuOpenMap.Text = "&Open Map";
             this.mnuOpenMap.Click += new System.EventHandler(this.mnuOpenMap_Click);
+            //
+            // mnuDownloadMaps
+            //
+            this.mnuDownloadMaps.Name = "mnuDownloadMaps";
+            this.mnuDownloadMaps.Size = new System.Drawing.Size(177, 22);
+            this.mnuDownloadMaps.Text = "&Download Maps...";
+            this.mnuDownloadMaps.Click += new System.EventHandler(this.mnuDownloadMaps_Click);
             //
             // mnuSaveMobs
             //
@@ -2333,6 +2342,7 @@ namespace myseq
         private ToolStripMenuItem mnuConnect;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem mnuOpenMap;
+        private ToolStripMenuItem mnuDownloadMaps;
         private ToolStripMenuItem mnuSaveMobs;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem mnuSavePrefs;

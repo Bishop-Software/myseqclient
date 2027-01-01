@@ -428,6 +428,8 @@ namespace Structures
         private bool saveOnExit = true;
 
         private bool checkForUpdates = true;
+        private bool checkForNewMaps = true;
+        private bool offerMaps = true;
 
         private LogLevel maxLogLevel = LogLevel.DefaultMaxLevel;
 
@@ -976,6 +978,12 @@ namespace Structures
         public bool SaveOnExit { get { return saveOnExit; } set { saveOnExit = value; } }
 
         public bool CheckForUpdates { get { return checkForUpdates; } set { checkForUpdates = value; } }
+
+        /// <summary>Look for newer maps at the start, if the maps were downloaded from within MySEQ.</summary>
+        public bool CheckForNewMaps { get { return checkForNewMaps; } set { checkForNewMaps = value; } }
+
+        /// <summary>Offer to download maps at the start when there are none. False once the user said no.</summary>
+        public bool OfferMaps { get { return offerMaps; } set { offerMaps = value; } }
 
         public bool ShowMenuBar { get { return showMenuBar; } set { showMenuBar = value; } }
 

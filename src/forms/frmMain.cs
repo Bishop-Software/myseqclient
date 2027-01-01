@@ -380,6 +380,58 @@ namespace myseq
             mnuMainMenu.Items.Add(link);
         }
 
+        /// <summary>Downloads the maps. Tests use a server of their own.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public MapPack MapPack { get; set; } = new MapPack();
+
+        /// <summary>Adds an item to the main menu when there are newer maps than those the user downloaded.</summary>
+        public async Task LookForNewMaps()
+        {
+            if (!settings.CheckForNewMaps)
+                return;
+
+            string folder = settings.MapDir;
+            string newer = await Task.Run(() => MapPack.FindNewer(folder));
+            if (newer == null || IsDisposed || folder != settings.MapDir || MapPack.InstalledVersion(folder) == newer)
+                return;
+
+            var link = new ToolStripMenuItem("New maps are available") { Name = "mnuNewMaps", ToolTipText = "Download the latest maps" };
+            link.Click += mnuDownloadMaps_Click;
+            mnuMainMenu.ShowItemToolTips = true;
+            mnuMainMenu.Items.Add(link);
+        }
+
+        /// <summary>Asks once whether to download maps, if there are none.</summary>
+        public void OfferMaps()
+        {
+            if (!settings.OfferMaps || MapPack.HasZoneMaps(settings.MapDir))
+                return;
+
+            if (MessageBox.Show(this, "You have no zone maps yet. Do you want to download Good's Maps for all zones?" + Environment.NewLine + Environment.NewLine +
+                "You can also do this later with File, Download Maps.", "Download maps?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                mnuDownloadMaps_Click(this, EventArgs.Empty);
+            else
+                settings.OfferMaps = false;
+        }
+
+        private void mnuDownloadMaps_Click(object sender, EventArgs e)
+        {
+            using (var window = new MapDownloadWindow(MapPack, settings.MapDir))
+            {
+                window.ShowDialog(this);
+                if (window.Installed)
+                    UseNewMaps(window.Folder);
+            }
+        }
+
+        /// <summary>Shows the map of the zone again, after maps were downloaded to the folder.</summary>
+        public void UseNewMaps(string folder)
+        {
+            settings.MapDir = folder;
+            mnuMainMenu.Items.RemoveByKey("mnuNewMaps");
+            ReloadMap();
+        }
+
         /// <summary>The path of a settings file from before 3.0.0. Even older versions kept these next to the program.</summary>
         private string OldPrefsFile(string name)
         {
@@ -649,6 +701,7 @@ namespace myseq
             Icons.Set(mnuConnect, Icons.Connect);
             Icons.Set(toolStripStartStop, Icons.Connect);
             Icons.Set(mnuOpenMap, Icons.OpenFolder);
+            Icons.Set(mnuDownloadMaps, Icons.Download);
             Icons.Set(mnuSavePrefs, Icons.Save);
             Icons.Set(mnuOptions, Icons.Options);
             Icons.Set(mnuReloadAlerts, Icons.Refresh);

@@ -33,6 +33,8 @@
 
 ### Map
 
+- **Download Maps** in the File menu downloads [Good's Maps](https://github.com/RedGuides/goodurden-maps) for all zones. MySEQ offers this once at the start if you have no zone maps. Maps of your own, and maps that you added labels to, are kept.
+- If you downloaded the maps this way, MySEQ tells you in the menu when there are newer ones. You can turn this off in the options.
 - The map draws faster when spawn names are on. With many spawns, a frame takes about half as long when zoomed in.
 - The map draws mob trails much faster. This helps most after you have collected them for a while.
 - The map no longer copies two frames to the screen each time it draws.
