@@ -5,6 +5,8 @@
 ### Before you upgrade
 
 - MySEQ now runs as `client.exe`, not as a copy with a random name ending in `.bin`. If you allowed such a name in your firewall or antivirus, allow `client.exe` instead. The first start deletes the copies that older versions left in the folder.
+- MySEQ no longer reads maps in the old `.map` format, only `.txt` maps. A zone that has only a `.map` file shows no map, so get a `.txt` map for it. If a zone has both, the `.txt` map is now used. Labels that you added to a `.map` file are not shown any more. MySEQ does not delete or change your `.map` files.
+- `RGB.txt` was only used for `.map` files and is no longer included. You can delete it from the `cfg` folders.
 
 ### Alerts and filters
 

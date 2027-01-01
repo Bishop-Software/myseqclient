@@ -834,7 +834,9 @@ namespace myseq
         private void CreateMapLoader()
         {
             maps = new MapLoader(map, eq, settings);
-            maps.LoadFailed += message => MessageBox.Show(message);
+            // Later, because a message box lets the next packet in while this one is still being handled
+            var thread = new WindowThread(this);
+            maps.LoadFailed += message => thread.Post(() => MessageBox.Show(this, message));
             mapLabels = new MapLabels(eq, maps, settings);
         }
 
@@ -1230,7 +1232,7 @@ namespace myseq
 
             openFileDialog.InitialDirectory = settings.MapDir;
 
-            openFileDialog.Filter = "Map Files (*.map;*.txt)|*.map;*.txt|All Files (*.*)|*.*";
+            openFileDialog.Filter = "Map Files (*.txt)|*.txt|All Files (*.*)|*.*";
 
             openFileDialog.FilterIndex = 1;
 

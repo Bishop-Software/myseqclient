@@ -190,46 +190,6 @@ namespace myseq {
 
 
 
-        public bool loadMap(string filename) {
-
-            LogLib.WriteLine("Entering EQMap.loadMap(filename='"+filename+"')", LogLevel.Trace);
-
-            eq.mobsTimers.ResetTimers();
-
-
-
-            OnExitMap();
-
-            ClearMap();
-
-
-
-            eq.zoneMap.ClearMapStructures();
-
-            MapCleared?.Invoke();
-
-            bool rc = eq.zoneMap.loadMapInternal(filename);
-
-            if (rc)
-            {
-
-                eq.zoneMap.OptimizeMap();
-
-                eq.zoneMap.CalculateMapColors();
-
-                //eq.NewZone = true;
-                OnEnterMap();
-            }
-            
-
-            LogLib.WriteLine("Exiting EQMap.loadMap(), rc="+rc, LogLevel.Trace);
-
-            return rc;
-
-        }
-
-
-
         public bool loadLoYMap(string filename, bool resetmap) 
 
         {

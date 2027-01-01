@@ -3272,7 +3272,7 @@ namespace myseq {
 
                         foreach (MapText t in eq.zoneMap.GetTextsReadonly())
                         {
-                            if (t.z != -99999 && t.z > minZ && t.z < maxZ)
+                            if (t.z > minZ && t.z < maxZ)
                             {
                                 int x_cord = (int)CalcScreenCoordX(t.x);
                                 int y_cord = (int)CalcScreenCoordY(t.y);

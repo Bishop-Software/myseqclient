@@ -79,7 +79,6 @@ jobs:
           maps/default.txt
           cfg/Classes.txt
           cfg/GroundItems.Ini
-          cfg/RGB.txt
           cfg/Races.txt
           cfg/Zones.ini
           EOF
