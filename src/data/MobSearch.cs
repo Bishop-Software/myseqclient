@@ -16,6 +16,13 @@ namespace myseq
 
         public MobSearch Copy() => (MobSearch)MemberwiseClone();
 
+        /// <summary>A search that marks what the filter shows.</summary>
+        public static MobSearch FromFilter(SpawnFilter filter) => new MobSearch
+        {
+            Name = filter.Name, Race = filter.Race, Class = filter.Class, Kind = filter.Kind,
+            LowestLevel = filter.LowestLevel, HighestLevel = filter.HighestLevel
+        };
+
         /// <summary>The search for a text in the box on the toolbar: a name, or "L:50" or "L:50-55" for levels.</summary>
         public static MobSearch FromText(string text)
         {

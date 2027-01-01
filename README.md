@@ -70,6 +70,8 @@ In the panel:
 - Untick a search to turn it off, and press Delete to remove it.
 - Drag a search, or press Alt+Up or Alt+Down, to move it. If several find the same mob, the last one counts.
 
+"Save as search" in the filters above the spawn list adds the current filter as a search.
+
 Searches are saved and are the same in every zone. The button next to the search box and View > Mob Searches show or hide the panel.
 
 ## Build

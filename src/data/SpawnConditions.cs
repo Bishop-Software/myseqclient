@@ -41,6 +41,11 @@ namespace myseq
         public bool IsEmpty() => Name.Length == 0 && string.IsNullOrEmpty(Race) && string.IsNullOrEmpty(Class)
             && LowestLevel == null && HighestLevel == null && Kind == SpawnKind.Any;
 
+        /// <summary>True if both look for the same.</summary>
+        public bool IsSameAs(SpawnConditions other) =>
+            Name.Equals(other.Name, StringComparison.OrdinalIgnoreCase) && (Race ?? "") == (other.Race ?? "") && (Class ?? "") == (other.Class ?? "") &&
+            LowestLevel == other.LowestLevel && HighestLevel == other.HighestLevel && Kind == other.Kind;
+
         public bool Matches(SPAWNINFO sp, EQData eq) =>
             (LowestLevel == null || sp.Level >= LowestLevel) &&
             (HighestLevel == null || sp.Level <= HighestLevel) &&
