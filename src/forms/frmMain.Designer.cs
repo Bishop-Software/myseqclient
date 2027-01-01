@@ -251,6 +251,7 @@ namespace myseq
             this.toolStripSeparator19 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripLabel1 = new System.Windows.Forms.ToolStripLabel();
             this.toolStripLookupBox = new System.Windows.Forms.ToolStripTextBox();
+            this.toolStripMobSearches = new System.Windows.Forms.ToolStripButton();
             this.toolStripOptions = new System.Windows.Forms.ToolStripButton();
             this.dockPanel = new WeifenLuo.WinFormsUI.Docking.DockPanel();
             this.toolStripDiscordAlerts = new System.Windows.Forms.ToolStripButton();
@@ -1869,6 +1870,7 @@ namespace myseq
             this.toolStripSeparator19,
             this.toolStripLabel1,
             this.toolStripLookupBox,
+            this.toolStripMobSearches,
             this.toolStripOptions});
             this.toolBarStrip.Location = new System.Drawing.Point(0, 24);
             this.toolBarStrip.Name = "toolBarStrip";
@@ -2229,6 +2231,14 @@ namespace myseq
             this.toolStripLookupBox.Size = new System.Drawing.Size(100, 25);
             this.toolStripLookupBox.ToolTipText = "Type part of a name, or L: and a level such as L:50 or L:50-55, and press Enter to add it to the mob searches.";
             //
+            // toolStripMobSearches
+            //
+            this.toolStripMobSearches.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripMobSearches.Name = "toolStripMobSearches";
+            this.toolStripMobSearches.Size = new System.Drawing.Size(23, 20);
+            this.toolStripMobSearches.Text = "Mob Searches";
+            this.toolStripMobSearches.ToolTipText = "Show or hide the list of mob searches";
+            //
             // toolStripOptions
             //
             this.toolStripOptions.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -2421,6 +2431,7 @@ namespace myseq
         private ToolStripSeparator mnuSepAddFilter;
         private ToolStripButton toolStripZPosDown;
         private ToolStripButton toolStripDepthFilterButton;
+        private ToolStripButton toolStripMobSearches;
         private ToolStripButton toolStripOptions;
         private ToolStripMenuItem mnuOptions;
         private ToolStripMenuItem mnuDepthFilter2;

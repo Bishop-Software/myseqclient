@@ -319,6 +319,7 @@ namespace myseq
             layout.LoadPanels(
                 Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml"),
                 Path.Combine(prefsFolder, "positions.xml"));
+            SearchPanel_DockStateChanged(null, null); // the layout may not have the panel
 
             if (settings.AlwaysOnTop)
             {
@@ -663,6 +664,7 @@ namespace myseq
             Icons.Set(toolStripResetDepthFilter, Icons.Undo);
             Icons.Set(toolStripEmailAlerts, Icons.Email);
             Icons.Set(toolStripDiscordAlerts, Icons.Chat);
+            Icons.Set(toolStripMobSearches, Icons.List);
             Icons.Set(toolStripOptions, Icons.Options);
         }
 
@@ -736,6 +738,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, settings.ShowMobListTimer), mnuShowSpawnListTimer);
             settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
             settingMenu.Add(nameof(Settings.ShowMobSearches), () => ShowPanel(SearchPanel, settings.ShowMobSearches), mnuShowMobSearches);
+            toolStripMobSearches.Click += (sender, e) => mnuShowMobSearches.PerformClick();
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
             settingMenu.Add(nameof(Settings.ShowSpawnFilters), () => SpawnList.ShowFilters(settings.ShowSpawnFilters), mnuShowSpawnFilters);
@@ -945,7 +948,7 @@ namespace myseq
 
         private void SearchPanel_DockStateChanged(object sender, System.EventArgs e)
         {
-            settings.ShowMobSearches = mnuShowMobSearches.Checked = SearchPanel.IsShown;
+            settings.ShowMobSearches = mnuShowMobSearches.Checked = toolStripMobSearches.Checked = SearchPanel.IsShown;
         }
 
         private void GroundItemList_VisibleChanged(object sender, System.EventArgs e)

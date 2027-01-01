@@ -137,6 +137,30 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void The_toolbar_button_shows_and_hides_the_mob_searches()
+        {
+            Settings.Instance.ShowMobSearches = true; // but the layout does not have the panel
+            using (frmMain main = Start())
+            {
+                object Item(string name) => typeof(frmMain).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(main);
+                var button = (ToolStripButton)Item("toolStripMobSearches");
+                var menu = (ToolStripMenuItem)Item("mnuShowMobSearches");
+                void Check(bool shown) => Assert.That(new[] { main.SearchPanel.IsShown, button.Checked, menu.Checked, Settings.Instance.ShowMobSearches }, Is.All.EqualTo(shown));
+
+                main.Show();
+                Check(false);
+                button.PerformClick();
+                Check(true);
+                button.PerformClick();
+                Check(false);
+                menu.PerformClick();
+                Check(true);
+                main.SearchPanel.Close();
+                Check(false);
+            }
+        }
+
+        [Test]
         public void Mob_searches_and_their_panel_are_kept_after_a_restart()
         {
             Settings.Instance.MobSearches = new System.Collections.Generic.List<MobSearch>();
