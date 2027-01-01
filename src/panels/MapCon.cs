@@ -1650,19 +1650,39 @@ namespace myseq {
 
         
 
+        private Font measuredFont;
+        private float nameHeight; // Font.GetHeight takes too long to ask for each name
+
         private void DrawSpawnNames(Brush dBrush, String tName, float x1, float y1) {
+            try
+            {
+                if (measuredFont != drawFont)
+                {
+                    nameHeight = drawFont.GetHeight();
+                    measuredFont = drawFont;
+                }
+                float x = CalcScreenCoordX(x1), y = CalcScreenCoordY(y1) - SpawnSize - nameHeight;
+                if (!CanSeeName(tName, nameHeight, x, y, Size))
+                    return;
 
-            float xoffset;
-
-            xoffset = bkgBuffer.Graphics.MeasureString(tName, drawFont).Width * 0.5f;
-
-            try { bkgBuffer.Graphics.DrawString(tName, drawFont, dBrush, CalcScreenCoordX(x1) - xoffset, CalcScreenCoordY(y1) - SpawnSize - drawFont.GetHeight()); }
-
+                float xoffset = bkgBuffer.Graphics.MeasureString(tName, drawFont).Width * 0.5f;
+                bkgBuffer.Graphics.DrawString(tName, drawFont, dBrush, x - xoffset, y);
+            }
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawSpawnNames({0}, {1}, {2}): ", tName, x1, y1 ), ex);}
+        }
 
-        }            
-
-
+        /// <summary>
+        /// False if no part of the name can be in view. Measuring a name takes long too,
+        /// so this takes every character to be as wide as the line is high, which is more than they are.
+        /// </summary>
+        /// <param name="height">The height of a line of text.</param>
+        /// <param name="x">The middle of the name.</param>
+        /// <param name="y">The top of the name.</param>
+        public static bool CanSeeName(string name, float height, float x, float y, Size view)
+        {
+            float halfWidth = height * (name.Length + 1) / 2;
+            return !(x + halfWidth < 0 || x - halfWidth > view.Width || y + 2 * height < 0 || y - height > view.Height);
+        }
 
         private void DrawRectangle(Pen pen, float x1, float y1, float width, float height) {
 

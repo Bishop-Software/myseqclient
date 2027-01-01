@@ -31,6 +31,10 @@
 - "Save as search" adds the filter to the mob searches, so those mobs stay marked on the map after you clear the filter or change zones.
 - Moving the mouse over the spawn list no longer interrupts you while you type in the filters.
 
+### Map
+
+- The map draws faster when spawn names are on. With many spawns, a frame takes about half as long when zoomed in.
+
 ## 3.2.0
 
 30 December 2026

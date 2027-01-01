@@ -151,6 +151,13 @@ namespace MySEQ.Tests
             Report("everything, with names and depth filter", Frame(all));
             s.DepthFilter = false;
 
+            foreach (int zoom in new[] { 400, 1000 })
+            {
+                main.mapPane.scale.Value = zoom;
+                Report($"everything, with names, zoomed to {zoom}%", Frame(all));
+            }
+            main.mapPane.scale.Value = 100;
+
             foreach (int count in new[] { 1000, 10000, 1000000 })
             {
                 AddTrails(count);
