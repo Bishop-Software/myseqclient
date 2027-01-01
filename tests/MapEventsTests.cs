@@ -57,8 +57,7 @@ namespace MySEQ.Tests
             folder.Write("testzone.txt", Line);
             folder.Write("testzone_1.txt", Line);
             loader.LoadZone("testzone");
-            // It clears the map for each kind of file it tries, but not for a layer.
-            Assert.That(calls.Skip(calls.Count - 4), Is.EqualTo(new[] { "exit", "cleared", "enter", "enter" }));
+            Assert.That(calls, Is.EqualTo(new[] { "exit", "cleared", "enter", "enter" }));
             Assert.That(errors, Is.Empty);
         }
 
@@ -70,6 +69,33 @@ namespace MySEQ.Tests
             Assert.That(calls.Count(c => c == "enter"), Is.EqualTo(1));
             Assert.That(eq.zoneMap.shortname, Is.EqualTo("testzone"));
             Assert.That(errors, Is.Empty);
+        }
+
+        [Test]
+        public void Old_map_files_are_reported_once_while_zoning()
+        {
+            string file = folder.Write("oldzone.map", "Old Zone,oldzone", "L,path,Red,2,1,2,3,4");
+            folder.Write("otherzone.map", "Other Zone,otherzone");
+            folder.Write("newzone.map", "New Zone,newzone");
+            folder.Write("newzone.txt", Line);
+            string before = System.IO.File.ReadAllText(file);
+
+            loader.LoadZone("newzone");
+            Assert.That(errors, Is.Empty, "it has a .txt map too");
+            Assert.That(eq.zoneMap.GetLinesReadonly(), Has.Count.EqualTo(1));
+
+            loader.LoadZone("oldzone");
+            loader.LoadZone("otherzone");
+            loader.LoadZone("oldzone");
+            Assert.That(errors, Has.Count.EqualTo(1));
+            Assert.That(errors[0], Does.Contain("oldzone.map"));
+            Assert.That(eq.zoneMap.GetLinesReadonly(), Is.Empty);
+            Assert.That(eq.zoneMap.shortname, Is.EqualTo("oldzone"));
+            Assert.That(loader.LabelFile, Is.Empty);
+
+            loader.OpenFile(file);
+            Assert.That(errors, Has.Count.EqualTo(2), "opening one always says so");
+            Assert.That(System.IO.File.ReadAllText(file), Is.EqualTo(before));
         }
 
         [Test]

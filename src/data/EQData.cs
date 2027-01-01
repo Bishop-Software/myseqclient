@@ -713,8 +713,6 @@ namespace myseq
             foreach (string file in itemFiles)
                 ReadItemList(file);
 
-            zoneMap.ColorChart.Initialise(cfg.Find("RGB.txt"));
-
         }
 
 

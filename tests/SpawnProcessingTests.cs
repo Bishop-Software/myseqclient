@@ -1011,16 +1011,6 @@ namespace MySEQ.Tests
             Assert.That(new[] { 10400, 10500, 5 }.Select(eq.itemNumToString), Is.EqualTo(new[] { "My Sword", "Round Shield", "New Item" }));
         }
 
-        [Test]
-        public void Colors_of_the_user_are_added()
-        {
-            folder.Write("RGB.txt", "1 2 3\t\tfirst", "4 5 6\t\tsecond");
-            UserFile("RGB.txt", "300 0 0\t\tbad", "7 8 9\t\tfirst");
-            eq.InitLookups();
-            Assert.That(eq.zoneMap.ColorChart.StringToColor("first").ToArgb(), Is.EqualTo(Color.FromArgb(7, 8, 9).ToArgb()));
-            Assert.That(eq.zoneMap.ColorChart.StringToColor("second").ToArgb(), Is.EqualTo(Color.FromArgb(4, 5, 6).ToArgb()));
-        }
-
         [TestCase(80, "50/64/75/79/82")]
         [TestCase(20, "12/14/15/19/22")]
         public void Con_levels_of_the_user_are_used_first(int level, string expected)
@@ -1034,7 +1024,6 @@ namespace MySEQ.Tests
         [TestCase("Classes.txt")]
         [TestCase("GroundItems.ini")]
         [TestCase("Zones.ini")]
-        [TestCase("RGB.txt")]
         public void The_files_that_a_new_version_replaces_say_so(string name) =>
             Assert.That(File.ReadLines(Path.Combine(SourceFolder(), "..", "cfg", name)).First(), Does.Contain(@"%APPDATA%\MySEQ\cfg"));
 

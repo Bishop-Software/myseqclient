@@ -45,7 +45,6 @@ Do not edit the files in the `cfg` folder next to `client.exe`, because a new ve
 | `GroundItems.ini` | `IT1_ACTORDEF=My sword` |
 | `Races.ini` | `12=Gnome`, with the number of the race |
 | `Classes.ini` | `2=Cleric`, with the number of the class |
-| `RGB.txt` | `255 250 250`, two tabs, then `mycolor`. You can add colors, but not change standard ones such as red |
 | `ConLevels.ini` | See below |
 
 An unknown race is shown with its number, for example "1008: Unknown".
