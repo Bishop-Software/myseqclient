@@ -467,6 +467,42 @@ namespace myseq
             playAlerts = false;
         }
 
+        /// <summary>Plays the alert sound for each mob that has come within the range circle. Call it once for each server reply.</summary>
+        /// <param name="greyRange">The level of the lowest mob that is not grey, relative to the player.</param>
+        /// <param name="depth">How far above or below the player a mob can be while the depth filter is on for NPCs.</param>
+        public void CheckRange(IEnumerable spawns, SPAWNINFO player, int selectedID, int greyRange, int depth)
+        {
+            bool isOn = settings.ColorRangeCircle && settings.RangeCircle > 0;
+            int minLevel = settings.MinAlertLevel == -1 ? player.Level + greyRange : settings.MinAlertLevel;
+            float range = settings.RangeCircle;
+            float height = settings.DepthFilter && settings.FilterNPCs ? depth : range;
+
+            foreach (SPAWNINFO sp in spawns)
+            {
+                if (!isOn || !sp.alertMob || sp.Type == 2 || sp.SpawnID == selectedID || sp.Level < minLevel)
+                {
+                    sp.proxAlert = false;
+                    continue;
+                }
+
+                float dx = player.X - sp.X, dy = player.Y - sp.Y;
+                float distance = dx * dx + dy * dy; // squared
+                float above = Math.Abs(sp.Z - player.Z);
+
+                if (!sp.proxAlert)
+                {
+                    if (above < height && distance < range * range)
+                    {
+                        sp.proxAlert = true;
+                        PlayAlertSound();
+                    }
+                }
+                // It has to go a bit farther away than it came, so that a mob at the edge does not alert again and again.
+                else if (above > 1.2f * height || distance > 1.4f * range * range)
+                    sp.proxAlert = false;
+            }
+        }
+
         public void PlayAlertSound() => Sounds?.PlaySystemSound(settings.AlertSound);
     }
 }

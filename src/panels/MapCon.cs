@@ -2593,8 +2593,6 @@ namespace myseq {
 
                 {
 
-                    sp.proxAlert = false;
-
                     // Draw Corpses
 
                     if (sp.IsPlayer())
@@ -2656,8 +2654,6 @@ namespace myseq {
 
             uint playerSpawnID = eq.playerinfo.SpawnID;
 
-            int RangeCircle = settings.RangeCircle;
-
             bool ShowTargetInfo = settings.ShowTargetInfo;
 
             bool NPCDepthFilter = settings.DepthFilter && settings.FilterNPCs;
@@ -2708,112 +2704,7 @@ namespace myseq {
 
                     }
 
-                    sp.proxAlert = false;
-
                 }
-
-                else if (settings.ColorRangeCircle && RangeCircle > 0)
-                {
-
-                    // do checks for proximity alert
-
-                    if ((sp.alertMob) && (sp.Type != 2))
-                    {
-
-                        // if alertmob - use to identify mobs that are ok to do alerts
-
-                        int minlevel = settings.MinAlertLevel;
-
-                        if (minlevel == -1)
-
-                            minlevel = (int)eq.playerinfo.Level + eq.greyRange;
-
-                        if (sp.Level >= minlevel)
-                        {
-
-                            float rRange = settings.RangeCircle;
-
-                            float rsRange = rRange * 1.1f;
-
-                            float maxZ = pZ + rRange;
-
-                            float minZ = pZ - rRange;
-
-                            if (NPCDepthFilter)
-                            {
-
-                                maxZ = pZ + filterpos;
-
-                                minZ = pZ - filterpos;
-
-                            }
-
-                            if (!sp.proxAlert)
-                            {
-
-                                if ((sp.Z > minZ) && (sp.Z < maxZ))
-                                {
-
-                                    float sd = (pX - sp.X) * (pX - sp.X) + (pY - sp.Y) * (pY - sp.Y);
-
-                                    if (sd < (rRange * rRange))
-                                    {
-
-                                        sp.proxAlert = true;
-
-                                        eq.alerts.PlayAlertSound();
-
-                                    }
-
-                                }
-
-                            }
-
-                            else
-                            {
-
-                                if ((sp.Z < (1.2f * minZ)) || (sp.Z > (1.2f * maxZ)))
-                                {
-
-                                    sp.proxAlert = false;
-
-                                }
-
-                                else
-                                {
-
-                                    float sd = (pX - sp.X) * (pX - sp.X) + (pY - sp.Y) * (pY - sp.Y);
-
-                                    if (sd > (1.4 * rRange * rRange))
-                                    {
-
-                                        sp.proxAlert = false;
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                        else
-
-                            sp.proxAlert = false;
-
-                    }
-
-                    else
-
-                        sp.proxAlert = false;
-
-                }
-
-                else
-
-                    sp.proxAlert = false;
-
-
 
                 // Draw All Other Spawns
 

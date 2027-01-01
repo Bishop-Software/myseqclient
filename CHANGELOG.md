@@ -6,6 +6,11 @@
 
 - MySEQ now runs as `client.exe`, not as a copy with a random name ending in `.bin`. If you allowed such a name in your firewall or antivirus, allow `client.exe` instead. The first start deletes the copies that older versions left in the folder.
 
+### Alerts and filters
+
+- The range circle alert now also sounds while MySEQ is minimized or spawns are turned off on the map.
+- The range circle alert no longer repeats for a mob that stays in range when you are far above or below height 0.
+
 ## 3.2.0
 
 30 December 2026

@@ -139,6 +139,7 @@ namespace myseq
         void IServerEvents.ReplyFinished()
         {
             checkMobs();
+            eq.CheckRangeAlerts(mapCon.filterpos);
             mapCon.Invalidate();
         }
 
