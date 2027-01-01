@@ -35,9 +35,7 @@ namespace myseq {
 
         public System.Windows.Forms.Button cmdCommand;
 
-        public  System.Windows.Forms.TextBox txtLookup;
 
-        private System.Windows.Forms.Button cmdLookup;      
 
         private System.Windows.Forms.Label lblScale;
 
@@ -49,22 +47,15 @@ namespace myseq {
 
         private System.Windows.Forms.Label lblZPos;
 
-        private System.Windows.Forms.Label lblLookup;
 
         private System.ComponentModel.Container components = null;
 
         private frmMain f1 = null; // Caution: may be null
 
-        private EQData eq = null;
-
         public MapPane(Settings settings) {
 
             InitializeComponent();
             mapCon.UseSettings(settings);
-
-            
-
-            // Create the quick lookup text field and buttn
 
             
 
@@ -114,13 +105,11 @@ namespace myseq {
 
 
 
-        public void SetComponents(frmMain f1,EQData eq)
+        public void SetComponents(frmMain f1)
 
         {
 
             this.f1 = f1;
-
-            this.eq = eq;
 
         }
 
@@ -148,48 +137,6 @@ namespace myseq {
 
         }
 
-        private void cmdLookup_Click(object sender, System.EventArgs e)
-        
-        {
-
-                txtLookup.Text = "";
-
-                txtLookup.Focus();
-
-                Lookup("");
-
-        }
-
-
-
-        private void txtLookup_KeyPress(object sender, System.Windows.Forms.KeyPressEventArgs e)
-        
-        {
-
-            if (e.KeyChar == (char)Keys.Enter) {
-
-                Lookup(txtLookup.Text);
-
-                txtLookup.Focus();                
-
-                e.Handled = true;
-
-            }
-
-        }
-
-        
-
-        private void Lookup(String name)
-
-        {   
-
-            eq.MarkLookups(name);
-
-            mapCon.Invalidate();
-
-        }
-
         #region Component Designer generated code
 
         private void InitializeComponent() {
@@ -204,9 +151,6 @@ namespace myseq {
             this.lblZNeg = new System.Windows.Forms.Label();
             this.filterzpos = new System.Windows.Forms.NumericUpDown();
             this.lblZPos = new System.Windows.Forms.Label();
-            this.cmdLookup = new System.Windows.Forms.Button();
-            this.txtLookup = new System.Windows.Forms.TextBox();
-            this.lblLookup = new System.Windows.Forms.Label();
             this.mapCon = new myseq.MapCon();
             ((System.ComponentModel.ISupportInitialize)(this.offsetx)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.offsety)).BeginInit();
@@ -355,34 +299,6 @@ namespace myseq {
             this.lblZPos.Text = "Z Pos";
             this.lblZPos.Visible = false;
             // 
-            // cmdLookup
-            // 
-            this.cmdLookup.Location = new System.Drawing.Point(687, 447);
-            this.cmdLookup.Name = "cmdLookup";
-            this.cmdLookup.Size = new System.Drawing.Size(48, 22);
-            this.cmdLookup.TabIndex = 4;
-            this.cmdLookup.Text = "Reset";
-            this.cmdLookup.Visible = false;
-            this.cmdLookup.Click += new System.EventHandler(this.cmdLookup_Click);
-            // 
-            // txtLookup
-            // 
-            this.txtLookup.Location = new System.Drawing.Point(615, 448);
-            this.txtLookup.Name = "txtLookup";
-            this.txtLookup.Size = new System.Drawing.Size(56, 20);
-            this.txtLookup.TabIndex = 5;
-            this.txtLookup.Visible = false;
-            this.txtLookup.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtLookup_KeyPress);
-            // 
-            // lblLookup
-            // 
-            this.lblLookup.Location = new System.Drawing.Point(572, 450);
-            this.lblLookup.Name = "lblLookup";
-            this.lblLookup.Size = new System.Drawing.Size(47, 23);
-            this.lblLookup.TabIndex = 12;
-            this.lblLookup.Text = "Lookup";
-            this.lblLookup.Visible = false;
-            // 
             // mapCon
             // 
             this.mapCon.AutoScroll = true;
@@ -397,15 +313,12 @@ namespace myseq {
             // 
             this.AutoValidate = System.Windows.Forms.AutoValidate.EnablePreventFocusChange;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.Controls.Add(this.cmdLookup);
             this.Controls.Add(this.cmdCommand);
             this.Controls.Add(this.offsetx);
             this.Controls.Add(this.offsety);
             this.Controls.Add(this.scale);
             this.Controls.Add(this.filterzneg);
             this.Controls.Add(this.filterzpos);
-            this.Controls.Add(this.txtLookup);
-            this.Controls.Add(this.lblLookup);
             this.Controls.Add(this.lblZPos);
             this.Controls.Add(this.lblZNeg);
             this.Controls.Add(this.lblScale);
@@ -484,11 +397,7 @@ namespace myseq {
 
 
 
-            lblLookup.Top = top;
 
-            txtLookup.Top = top;
-
-            cmdLookup.Top = top;
 
 
 

@@ -56,7 +56,7 @@ namespace MySEQ.Tests
             Set("map", map);
             Call("InitializeComponent");
             main.mapCon.SetComponents(main, main.mapPane, eq, map);
-            main.mapPane.SetComponents(main, eq);
+            main.mapPane.SetComponents(main);
             map.SetComponents(main.SpawnList, main.SpawnTimerList, main.GroundItemList, eq);
             eq.mobsTimers.SetComponents(map);
             Call("CreateMapLoader");

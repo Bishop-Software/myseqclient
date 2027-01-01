@@ -135,7 +135,7 @@ namespace MySEQ.Tests
             Assert.That(Press(box, '\r'), Is.True);
             Assert.That(rat.isLookup, Is.True);
             Assert.That(rat.lookupNumber, Is.EqualTo((box + 1).ToString()));
-            Assert.That(rat.hidden, Is.False);
+            Assert.That(rat.hiddenBySearch, Is.False);
             Assert.That(snake.isLookup, Is.False);
         }
 
@@ -181,17 +181,17 @@ namespace MySEQ.Tests
             Search(box, "rat");
             Mode(box).PerformClick();
             Assert.That(Mode(box).Text, Is.EqualTo("F"));
-            Assert.That(rat.hidden, Is.True);
-            Assert.That(snake.hidden, Is.False);
+            Assert.That(rat.hiddenBySearch, Is.True);
+            Assert.That(snake.hiddenBySearch, Is.False);
 
             Search(box, "snake");
-            Assert.That(snake.hidden, Is.True, "the mode is kept for the next search");
+            Assert.That(snake.hiddenBySearch, Is.True, "the mode is kept for the next search");
             Leave(box);
-            Assert.That(snake.hidden, Is.True);
+            Assert.That(snake.hiddenBySearch, Is.True);
 
             Mode(box).PerformClick();
             Assert.That(Mode(box).Text, Is.EqualTo("L"));
-            Assert.That(snake.hidden, Is.False);
+            Assert.That(snake.hiddenBySearch, Is.False);
         }
 
         [Test]
@@ -199,7 +199,7 @@ namespace MySEQ.Tests
         {
             AddMob(9, "Mob_Search", 1);
             Mode(box).PerformClick();
-            Assert.That(eq.GetMobsReadonly().Values.Cast<SPAWNINFO>().Any(m => m.isLookup || m.hidden), Is.False);
+            Assert.That(eq.GetMobsReadonly().Values.Cast<SPAWNINFO>().Any(m => m.isLookup || m.hiddenBySearch), Is.False);
         }
 
         [Test]
@@ -210,30 +210,12 @@ namespace MySEQ.Tests
             Mode(4).PerformClick();
             Assert.That(rat.lookupNumber, Is.EqualTo("2"));
             Assert.That(snake.lookupNumber, Is.EqualTo("5"));
-            Assert.That(rat.hidden, Is.False);
-            Assert.That(snake.hidden, Is.True);
+            Assert.That(rat.hiddenBySearch, Is.False);
+            Assert.That(snake.hiddenBySearch, Is.True);
 
             Reset(4).PerformClick();
             Assert.That(rat.isLookup, Is.True);
-            Assert.That(snake.isLookup, Is.False);
-        }
-
-        [Test]
-        public void Reloading_filters_searches_again([Range(0, 5)] int box)
-        {
-            Settings.Instance.LogDir = folder.Path;
-            main.filters = new Filters(Settings.Instance);
-            main.curZone = "testzone";
-            Set("map", new EQMap());
-            Search(box, "rat");
-            Mode(box).PerformClick();
-            rat.isLookup = rat.hidden = false;
-
-            // The map isn't set up in this test, so the mobs stay in place.
-            main.reloadAlertFiles();
-
-            Assert.That(rat.isLookup, Is.True);
-            Assert.That(rat.hidden, Is.True);
+            Assert.That(snake.isLookup || snake.hiddenBySearch, Is.False);
         }
 
         [Test]

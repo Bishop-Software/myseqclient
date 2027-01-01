@@ -33,24 +33,8 @@ namespace myseq
             lookupMode.CheckedChanged += LookupMode_CheckedChanged;
         }
 
-        /// <summary>The text to search for, or empty.</summary>
-        public string SearchText => TextOf(box);
-
-        public static string TextOf(ToolStripTextBox box) => box.Text == Hint ? "" : box.Text;
-
-        /// <summary>Marks the mobs again if there is a search.</summary>
-        public void SearchAgain()
-        {
-            if (SearchText.Length > 0)
-                Search();
-        }
-
         // An empty box or the hint clears this box's marks.
-        private void Search()
-        {
-            string name = SearchText.Replace(" ", "_");
-            eq.MarkLookups(number + ":" + name, !lookupMode.Checked);
-        }
+        private void Search() => eq.mobSearches.Set(number, box.Text == Hint ? "" : box.Text, !lookupMode.Checked);
 
         private void Box_Click(object sender, EventArgs e)
         {

@@ -14,6 +14,13 @@
 - The range circle alert no longer repeats for a mob that stays in range when you are far above or below height 0.
 - With the depth filter on, the range circle alert now uses the Z- setting for mobs below you, as the map does. Before, it used Z+ for them too.
 
+### Mob search boxes
+
+- Mobs that appear after a search are now treated like those that were already there: F hides them, `L:` and a level finds them, and they show the number of the box.
+- Searches now always find pets, mercenaries, mounts and familiars. Before, they only found those that were already there.
+- Clearing or changing a box set to F shows the mobs it had hidden again.
+- F and the View menu no longer undo each other. Mobs are shown on the map only if both allow it.
+
 ## 3.2.0
 
 30 December 2026
