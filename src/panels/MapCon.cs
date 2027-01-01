@@ -103,7 +103,6 @@ namespace myseq {
 
         private Pen gPen;
 
-        private Pen cPen = new Pen(new SolidBrush(Color.White));
 
         private Pen drawPen;
 
@@ -211,6 +210,7 @@ namespace myseq {
         private Pen blue2Pen = new Pen(new SolidBrush(Color.Blue), 2 * Dpi.Scale);
 
         private Pen whitePen = new Pen(new SolidBrush(Color.White));
+        private readonly Pen spotLinePen = new Pen(Color.White) { DashPattern = new float[] { 8, 4 } };
         private Pen white2Pen = new Pen(new SolidBrush(Color.White),2 * Dpi.Scale);
 
         private Pen greenPen = new Pen(new SolidBrush(Color.Green));
@@ -376,7 +376,8 @@ namespace myseq {
 
                 gfxManager.MaximumBuffer = new Size(this.Width + 1, this.Height + 1);
 
-                bkgBuffer = gfxManager.Allocate(this.CreateGraphics(), new Rectangle(0, 0, this.Width + 1, this.Height + 1));
+                using (Graphics screen = CreateGraphics())
+                    bkgBuffer = gfxManager.Allocate(screen, new Rectangle(0, 0, this.Width + 1, this.Height + 1));
 
                 bkgBuffer.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
 
@@ -402,9 +403,7 @@ namespace myseq {
 
                 return;
 
-            bkgBuffer.Render(e.Graphics);
-
-            base.OnPaint(e);
+            base.OnPaint(e); // MapCon_Paint draws the map
 
             
 
@@ -441,6 +440,12 @@ namespace myseq {
             if( disposing && components != null) 
 
                 components.Dispose();
+
+            if (disposing)
+            {
+                bkgBuffer?.Dispose();
+                bkgBuffer = null;
+            }
 
 
 
@@ -2414,9 +2419,11 @@ namespace myseq {
 
         private void MapCon_Paint(object sender, System.Windows.Forms.PaintEventArgs pe) {
 
-        
-
-            if (mapPane == null || f1 == null) return;
+            if (mapPane == null || f1 == null)
+            {
+                bkgBuffer.Render(pe.Graphics);
+                return;
+            }
 
 
 
@@ -2432,10 +2439,6 @@ namespace myseq {
                     
 
                     // Setup GDI Drawing        
-
-                    Graphics sg = pe.Graphics;
-
-
 
                     // Clear Map
 
@@ -2557,25 +2560,19 @@ namespace myseq {
 
                     {
 
-                        Pen myPen = new Pen(new SolidBrush(Color.White));
-
-                        myPen.DashStyle = DashStyle.Dash;
-
-                        myPen.DashPattern = new float[] {8, 4};
-
-                        DrawLine(myPen, playerx,  playery, CalcScreenCoordX(selectedX), CalcScreenCoordY(selectedY));
+                        DrawLine(spotLinePen, playerx,  playery, CalcScreenCoordX(selectedX), CalcScreenCoordY(selectedY));
 
                     }
 
                     f1.toolStripFPS.Text = String.Format("FPS: {0}", fpsValue);
-
-                    bkgBuffer.Render(sg);
 
                 }
 
             }
 
             catch (Exception ex) {LogLib.WriteLine("Error in MapCon_Paint(): ", ex);}
+
+            bkgBuffer.Render(pe.Graphics); // also after an error, or the map would be blank
 
         }
 
@@ -2828,9 +2825,7 @@ namespace myseq {
                                         if (flash)
                                         {
 
-                                            cPen = new Pen(MapColors.GetDistinctColor(Color.White, settings.BackColor));
-
-                                            DrawEllipse(cPen, x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
+                                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(Color.White, settings.BackColor)), x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
 
                                         }
 
@@ -3453,13 +3448,13 @@ namespace myseq {
 
                         if (flash)
 
-                            DrawEllipse(new Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                     }
 
                     else
 
-                        DrawEllipse(new Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                        DrawEllipse(tools.Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                 }
 
