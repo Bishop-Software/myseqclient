@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -21,7 +23,10 @@ namespace myseq
         /// <summary>The files that were added or replaced.</summary>
         public int Installed { get; internal set; }
 
-        /// <summary>The files that are not from this map pack, or that the user changed. They are as they were.</summary>
+        /// <summary>The files that were replaced, with the labels that the user had added put back in.</summary>
+        public List<string> LabelsKept { get; } = new List<string>();
+
+        /// <summary>The files that are not from this map pack, or that the user changed in another way than adding labels. They are as they were.</summary>
         public List<string> Kept { get; } = new List<string>();
 
         /// <summary>The files that could not be replaced, for example because another program uses them.</summary>
@@ -31,10 +36,12 @@ namespace myseq
     /// <summary>
     /// Downloads Good's Maps from GitHub into a maps folder, and updates them later. It sends nothing about the user.
     /// A file in the maps folder lists the installed files with their hashes, so that maps the user changed are kept.
+    /// The hashes are those of the files in the map pack, without the labels that the user added to the end.
+    /// They leave out carriage returns, because the same map has other line ends depending on where it was downloaded.
     /// </summary>
     public sealed class MapPack
     {
-        public const string Page = "https://github.com/RedGuides/goodurden-maps";
+        public const string Page = "https://github.com/RedGuides/goodurden-maps", KeyPage = Page + "#key", DonationPage = "https://www.paypal.me/goodurden";
 
         /// <summary>The list of installed files. It is in the maps folder, because that folder can be changed.</summary>
         public const string RecordFile = "goods-maps.json";
@@ -220,7 +227,7 @@ namespace myseq
                                 size += read;
                                 if ((total += read) > MostUnpacked)
                                     throw new InvalidDataException("The maps are much larger than expected.");
-                                hash.AppendData(buffer, 0, read);
+                                hash.AppendData(WithoutReturns(buffer.AsSpan(0, read)));
                                 to.Write(buffer, 0, read);
                             }
                         if (size != entry.Length)
@@ -241,13 +248,25 @@ namespace myseq
             var install = new List<string>();
             foreach ((string name, string hash) in files)
             {
-                string file = Path.Combine(folder, name), now = File.Exists(file) ? HashOf(file) : null;
-                if (now == hash)
-                    record.Files[name] = hash;
-                else if (now == null || now == record.Files.GetValueOrDefault(name) || now == record.Pending.GetValueOrDefault(name))
+                string file = Path.Combine(folder, name), installed = record.Files.GetValueOrDefault(name), pending = record.Pending.GetValueOrDefault(name);
+                if (!File.Exists(file))
+                {
                     install.Add(name);
-                else
+                    continue;
+                }
+
+                string original = FindOriginal(WithoutReturns(File.ReadAllBytes(file)), new[] { hash, installed, pending }, out List<string> added);
+                if (original == null)
                     result.Kept.Add(name);
+                else if (original == hash)
+                    record.Files[name] = hash;
+                else
+                {
+                    // Before the file is moved to its place, so that the labels are never missing there
+                    if (AddLabels(Path.Combine(unpacked, name), added))
+                        result.LabelsKept.Add(name);
+                    install.Add(name);
+                }
             }
 
             // If this is interrupted, the next time still knows that the files are not the user's own
@@ -266,6 +285,7 @@ namespace myseq
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                 {
                     LogLib.WriteLine("Could not replace the map " + name + ": " + e.Message);
+                    result.LabelsKept.Remove(name);
                     result.Failed.Add(name);
                 }
             }
@@ -273,15 +293,106 @@ namespace myseq
             // Otherwise it would seem to be up to date
             record.Version = result.Failed.Count == 0 ? version : record.Version ?? "";
             WriteRecord(folder, record);
+            result.LabelsKept.Sort(StringComparer.OrdinalIgnoreCase);
             result.Kept.Sort(StringComparer.OrdinalIgnoreCase);
             result.Failed.Sort(StringComparer.OrdinalIgnoreCase);
             return result;
         }
 
-        private static string HashOf(string file)
+        private static byte[] WithoutReturns(ReadOnlySpan<byte> text)
         {
-            using (FileStream stream = File.OpenRead(file))
-                return Convert.ToHexString(SHA256.HashData(stream));
+            var result = new byte[text.Length];
+            int length = 0;
+            foreach (byte b in text)
+                if (b != '\r')
+                    result[length++] = b;
+            return result.AsSpan(0, length).ToArray();
+        }
+
+        /// <summary>
+        /// Finds which version of a map the file is, and the labels that were added to the end of it.
+        /// Returns null if it is none of them, or was changed in another way.
+        /// </summary>
+        private static string FindOriginal(byte[] file, string[] hashes, out List<string> added)
+        {
+            added = new List<string>();
+
+            // Where the added labels can start, from the end of the file to the last line that is not a label
+            var starts = new List<(int Length, int Labels)> { (file.Length, 0) };
+            var labels = new List<string>();
+            for (int end = file.Length, start; end > 0; end = start)
+            {
+                start = end - 1;
+                while (start > 0 && file[start - 1] != '\n')
+                    start--;
+                // Latin1, because it gives back the same bytes whatever the encoding is
+                string line = Encoding.Latin1.GetString(file, start, end - start).TrimEnd('\n');
+                if (line.Length > 0)
+                {
+                    if (ReadLabel(line) == null)
+                        break;
+                    labels.Add(line);
+                }
+                starts.Add((start, labels.Count));
+                // MapLabels first adds a line break if the map does not end with one
+                if (start > 0)
+                    starts.Add((start - 1, labels.Count));
+            }
+
+            // Hash the file once, and look at the hash at each of these places
+            string found = null;
+            int hashed = 0, count = 0;
+            using (IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
+            {
+                for (int i = starts.Count - 1; i >= 0; i--)
+                {
+                    hash.AppendData(file, hashed, starts[i].Length - hashed);
+                    hashed = starts[i].Length;
+                    string now = Convert.ToHexString(hash.GetCurrentHash());
+                    if (hashes.Contains(now))
+                        (found, count) = (now, starts[i].Labels); // the longest, so that the fewest lines count as added
+                }
+            }
+            if (found != null)
+            {
+                added.AddRange(labels.Take(count));
+                added.Reverse();
+            }
+            return found;
+        }
+
+        /// <summary>Adds labels to the end of a map, except those it already has. Returns false when there are none to add.</summary>
+        private static bool AddLabels(string file, List<string> labels)
+        {
+            if (labels.Count == 0)
+                return false;
+
+            string map = File.ReadAllText(file, Encoding.Latin1);
+            var there = map.Split('\n').Select(ReadLabel).Where(l => l != null).ToList();
+            labels = labels.Where(line =>
+            {
+                var label = ReadLabel(line).Value;
+                // The positions in the map pack sometimes change by 0.0001
+                return !there.Any(l => l.Value.Text == label.Text && Math.Abs(l.Value.X - label.X) < 0.01 && Math.Abs(l.Value.Y - label.Y) < 0.01 && Math.Abs(l.Value.Z - label.Z) < 0.01);
+            }).ToList();
+            if (labels.Count == 0)
+                return false;
+
+            File.AppendAllText(file, (map.Length == 0 || map.EndsWith('\n') ? "" : "\n") + string.Join("\n", labels) + "\n", Encoding.Latin1);
+            return true;
+        }
+
+        /// <summary>The text and position of a line like "P 1.0, 2.0, 3.0, 255, 0, 0, 2, Some_text", or null if it is something else.</summary>
+        private static (string Text, double X, double Y, double Z)? ReadLabel(string line)
+        {
+            string[] parts = line.Trim().Split(',', 8);
+            if (parts.Length != 8 || !parts[0].StartsWith("P ") || parts[7].Trim().Length == 0 ||
+                !Number(parts[0].Substring(2), out double x) || !Number(parts[1], out double y) || !Number(parts[2], out double z) ||
+                !parts.Skip(3).Take(4).All(p => int.TryParse(p, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+                return null;
+            return (parts[7].Trim(), x, y, z);
+
+            bool Number(string text, out double value) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         }
 
         private static Record ReadRecord(string folder)

@@ -44,10 +44,10 @@ namespace myseq
                 AutoSize = true,
                 MaximumSize = new Size(width, 0),
                 Text = "This downloads the maps of all zones made by Good, about 40 MB, and unpacks them to about 140 MB. " +
-                    "Maps of your own, and maps that you added labels to, are kept as they are.",
+                    "Maps of your own and labels that you added are kept.",
             };
-            var credit = new LinkLabel { AutoSize = true, Text = "Good's Maps on GitHub", Margin = new Padding(3, 3, 3, Dpi.ToScreen(8)) };
-            credit.LinkClicked += (s, e) => WebLink.Open(MapPack.Page);
+            var links = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 0, Dpi.ToScreen(8)) };
+            links.Controls.AddRange(new Control[] { Link("Good's Maps on GitHub", MapPack.Page), Link("Map key", MapPack.KeyPage), Link("Donate to Good", MapPack.DonationPage) });
 
             var place = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill, Margin = Padding.Empty };
             place.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -59,7 +59,7 @@ namespace myseq
             status.MaximumSize = new Size(width, 0);
             var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            foreach (Control control in new Control[] { about, credit, new Label { Text = "Maps folder", AutoSize = true }, place, status, bar, details })
+            foreach (Control control in new Control[] { about, links, new Label { Text = "Maps folder", AutoSize = true }, place, status, bar, details })
             {
                 table.RowStyles.Add(control == details ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
                 table.Controls.Add(control);
@@ -92,6 +92,13 @@ namespace myseq
         }
 
         private static Button Command(string text) => new Button { Text = text, AutoSize = true, MinimumSize = Dpi.ToScreen(new Size(88, 26)) };
+
+        private static LinkLabel Link(string text, string address)
+        {
+            var link = new LinkLabel { AutoSize = true, Text = text, Margin = new Padding(3, 0, Dpi.ToScreen(12), 0) };
+            link.LinkClicked += (s, e) => WebLink.Open(address);
+            return link;
+        }
 
         public async Task Download()
         {
@@ -156,6 +163,9 @@ namespace myseq
             if (result.Failed.Count > 0)
                 text += "These could not be replaced. Close programs that use them and download again:" + Environment.NewLine
                     + string.Join(Environment.NewLine, result.Failed) + Environment.NewLine + Environment.NewLine;
+            if (result.LabelsKept.Count > 0)
+                text += "These were updated, and your labels were added to them again:" + Environment.NewLine
+                    + string.Join(Environment.NewLine, result.LabelsKept) + Environment.NewLine + Environment.NewLine;
             if (result.Kept.Count > 0)
                 text += "These are your own or were changed, so they were kept. To get the map pack's version, delete the file and download again:"
                     + Environment.NewLine + string.Join(Environment.NewLine, result.Kept);

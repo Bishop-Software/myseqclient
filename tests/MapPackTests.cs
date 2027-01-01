@@ -61,7 +61,7 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void An_update_keeps_labels_and_own_maps()
+        public void An_update_keeps_changed_and_own_maps()
         {
             folder.Write("qeynos.txt", "my own map");
             Assert.That(Install().Kept, Is.EqualTo(new[] { "qeynos.txt" }));
@@ -77,6 +77,132 @@ namespace MySEQ.Tests
             Assert.That(Read("freporte_3.txt"), Does.Contain("my label"));
             Assert.That(Read("qeynos.txt"), Does.StartWith("my own map"));
             Assert.That(Install().Kept, Has.Count.EqualTo(2), "still kept the next time");
+        }
+
+        private const string Rare = "P 1.0000, 2.0000, 3.0000, 240, 0, 0, 2, a_rare", NewRare = "P 7.0000, 8.0000, 9.0000, 240, 0, 0, 2, new_rare",
+            Mine = "P -5.5000, 6.2500, 0.0000, 255, 0, 0, 2, my_camp", Mine2 = "P 50.0000, 6.0000, 1.0000, 0, 0, 255, 3, other,_camp";
+
+        private void AddLabel(string line) => MapLabels.AppendLine(Path.Combine(folder.Path, "freporte_3.txt"), line);
+
+        [Test]
+        public void Added_labels_are_put_into_every_new_version([Values("", "\n", "\r\n")] string end, [Values("", "\n", "\r\n")] string newEnd)
+        {
+            server.Offer(First, ("freporte_3.txt", Rare + end));
+            Install();
+            AddLabel(Mine);
+            AddLabel(Mine2);
+            string labels = Mine + "\n" + Mine2 + "\n";
+
+            server.Offer(Second, ("freporte_3.txt", NewRare + newEnd));
+            MapPackResult result = Install();
+            Assert.That((result.Installed, result.Kept.Count), Is.EqualTo((1, 0)));
+            Assert.That(result.LabelsKept, Is.EqualTo(new[] { "freporte_3.txt" }));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(NewRare + (newEnd == "" ? "\n" : newEnd) + labels));
+
+            result = Install();
+            Assert.That((result.Installed, result.Kept.Count, result.LabelsKept.Count), Is.EqualTo((0, 0, 0)), "already the latest");
+
+            server.Offer(First, ("freporte_3.txt", Rare + "\n" + NewRare + end));
+            Assert.That(Install().LabelsKept, Has.Count.EqualTo(1));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(Rare + "\n" + NewRare + (end == "" ? "\n" : end) + labels));
+        }
+
+        [Test]
+        public void A_label_that_the_new_version_has_is_not_added_again()
+        {
+            server.Offer(First, ("freporte_3.txt", Rare));
+            Install();
+            AddLabel(Mine);
+            AddLabel(Mine2);
+            string shifted = Mine.Replace("6.2500", "6.2499").Replace("255, 0, 0", "0, 0, 0");
+            server.Offer(Second, ("freporte_3.txt", shifted));
+            Install();
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(shifted + "\n" + Mine2 + "\n"));
+
+            server.Offer(First, ("freporte_3.txt", Mine + "\n" + Mine2));
+            MapPackResult result = Install();
+            Assert.That((result.Installed, result.LabelsKept.Count), Is.EqualTo((1, 0)));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(Mine + "\n" + Mine2));
+        }
+
+        [TestCase(Rare + "\nL 1, 2, 3, 4, 5, 6, 0, 0, 0\n" + Mine, TestName = "A line between the labels")]
+        [TestCase(Rare + "\n" + Mine + "\nsomething else", TestName = "Other text at the end")]
+        [TestCase("P 1.0000, 2.0000, 3.5000, 240, 0, 0, 2, a_rare\n" + Mine, TestName = "A label of the map moved")]
+        [TestCase(Mine + "\n" + Rare, TestName = "A label at the start")]
+        [TestCase(Mine, TestName = "A label of the map removed")]
+        [TestCase("", TestName = "Everything removed")]
+        public void Maps_changed_in_another_way_are_kept(string changed)
+        {
+            server.Offer(First, ("freporte_3.txt", Rare));
+            Install();
+            File.WriteAllText(Path.Combine(folder.Path, "freporte_3.txt"), changed);
+            server.Offer(Second, ("freporte_3.txt", NewRare));
+            MapPackResult result = Install();
+            Assert.That(result.Kept, Is.EqualTo(new[] { "freporte_3.txt" }));
+            Assert.That(result.LabelsKept, Is.Empty);
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(changed));
+        }
+
+        [Test]
+        public void An_interrupted_update_keeps_the_labels_once()
+        {
+            server.Offer(First, ("freporte_3.txt", Rare));
+            Install();
+            AddLabel(Mine);
+            string record = Path.Combine(folder.Path, MapPack.RecordFile), before = File.ReadAllText(record);
+            server.Offer(Second, ("freporte_3.txt", NewRare));
+            Install();
+
+            // As if it stopped after replacing the file, before the list was written
+            string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(NewRare)));
+            File.WriteAllText(record, before.Replace("\"Pending\":{}", "\"Pending\":{\"freporte_3.txt\":\"" + hash + "\"}"));
+            server.Offer(First, ("freporte_3.txt", Rare + "\n" + NewRare));
+            Assert.That(Install().Kept, Is.Empty);
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(Rare + "\n" + NewRare + "\n" + Mine + "\n"));
+        }
+
+        [Test]
+        public void Labels_stay_when_the_map_can_not_be_replaced()
+        {
+            server.Offer(First, ("freporte_3.txt", Rare));
+            Install();
+            AddLabel(Mine);
+            server.Offer(Second, ("freporte_3.txt", NewRare));
+            using (new FileStream(Path.Combine(folder.Path, "freporte_3.txt"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                MapPackResult result = Install();
+                Assert.That((result.Failed.Count, result.LabelsKept.Count), Is.EqualTo((1, 0)));
+            }
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(Rare + "\n" + Mine + "\n"));
+            Assert.That(Install().LabelsKept, Has.Count.EqualTo(1));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(NewRare + "\n" + Mine + "\n"));
+        }
+
+        [Test]
+        public void Other_line_ends_do_not_make_a_map_the_users_own([Values("\r\n", "\n")] string there, [Values("\r\n", "\n")] string inPack)
+        {
+            // As when the user got the same maps elsewhere, and then added a label
+            File.WriteAllText(Path.Combine(folder.Path, "freporte_3.txt"), Rare + there + Rare + there);
+            AddLabel(Mine);
+            server.Offer(First, ("freporte_3.txt", Rare + inPack + Rare + inPack));
+            MapPackResult result = Install();
+            Assert.That((result.Installed, result.Kept.Count), Is.EqualTo((0, 0)));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(Rare + there + Rare + there + Mine + "\n"), "nothing to change");
+
+            server.Offer(Second, ("freporte_3.txt", NewRare));
+            Assert.That(Install().LabelsKept, Has.Count.EqualTo(1));
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(NewRare + "\n" + Mine + "\n"));
+        }
+
+        [Test]
+        public void A_label_with_other_letters_is_not_damaged()
+        {
+            server.Offer(First, ("freporte_3.txt", Rare));
+            Install();
+            AddLabel(Mine + "_\u00e9\u4e2d");
+            server.Offer(Second, ("freporte_3.txt", NewRare));
+            Install();
+            Assert.That(Read("freporte_3.txt"), Is.EqualTo(NewRare + "\n" + Mine + "_\u00e9\u4e2d\n"));
         }
 
         [Test]
