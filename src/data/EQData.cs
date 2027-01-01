@@ -125,10 +125,6 @@ namespace myseq
 
 
 
-        // The text and hide setting of each mob search box
-        private readonly string[] searches = { "", "", "", "", "", "" };
-        private readonly bool[] hideMatches = new bool[6];
-
         private readonly Settings settings;
 
         public EQData(Settings settings)
@@ -140,11 +136,14 @@ namespace myseq
             mobsTimers = new MobsTimers(settings);
             spawnProcessor = new SpawnProcessor(this, settings);
             spawnFilter = new SpawnFilter(this);
+            mobSearches = new MobSearches(mobs);
         }
 
         public readonly SpawnFilter spawnFilter;
 
-        public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || (sp.filteredOut && settings.HideFilteredOnMap);
+        public readonly MobSearches mobSearches;
+
+        public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || sp.hiddenBySearch || (sp.filteredOut && settings.HideFilteredOnMap);
 
         /// <summary>How many spawns are not in the list only because of the filters.</summary>
         public int HeldBackCount() => mobs.Values.Cast<SPAWNINFO>().Count(sp => sp.rowHeldBack);
@@ -185,45 +184,6 @@ namespace myseq
             }
             SpawnList.ChangeRows(removed, added);
         }
-
-        public void MarkLookups(string name, bool filterMob = false)
-        {
-            if (name.Length > 2 && name.Substring(2) == "Mob_Search") { name = name.Substring(0, 2); }
-            int box = name[1] == ':' ? name[0] - '0' : -1;
-            if (box >= 0 && box < searches.Length)
-            {
-                searches[box] = name.Substring(2);
-                if (name.Length > 2)
-                    hideMatches[box] = filterMob;
-            }
-
-            foreach (SPAWNINFO sp in mobs.Values)
-            {
-                sp.isLookup = false;
-                sp.lookupNumber = "";
-                // When several boxes match, the last one wins.
-                for (int i = 0; i < searches.Length; i++)
-                {
-                    if (searches[i].Length > 0 && MatchesSearch(sp, searches[i]))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = (i + 1).ToString();
-                        sp.hidden = hideMatches[i];
-                    }
-                }
-            }
-        }
-
-        // "L:50" finds level 50 mobs, as well as names that contain that text.
-        private static bool MatchesSearch(SPAWNINFO sp, string search)
-        {
-            if (search.Length > 2 && search.Substring(0, 2).ToUpper() == "L:"
-                && int.TryParse(search.Substring(2), out int level) && level != 0 && sp.Level == level)
-                return true;
-            return Alerts.isSubstring(sp.Name, search);
-        }
-
-
 
         // TODO: make sure it is not changed... 
 

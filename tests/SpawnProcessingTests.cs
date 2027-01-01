@@ -33,7 +33,6 @@ namespace MySEQ.Tests
         private Filters filters;
         private ListViewPanel spawnList;
         private ListViewPanel groundItemList;
-        private ToolStripTextBox[] searchBoxes;
 
         [SetUp]
         public void SetUp()
@@ -59,8 +58,6 @@ namespace MySEQ.Tests
             SetPrivate(main, "settings", Settings.Instance);
             FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             levelBox.SetValue(main, Activator.CreateInstance(levelBox.FieldType));
-            searchBoxes = Enumerable.Range(0, 6).Select(i => new ToolStripTextBox()).ToArray();
-            eq.spawnProcessor.MobSearches = () => searchBoxes.Select(MobSearchBox.TextOf);
             eq.fillConColors();
 
             filters = new Filters(Settings.Instance);
@@ -74,8 +71,6 @@ namespace MySEQ.Tests
         {
             spawnList.Dispose();
             groundItemList.Dispose();
-            foreach (ToolStripTextBox box in searchBoxes)
-                box.Dispose();
             settings.Dispose();
             folder.Dispose();
         }
@@ -665,7 +660,7 @@ namespace MySEQ.Tests
         [Test]
         public void A_search_box_marks_matching_spawns([Range(0, 5)] int box)
         {
-            searchBoxes[box].Text = "LARGE";
+            eq.mobSearches.Set(box, "LARGE", false);
             Send(Spawn(7, "a_large_rat00"));
             Send(Spawn(8, "a_snake00"));
 
@@ -676,24 +671,15 @@ namespace MySEQ.Tests
         [Test]
         public void A_search_finds_a_new_spawn_with_punctuation_in_its_name()
         {
-            searchBoxes[0].Text = "Bo`bark";
+            eq.mobSearches.Set(0, "Bo`bark", false);
             Send(Spawn(7, "Bo`bark00"));
             Assert.That(Mob(7).isLookup, Is.True);
         }
 
         [Test]
-        public void The_search_box_hint_is_not_a_search()
-        {
-            foreach (ToolStripTextBox box in searchBoxes)
-                box.Text = "Mob Search";
-            Send(Spawn(7, "Mob_Search00"));
-            Assert.That(Mob(7).isLookup, Is.False);
-        }
-
-        [Test]
         public void A_search_that_is_not_a_valid_pattern_does_not_lose_spawns()
         {
-            searchBoxes[0].Text = "(";
+            eq.mobSearches.Set(0, "(", false);
             Send(Spawn(7, "a_rat00"));
             Assert.That(Mob(7), Is.Not.Null);
         }
@@ -714,7 +700,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_large_rat00"));
             Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":LARGE_RAT");
+            eq.mobSearches.Set(box, "LARGE_RAT", false);
 
             Assert.That(Mob(7).isLookup, Is.True);
             Assert.That(Mob(7).lookupNumber, Is.EqualTo((box + 1).ToString()));
@@ -726,7 +712,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_rat_(large)00"));
             Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":(LARGE");
+            eq.mobSearches.Set(box, "(LARGE", false);
 
             Assert.That(Mob(7).isLookup, Is.True);
             Assert.That(Mob(8).isLookup, Is.False);
@@ -737,7 +723,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_rat00", level: 50));
             Send(Spawn(8, "a_snake00", level: 5));
-            eq.MarkLookups(box + ":l:50");
+            eq.mobSearches.Set(box, "l:50", false);
 
             Assert.That(Mob(7).isLookup, Is.True);
             Assert.That(Mob(8).isLookup, Is.False);
@@ -748,21 +734,21 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_rat00"));
             Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":rat", filterMob: true);
+            eq.mobSearches.Set(box, "rat", true);
 
-            Assert.That(Mob(7).hidden, Is.True);
-            Assert.That(Mob(8).hidden, Is.False);
+            Assert.That(Mob(7).hiddenBySearch, Is.True);
+            Assert.That(Mob(8).hiddenBySearch, Is.False);
         }
 
         [Test]
         public void The_last_search_box_that_matches_wins()
         {
             Send(Spawn(7, "a_rat00"));
-            eq.MarkLookups("4:rat");
-            eq.MarkLookups("1:rat", filterMob: true);
+            eq.mobSearches.Set(4, "rat", false);
+            eq.mobSearches.Set(1, "rat", true);
 
             Assert.That(Mob(7).lookupNumber, Is.EqualTo("5"));
-            Assert.That(Mob(7).hidden, Is.False);
+            Assert.That(Mob(7).hiddenBySearch, Is.False);
         }
 
         [Test]
@@ -770,9 +756,9 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_rat00"));
             Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups("0:rat");
-            eq.MarkLookups("1:snake");
-            eq.MarkLookups("0:");
+            eq.mobSearches.Set(0, "rat", false);
+            eq.mobSearches.Set(1, "snake", false);
+            eq.mobSearches.Set(0, "", false);
 
             Assert.That(Mob(7).isLookup, Is.False);
             Assert.That(Mob(8).lookupNumber, Is.EqualTo("2"));

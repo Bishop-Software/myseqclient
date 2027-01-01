@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using System.Text.RegularExpressions;
 using Structures;
 
@@ -14,9 +13,6 @@ namespace myseq
         private readonly Random rnd = new Random();
 
         private readonly Settings settings;
-
-        /// <summary>The texts in the mob search boxes. Spawns that match one are marked. Empty texts are ignored.</summary>
-        public Func<IEnumerable<string>> MobSearches = Enumerable.Empty<string>;
 
         /// <summary>True while the map is not zoomed. It then grows to show spawns outside of it.</summary>
         public Func<bool> ShowsWholeMap = () => false;
@@ -184,10 +180,12 @@ namespace myseq
                         }
                     }
                     mob.Name = si.Name;
+                    eq.mobSearches.Apply(mob);
                 }
                 if (mob.Level != si.Level)
                 {
                     mob.Level = si.Level;
+                    eq.mobSearches.Apply(mob);
                     li[1] = si.Level.ToString();
                     // update forecolor
                     if (mob.Type == 2 || mob.Type == 3 || mob.isLDONObject)
@@ -466,15 +464,8 @@ namespace myseq
                 if (!si.isLDONObject && !si.isEventController && !si.isFamiliar && !si.isMount && !si.isMerc && si.OwnerID == 0)
                 {
                     alert = eq.alerts.CheckSpawn(si, filters, matchmobname, fullmobname, primaryName, offhandName, ref mobnameWithInfo);
-
-                    si.isLookup = false;
-                    foreach (string search in MobSearches())
-                    {
-                        if (search.Length > 0 &&
-                            (Alerts.isSubstring(matchmobname, search) || Alerts.isSubstring(fullmobname, search)))
-                            si.isLookup = true;
-                    }
                 }
+                eq.mobSearches.Apply(si);
 
                 var columns = new List<string> { mobnameWithInfo };
                 columns.Add(si.Level.ToString());

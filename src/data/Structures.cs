@@ -179,7 +179,11 @@ namespace Structures
 
         public string lookupNumber = "";
 
+        // The View menu hides it
         public bool hidden = false;
+
+        // A mob search hides it on the map
+        public bool hiddenBySearch = false;
 
         public bool filtered = false;
 

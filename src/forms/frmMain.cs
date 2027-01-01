@@ -103,7 +103,6 @@ namespace myseq
 
         /// <summary>True while connected to the server.</summary>
         private bool bIsRunning => connection == ConnectionState.Connected;
-        private MobSearchBox[] mobSearchBoxes;
         private CharacterMenu characterMenu;
         private ServerMenu serverMenu;
         private SettingMenu settingMenu;
@@ -232,7 +231,6 @@ namespace myseq
             InitializeComponent();
             CreateMobSearchBoxes();
             eq.spawnProcessor.ShowsWholeMap = () => mapPane.scale.Value == 100M;
-            eq.spawnProcessor.MobSearches = () => mobSearchBoxes.Select(box => box.SearchText);
             CreateCharacterMenu();
             ShowPlayerChanges();
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
@@ -294,7 +292,7 @@ namespace myseq
 
             mapCon.SetComponents(this,mapPane,eq,map);
 
-            mapPane.SetComponents(this,eq);
+            mapPane.SetComponents(this);
 
             SpawnList.SetComponents(eq,mapCon,mapPane,filters,this);
             SpawnList.ShowFilters(settings.ShowSpawnFilters);
@@ -1696,15 +1694,12 @@ namespace myseq
         private void CreateMobSearchBoxes()
         {
             Action focusMap = () => mapCon?.Focus();
-            mobSearchBoxes = new[]
-            {
-                new MobSearchBox(0, toolStripLookupBox, toolStripResetLookup, toolStripCheckLookup, eq, focusMap),
-                new MobSearchBox(1, toolStripLookupBox1, toolStripResetLookup1, toolStripCheckLookup1, eq, focusMap),
-                new MobSearchBox(2, toolStripLookupBox2, toolStripResetLookup2, toolStripCheckLookup2, eq, focusMap),
-                new MobSearchBox(3, toolStripLookupBox3, toolStripResetLookup3, toolStripCheckLookup3, eq, focusMap),
-                new MobSearchBox(4, toolStripLookupBox4, toolStripResetLookup4, toolStripCheckLookup4, eq, focusMap),
-                new MobSearchBox(5, toolStripLookupBox5, toolStripResetLookup5, toolStripCheckLookup5, eq, focusMap)
-            };
+            new MobSearchBox(0, toolStripLookupBox, toolStripResetLookup, toolStripCheckLookup, eq, focusMap);
+            new MobSearchBox(1, toolStripLookupBox1, toolStripResetLookup1, toolStripCheckLookup1, eq, focusMap);
+            new MobSearchBox(2, toolStripLookupBox2, toolStripResetLookup2, toolStripCheckLookup2, eq, focusMap);
+            new MobSearchBox(3, toolStripLookupBox3, toolStripResetLookup3, toolStripCheckLookup3, eq, focusMap);
+            new MobSearchBox(4, toolStripLookupBox4, toolStripResetLookup4, toolStripCheckLookup4, eq, focusMap);
+            new MobSearchBox(5, toolStripLookupBox5, toolStripResetLookup5, toolStripCheckLookup5, eq, focusMap);
         }
 
         public void reloadAlertFiles()
@@ -1724,9 +1719,6 @@ namespace myseq
             map.ClearMap();
 
             eq.mobsTimers.LoadTimers();
-
-            foreach (MobSearchBox box in mobSearchBoxes)
-                box.SearchAgain();
         }
 
         public void resetMapPens()
