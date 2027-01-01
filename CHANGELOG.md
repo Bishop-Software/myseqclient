@@ -17,7 +17,7 @@
 ### Mob searches
 
 - One search box on the toolbar and a list of searches replace the six boxes and their Reset and L/F buttons. Type a name in the box and press Enter to add it to the list. There is no limit to how many you add.
-- The list is in the new Mob Searches panel. It opens when you add a search, and you can show or hide it in the View menu. Each search can be turned off, changed, moved or removed there, and shows how many mobs it finds.
+- The list is in the new Mob Searches panel. It opens when you add a search, and you can show or hide it with the button next to the search box or in the View menu. Each search can be turned off, changed, moved or removed there, and shows how many mobs it finds.
 - Mark and Hide replace L and F. Each search that marks mobs has its own ring color. If several searches find a mob, the last one in the list counts.
 - A search can also look for a race, class, type or range of levels, for example clerics of level 50 to 55. In the toolbar box, `L:50` finds one level and `L:50-55` a range.
 - Searches are saved, and stay the same in every zone.
