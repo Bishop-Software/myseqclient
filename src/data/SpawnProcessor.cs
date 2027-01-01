@@ -125,6 +125,8 @@ namespace myseq
                     }
                     mob.hidden = si.hidden;
                 } // end update_hidden
+                bool searchAgain = mob.Type != si.Type || mob.Name != si.Name || mob.Level != si.Level ||
+                    mob.Class != si.Class || mob.Race != si.Race || mob.OwnerID != si.OwnerID;
                 // Update mob types
                 if (mob.Type != si.Type)
                 {
@@ -180,12 +182,10 @@ namespace myseq
                         }
                     }
                     mob.Name = si.Name;
-                    eq.mobSearches.Apply(mob);
                 }
                 if (mob.Level != si.Level)
                 {
                     mob.Level = si.Level;
-                    eq.mobSearches.Apply(mob);
                     li[1] = si.Level.ToString();
                     // update forecolor
                     if (mob.Type == 2 || mob.Type == 3 || mob.isLDONObject)
@@ -260,7 +260,9 @@ namespace myseq
                     mob.Hide = si.Hide;
                     li[9] = eq.hideNumToString(si.Hide);
                 }
-                bool filteredOut = !eq.spawnFilter.Matches(mob);
+                if (searchAgain)
+                    eq.mobSearches.Apply(mob);
+                bool filteredOut = eq.IsLeftOut(mob);
                 if (filteredOut != mob.filteredOut)
                 {
                     mob.filteredOut = filteredOut;
@@ -533,7 +535,7 @@ namespace myseq
                 catch (Exception ex) { LogLib.WriteLine("Error adding " + si.Name + " to mobs hashtable: ", ex); }
 
                 // Add it to the spawn list if it's not supposed to be hidden
-                si.filteredOut = !eq.spawnFilter.Matches(si);
+                si.filteredOut = eq.IsLeftOut(si);
                 si.rowHeldBack = si.filteredOut && !si.hidden;
                 if (!si.hidden && !si.filteredOut) eq.newSpawns.Add(item1);
             }

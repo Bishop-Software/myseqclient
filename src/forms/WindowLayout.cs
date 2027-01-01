@@ -104,6 +104,7 @@ namespace myseq
                 case "SpawnList": return main.SpawnList;
                 case "SpawnTimerList": return main.SpawnTimerList;
                 case "GroundSpawnList": return main.GroundItemList;
+                case "MobSearches": return main.SearchPanel;
                 default: return main.mapPane;
             }
         }

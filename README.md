@@ -59,6 +59,19 @@ To use your own con colors, create `ConLevels.ini`. Levels that are not listed g
 0=3
 ```
 
+## Mob searches
+
+Type part of a name in the Mob Search box on the toolbar and press Enter. The search is added to the Mob Searches panel, and the mobs it finds get a ring on the map. `L:50` finds a level and `L:50-55` a range of levels.
+
+In the panel:
+
+- Click Add or Edit, or double-click a search, to also choose a race, class, type and ring color.
+- Click Mark or Hide to switch between them. Hide removes the mobs from the map, and with "Also hide in the spawn list" from the list too. Alerts still work for them.
+- Untick a search to turn it off, and press Delete to remove it.
+- Drag a search, or press Alt+Up or Alt+Down, to move it. If several find the same mob, the last one counts.
+
+Searches are saved and are the same in every zone. View > Mob Searches shows or hides the panel.
+
 ## Build
 
 You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). Run this from the repository root in PowerShell:

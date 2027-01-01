@@ -14,12 +14,16 @@
 - The range circle alert no longer repeats for a mob that stays in range when you are far above or below height 0.
 - With the depth filter on, the range circle alert now uses the Z- setting for mobs below you, as the map does. Before, it used Z+ for them too.
 
-### Mob search boxes
+### Mob searches
 
-- Mobs that appear after a search are now treated like those that were already there: F hides them, `L:` and a level finds them, and they show the number of the box.
-- Searches now always find pets, mercenaries, mounts and familiars. Before, they only found those that were already there.
-- Clearing or changing a box set to F shows the mobs it had hidden again.
-- F and the View menu no longer undo each other. Mobs are shown on the map only if both allow it.
+- One search box on the toolbar and a list of searches replace the six boxes and their Reset and L/F buttons. Type a name in the box and press Enter to add it to the list. There is no limit to how many you add.
+- The list is in the new Mob Searches panel. It opens when you add a search, and you can show or hide it in the View menu. Each search can be turned off, changed, moved or removed there, and shows how many mobs it finds.
+- Mark and Hide replace L and F. Each search that marks mobs has its own ring color. If several searches find a mob, the last one in the list counts.
+- A search can also look for a race, class, type or range of levels, for example clerics of level 50 to 55. In the toolbar box, `L:50` finds one level and `L:50-55` a range.
+- Searches are saved, and stay the same in every zone.
+- Hidden mobs can also be left out of the spawn list, with "Also hide in the spawn list". It is off at first. Alerts still work for hidden mobs.
+- Searches now treat mobs that appear later like those that were already there, and always find pets, mercenaries, mounts and familiars.
+- Searches and the View menu no longer undo each other. Mobs are shown on the map only if both allow it.
 
 ## 3.2.0
 

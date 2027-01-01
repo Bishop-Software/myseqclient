@@ -26,6 +26,7 @@ namespace MySEQ.Tests
             ["ShowMobList"] = new[] { "mnuShowSpawnList" },
             ["ShowMobListTimer"] = new[] { "mnuShowSpawnListTimer" },
             ["ShowGroundItemList"] = new[] { "mnuShowGroundItemList" },
+            ["ShowMobSearches"] = new[] { "mnuShowMobSearches" },
             ["ShowListGridLines"] = new[] { "mnuShowListGridLines" },
             ["ShowListSearchBox"] = new[] { "mnuShowListSearchBox" },
             ["ShowSpawnFilters"] = new[] { "mnuShowSpawnFilters" },
@@ -161,7 +162,7 @@ namespace MySEQ.Tests
         public void Items_are_ticked_like_the_settings_after_starting([Values] bool on)
         {
             // These are always off after starting, or change when a panel is shown
-            string[] others = { "CollectMobTrails", "AutoConnect", "ShowMobList", "ShowMobListTimer", "ShowGroundItemList" };
+            string[] others = { "CollectMobTrails", "AutoConnect", "ShowMobList", "ShowMobListTimer", "ShowGroundItemList", "ShowMobSearches" };
             foreach (string setting in Items.Keys.Except(others))
                 Setting(setting).SetValue(Settings.Instance, on);
             Settings.Instance.DrawOptions = on ? DrawOptions.DrawAll : DrawOptions.DrawNone;

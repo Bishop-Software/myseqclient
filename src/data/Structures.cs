@@ -179,6 +179,12 @@ namespace Structures
 
         public string lookupNumber = "";
 
+        // The color of its ring
+        public Color lookupColor;
+
+        // The mob searches that find it, or null
+        public System.Collections.Generic.List<myseq.MobSearch> foundBy;
+
         // The View menu hides it
         public bool hidden = false;
 
