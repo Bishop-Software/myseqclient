@@ -23,12 +23,12 @@ namespace MySEQ.Tests
             public void PlaySystemSound(string name) => Count++;
         }
 
-        private const int Depth = 50;
 
         private SettingsSnapshot snapshot;
         private EQData eq;
         private Sounds sounds;
         private SPAWNINFO mob;
+        private int depthAbove, depthBelow;
 
         [SetUp]
         public void SetUp()
@@ -40,6 +40,7 @@ namespace MySEQ.Tests
             s.MinAlertLevel = 10;
             s.DepthFilter = false;
             s.FilterNPCs = true;
+            depthAbove = depthBelow = 50;
             eq = new EQData(s);
             eq.alerts.Sounds = sounds = new Sounds();
             eq.playerinfo = new SPAWNINFO { SpawnID = 1, Level = 20 };
@@ -55,32 +56,35 @@ namespace MySEQ.Tests
         {
             mob.X = eq.playerinfo.X + away;
             mob.Z = eq.playerinfo.Z + above;
-            eq.CheckRangeAlerts(Depth);
+            eq.CheckRangeAlerts(depthAbove, depthBelow);
             return sounds.Count;
         }
 
         [Test]
-        public void A_mob_alerts_once_until_it_leaves([Values(0, 5000, -5000)] float height, [Values] bool depthFilter)
+        public void A_mob_alerts_once_until_it_leaves([Values(0, 5000, -5000)] float height, [Values] bool depthFilter,
+            [Values(50, 200)] int above, [Values(50, 200)] int below)
         {
+            depthAbove = above;
+            depthBelow = below;
             Settings.Instance.DepthFilter = depthFilter;
             eq.playerinfo.Z = height;
-            float limit = depthFilter ? Depth : 100;
+            float top = depthFilter ? above : 100, bottom = depthFilter ? -below : -100;
 
             Assert.That(Move(150), Is.EqualTo(0), "too far");
-            Assert.That(Move(50, limit + 1), Is.EqualTo(0), "too high");
-            Assert.That(Move(50, -limit - 1), Is.EqualTo(0), "too low");
+            Assert.That(Move(50, top + 1), Is.EqualTo(0), "too high");
+            Assert.That(Move(50, bottom - 1), Is.EqualTo(0), "too low");
             Assert.That(Move(50), Is.EqualTo(1), "enters");
             Assert.That(Move(50), Is.EqualTo(1), "stays");
             Assert.That(Move(110), Is.EqualTo(1), "just outside");
-            Assert.That(Move(50, limit * 1.1f), Is.EqualTo(1), "just above");
-            Assert.That(Move(50, limit * -1.1f), Is.EqualTo(1), "just below");
+            Assert.That(Move(50, top * 1.1f), Is.EqualTo(1), "just above");
+            Assert.That(Move(50, bottom * 1.1f), Is.EqualTo(1), "just below");
             Assert.That(Move(50), Is.EqualTo(1), "never left");
 
             Move(130);
             Assert.That(Move(50), Is.EqualTo(2), "left and came back");
-            Move(50, limit * 1.3f);
+            Move(50, top * 1.3f);
             Assert.That(Move(50), Is.EqualTo(3), "went up and came back");
-            Move(50, limit * -1.3f);
+            Move(50, bottom * 1.3f);
             Assert.That(Move(50), Is.EqualTo(4), "went down and came back");
         }
 
@@ -134,6 +138,19 @@ namespace MySEQ.Tests
 
             ((IServerEvents)main).ReplyFinished();
             Assert.That(sounds.Count, Is.EqualTo(1));
+
+            // The depths come from the map's Z+ and Z- boxes
+            s.DepthFilter = s.FilterNPCs = true;
+            main.mapPane.filterzpos.Value = 50;
+            main.mapPane.filterzneg.Value = 200;
+            mob.Z = 100;
+            mob.gone = 0; // the server still sends it
+            ((IServerEvents)main).ReplyFinished();
+            Assert.That(sounds.Count, Is.EqualTo(1), "above Z+");
+            mob.Z = -100;
+            mob.gone = 0;
+            ((IServerEvents)main).ReplyFinished();
+            Assert.That(sounds.Count, Is.EqualTo(2), "within Z-");
         }
     }
 }
