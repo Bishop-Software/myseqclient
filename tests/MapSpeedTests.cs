@@ -163,6 +163,11 @@ namespace MySEQ.Tests
                 AddTrails(count);
                 Report($"+ only trails, {count} collected, {eq.mobTrails.Points.Count} kept", Frame(DrawOptions.SpawnTrails) - empty);
             }
+            main.mapPane.scale.Value = 400;
+            empty = Frame(DrawOptions.DrawNone);
+            Report("+ only trails, with the most points, zoomed to 400%", Frame(DrawOptions.SpawnTrails) - empty);
+            main.mapPane.scale.Value = 100;
+
             long start = Stopwatch.GetTimestamp();
             typeof(MapCon).GetMethod("CollectMobTrails", Any).Invoke(map, null);
             Report("collect trails once, with the most points", Stopwatch.GetElapsedTime(start).TotalMilliseconds);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 using System.IO;
@@ -3784,22 +3785,25 @@ namespace myseq {
 
         #region DrawSpawnTrails
 
-        public void DrawSpawnTrails() {
+        private readonly List<RectangleF> trailDots = new List<RectangleF>(); // kept, because it can be large
 
-            try 
-
+        public void DrawSpawnTrails()
+        {
+            const float dot = 1.6f;
+            try
             {
-
-                // Draw Mob Trails
-
-                foreach (Point mtp in eq.mobTrails.Points) 
-
-                    FillEllipse(whiteBrush, CalcScreenCoordX(mtp.X)-2, CalcScreenCoordY(mtp.Y)-2, 2,2);
-
+                trailDots.Clear();
+                foreach (Point place in eq.mobTrails.Points)
+                {
+                    float x = CalcScreenCoordX(place.X) - 1.8f, y = CalcScreenCoordY(place.Y) - 1.8f;
+                    if (x > -dot && y > -dot && x < Width && y < Height)
+                        trailDots.Add(new RectangleF(x, y, dot, dot));
+                }
+                // Together, because drawing them one at a time takes about ten times as long
+                if (trailDots.Count > 0)
+                    bkgBuffer.Graphics.FillRectangles(whiteBrush, CollectionsMarshal.AsSpan(trailDots));
             }
-
             catch (Exception ex) {LogLib.WriteLine("Error in DrawSpawnTrails(): ", ex);}
-
         }
 
         #endregion

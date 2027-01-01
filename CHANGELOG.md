@@ -34,6 +34,7 @@
 ### Map
 
 - The map draws faster when spawn names are on. With many spawns, a frame takes about half as long when zoomed in.
+- The map draws mob trails much faster. This helps most after you have collected them for a while.
 
 ## 3.2.0
 
