@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 3.3.0
+
+1 January 2027
+
+You can download maps for all zones from within MySEQ, and search for as many mobs as you like from one box. The map also draws faster.
 
 ### Before you upgrade
 
