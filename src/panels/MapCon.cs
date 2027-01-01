@@ -2951,7 +2951,7 @@ namespace myseq {
                                 SetLookupValues();
                             }
 
-                            DrawEllipse(whitePen, x - LookupRingOffset, y - LookupRingOffset, LookupRingSize, LookupRingSize);
+                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(sp.lookupColor, settings.BackColor)), x - LookupRingOffset, y - LookupRingOffset, LookupRingSize, LookupRingSize);
 
                             if (settings.ShowLookupText)
                             {

@@ -1,5 +1,7 @@
 using System;
 
+using System.Collections.Generic;
+
 using System.IO;
 
 using System.Text;
@@ -15,6 +17,8 @@ using System.Security.Cryptography;
 using System.Reflection;
 
 using System.Runtime.InteropServices;
+
+using myseq;
 
 
 
@@ -526,6 +530,13 @@ namespace Structures
         // Whether spawns that the spawn list filters leave out are also hidden on the map
         private bool hideFilteredOnMap = false;
 
+        private List<MobSearch> mobSearches = new List<MobSearch>();
+
+        // Whether mobs that a search hides on the map are also left out of the spawn list
+        private bool hideSearchedInList = false;
+
+        private bool showMobSearches = false;
+
         private bool showMobList = true;
 
         private bool showMobListTimer = true;
@@ -1033,6 +1044,13 @@ namespace Structures
         public bool ShowSpawnFilters { get { return showSpawnFilters; } set { showSpawnFilters = value; } }
 
         public bool HideFilteredOnMap { get { return hideFilteredOnMap; } set { hideFilteredOnMap = value; } }
+
+        /// <summary>Use EQData.mobSearches to change it.</summary>
+        public List<MobSearch> MobSearches { get { return mobSearches ??= new List<MobSearch>(); } set { mobSearches = value; } }
+
+        public bool HideSearchedInList { get { return hideSearchedInList; } set { hideSearchedInList = value; } }
+
+        public bool ShowMobSearches { get { return showMobSearches; } set { showMobSearches = value; } }
 
         public string MapDir{get {return mapDir;} set {mapDir = value;}}
 

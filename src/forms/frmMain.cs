@@ -70,6 +70,8 @@ namespace myseq
 
         public myseq.ListViewPanel GroundItemList;
 
+        public MobSearchPanel SearchPanel;
+
         private EQData eq;
 
         private EQCommunications comm;
@@ -229,7 +231,7 @@ namespace myseq
             map = new EQMap();
 
             InitializeComponent();
-            CreateMobSearchBoxes();
+            CreateMobSearchBox();
             eq.spawnProcessor.ShowsWholeMap = () => mapPane.scale.Value == 100M;
             CreateCharacterMenu();
             ShowPlayerChanges();
@@ -242,6 +244,8 @@ namespace myseq
             layout = new WindowLayout(this, dockPanel, settings);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
+
+            SearchPanel = new MobSearchPanel(eq, settings);
 
             LoadPrefs();
 
@@ -302,6 +306,10 @@ namespace myseq
             GroundItemList.SetComponents(eq, mapCon, mapPane, filters, this);
 
             map.SetComponents(SpawnList, SpawnTimerList, GroundItemList, eq);
+
+            SearchPanel.DockStateChanged += SearchPanel_DockStateChanged;
+            eq.mobSearches.Changed += MobSearchesChanged;
+            map.MapCleared += SearchPanel.ShowFound;
 
             eq.mobsTimers.SetComponents(map);
 
@@ -488,6 +496,7 @@ namespace myseq
             SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
             GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+            SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             LogLib.maxLogLevel = settings.MaxLogLevel;
 
@@ -555,6 +564,7 @@ namespace myseq
             {
                 foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
                     list.listView.Font = new Font(s.ListFontName, s.ListFontSize, s.ListFontStyle);
+                SearchPanel.list.Font = SpawnList.listView.Font;
             }
             catch (Exception ex) { LogLib.WriteLine("Error setting list font: ", ex); }
 
@@ -725,6 +735,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.ShowMobList), () => ShowPanel(SpawnList, settings.ShowMobList), mnuShowSpawnList);
             settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, settings.ShowMobListTimer), mnuShowSpawnListTimer);
             settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
+            settingMenu.Add(nameof(Settings.ShowMobSearches), () => ShowPanel(SearchPanel, settings.ShowMobSearches), mnuShowMobSearches);
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
             settingMenu.Add(nameof(Settings.ShowSpawnFilters), () => SpawnList.ShowFilters(settings.ShowSpawnFilters), mnuShowSpawnFilters);
@@ -789,7 +800,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.AutoConnect), null, mnuAutoConnect);
         }
 
-        private void ShowPanel(ListViewPanel panel, bool show)
+        private void ShowPanel(DockContent panel, bool show)
         {
             if (show)
                 panel.Show(dockPanel);
@@ -881,6 +892,7 @@ namespace myseq
             eq.checkMobs(SpawnList, GroundItemList);
             if (eq.spawnFilter.IsOn)
                 SpawnList.ShowFilterStatus();
+            SearchPanel.ShowFound();
 
         }
 
@@ -929,6 +941,11 @@ namespace myseq
 
             this.mnuShowSpawnListTimer.Checked = SpawnTimerList.Visible;
 
+        }
+
+        private void SearchPanel_DockStateChanged(object sender, System.EventArgs e)
+        {
+            settings.ShowMobSearches = mnuShowMobSearches.Checked = SearchPanel.IsShown;
         }
 
         private void GroundItemList_VisibleChanged(object sender, System.EventArgs e)
@@ -1326,6 +1343,7 @@ namespace myseq
             SpawnList.listView.BackColor = Theme.ListBackground(settings);
             SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
             GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+            SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             if (settings.TitleBar.ToString().Length > 0)
                 BaseTitle = settings.TitleBar;
@@ -1601,6 +1619,7 @@ namespace myseq
                 SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
                 GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+                SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             }
 
@@ -1691,15 +1710,24 @@ namespace myseq
             return toolBarStrip.Items.OfType<ToolStripControlHost>().Any(box => box.Focused);
         }
 
-        private void CreateMobSearchBoxes()
+        private void CreateMobSearchBox()
         {
-            Action focusMap = () => mapCon?.Focus();
-            new MobSearchBox(0, toolStripLookupBox, toolStripResetLookup, toolStripCheckLookup, eq, focusMap);
-            new MobSearchBox(1, toolStripLookupBox1, toolStripResetLookup1, toolStripCheckLookup1, eq, focusMap);
-            new MobSearchBox(2, toolStripLookupBox2, toolStripResetLookup2, toolStripCheckLookup2, eq, focusMap);
-            new MobSearchBox(3, toolStripLookupBox3, toolStripResetLookup3, toolStripCheckLookup3, eq, focusMap);
-            new MobSearchBox(4, toolStripLookupBox4, toolStripResetLookup4, toolStripCheckLookup4, eq, focusMap);
-            new MobSearchBox(5, toolStripLookupBox5, toolStripResetLookup5, toolStripCheckLookup5, eq, focusMap);
+            new MobSearchBox(toolStripLookupBox, eq, () =>
+            {
+                // The search can only be changed or removed there
+                if (SearchPanel?.IsShown == false)
+                    SearchPanel.Show(dockPanel);
+                mapCon?.Focus();
+            });
+        }
+
+        /// <summary>Called after the mob searches changed.</summary>
+        private void MobSearchesChanged()
+        {
+            eq.ApplySpawnFilter(SpawnList);
+            if (eq.spawnFilter.IsOn)
+                SpawnList.ShowFilterStatus();
+            mapCon.Invalidate();
         }
 
         public void reloadAlertFiles()

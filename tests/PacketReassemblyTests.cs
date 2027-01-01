@@ -36,6 +36,7 @@ namespace MySEQ.Tests
             Set(main, "mapCon", mapCon);
             Set(main, "GroundItemList", groundItemList = new ListViewPanel(2, Settings.Instance));
             Set(main, "filters", new Filters(Settings.Instance));
+            Set(main, "SearchPanel", new MobSearchPanel(eq, Settings.Instance));
 
             comm = new EQCommunications(eq, main, new WindowThread(main));
         }

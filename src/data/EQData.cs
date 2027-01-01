@@ -136,7 +136,7 @@ namespace myseq
             mobsTimers = new MobsTimers(settings);
             spawnProcessor = new SpawnProcessor(this, settings);
             spawnFilter = new SpawnFilter(this);
-            mobSearches = new MobSearches(mobs);
+            mobSearches = new MobSearches(this, settings);
         }
 
         public readonly SpawnFilter spawnFilter;
@@ -145,17 +145,20 @@ namespace myseq
 
         public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || sp.hiddenBySearch || (sp.filteredOut && settings.HideFilteredOnMap);
 
-        /// <summary>How many spawns are not in the list only because of the filters.</summary>
+        /// <summary>True if the filter or a search keeps it out of the spawn list.</summary>
+        public bool IsLeftOut(SPAWNINFO sp) => !spawnFilter.Matches(sp) || (sp.hiddenBySearch && settings.HideSearchedInList);
+
+        /// <summary>How many spawns are not in the list only because of the filter and the searches.</summary>
         public int HeldBackCount() => mobs.Values.Cast<SPAWNINFO>().Count(sp => sp.rowHeldBack);
 
-        /// <summary>Adds and removes the rows of the spawn list after the filter changed.</summary>
+        /// <summary>Adds and removes the rows of the spawn list after the filter or a search changed.</summary>
         public void ApplySpawnFilter(IRowList SpawnList)
         {
             var removed = new List<IListRow>();
             var added = new List<IListRow>();
             foreach (SPAWNINFO sp in mobs.Values)
             {
-                bool filteredOut = !spawnFilter.Matches(sp);
+                bool filteredOut = IsLeftOut(sp);
                 if (sp.row == null || filteredOut == sp.filteredOut)
                     continue;
 
@@ -1290,6 +1293,15 @@ namespace myseq
             return ArrayIndextoStr(Races, (int)num);
         }
 
+
+        /// <summary>The names of all races, for a list to choose from.</summary>
+        public string[] RaceNames() => Names(Races, userRaces, raceNumtoString);
+
+        public string[] ClassNames() => Names(Classes, userClasses, classNumToString);
+
+        private static string[] Names(string[] all, Dictionary<int, string> users, Func<int, string> name) =>
+            Enumerable.Range(0, all?.Length ?? 0).Union(users.Keys).Select(name)
+                .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().OrderBy(n => n, StringComparer.CurrentCulture).ToArray();
 
         public string typeToString(byte num)
         {

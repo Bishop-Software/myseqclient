@@ -105,7 +105,8 @@ namespace MySEQ.Tests
         [TestCase("", false)]
         public void Mob_searches_mark_new_spawns(string search, bool expected)
         {
-            eq.mobSearches.Set(1, search, false);
+            Settings.Instance.MobSearches = new System.Collections.Generic.List<MobSearch>();
+            eq.mobSearches.AddText(search);
             Send(1, "a_rat00");
             Assert.That(Mob(1).isLookup, Is.EqualTo(expected));
         }

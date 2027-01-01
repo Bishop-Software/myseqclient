@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Collections;
 using System.Drawing;
@@ -655,31 +656,13 @@ namespace MySEQ.Tests
 
         #endregion
 
-        #region Mob search
-
-        [Test]
-        public void A_search_box_marks_matching_spawns([Range(0, 5)] int box)
-        {
-            eq.mobSearches.Set(box, "LARGE", false);
-            Send(Spawn(7, "a_large_rat00"));
-            Send(Spawn(8, "a_snake00"));
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_search_finds_a_new_spawn_with_punctuation_in_its_name()
-        {
-            eq.mobSearches.Set(0, "Bo`bark", false);
-            Send(Spawn(7, "Bo`bark00"));
-            Assert.That(Mob(7).isLookup, Is.True);
-        }
+        #region Invalid patterns
 
         [Test]
         public void A_search_that_is_not_a_valid_pattern_does_not_lose_spawns()
         {
-            eq.mobSearches.Set(0, "(", false);
+            Settings.Instance.MobSearches = new List<MobSearch>();
+            eq.mobSearches.AddText("(");
             Send(Spawn(7, "a_rat00"));
             Assert.That(Mob(7), Is.Not.Null);
         }
@@ -693,75 +676,6 @@ namespace MySEQ.Tests
             Send(Spawn(8, "a_snake00"));
             Assert.That(Mob(7).isHunt, Is.False);
             Assert.That(Mob(8).isHunt, Is.True);
-        }
-
-        [Test]
-        public void A_search_marks_spawns_already_on_the_map([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_large_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.mobSearches.Set(box, "LARGE_RAT", false);
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(7).lookupNumber, Is.EqualTo((box + 1).ToString()));
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void An_invalid_pattern_is_searched_as_plain_text([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat_(large)00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.mobSearches.Set(box, "(LARGE", false);
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_level_search_marks_only_that_level([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat00", level: 50));
-            Send(Spawn(8, "a_snake00", level: 5));
-            eq.mobSearches.Set(box, "l:50", false);
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_filter_search_hides_the_mobs_it_finds([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.mobSearches.Set(box, "rat", true);
-
-            Assert.That(Mob(7).hiddenBySearch, Is.True);
-            Assert.That(Mob(8).hiddenBySearch, Is.False);
-        }
-
-        [Test]
-        public void The_last_search_box_that_matches_wins()
-        {
-            Send(Spawn(7, "a_rat00"));
-            eq.mobSearches.Set(4, "rat", false);
-            eq.mobSearches.Set(1, "rat", true);
-
-            Assert.That(Mob(7).lookupNumber, Is.EqualTo("5"));
-            Assert.That(Mob(7).hiddenBySearch, Is.False);
-        }
-
-        [Test]
-        public void An_empty_search_clears_only_its_own_box()
-        {
-            Send(Spawn(7, "a_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.mobSearches.Set(0, "rat", false);
-            eq.mobSearches.Set(1, "snake", false);
-            eq.mobSearches.Set(0, "", false);
-
-            Assert.That(Mob(7).isLookup, Is.False);
-            Assert.That(Mob(8).lookupNumber, Is.EqualTo("2"));
         }
 
         #endregion

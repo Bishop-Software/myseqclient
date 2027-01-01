@@ -137,6 +137,32 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void Mob_searches_and_their_panel_are_kept_after_a_restart()
+        {
+            Settings.Instance.MobSearches = new System.Collections.Generic.List<MobSearch>();
+            using (frmMain main = Start())
+            {
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.Unknown), "not shown until it is used");
+                main.Show();
+                main.toolStripLookupBox.Text = "rat";
+                typeof(ToolStripControlHost).GetMethod("OnKeyPress", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(main.toolStripLookupBox, new object[] { new KeyPressEventArgs('\r') });
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.DockRight));
+                Assert.That(Settings.Instance.ShowMobSearches, Is.True);
+                main.SearchPanel.DockState = DockState.DockBottom;
+                main.savePrefs();
+            }
+            Settings.Instance.MobSearches = null;
+
+            using (frmMain main = Start())
+            {
+                Assert.That(Layout(main), Is.EqualTo(DefaultLayout));
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.DockBottom));
+                Assert.That(main.SearchPanel.list.Items.Cast<ListViewItem>().Select(row => row.SubItems[1].Text), Is.EqualTo(new[] { "rat" }));
+            }
+        }
+
+        [Test]
         public void Settings_from_an_older_version_are_used_and_the_old_files_are_kept()
         {
             string[] names = { "prefs.xml", "myseq.xml", "discord.xml" };
