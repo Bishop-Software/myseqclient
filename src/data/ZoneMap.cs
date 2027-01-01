@@ -23,9 +23,6 @@ namespace myseq
         private readonly ArrayList lines = new ArrayList(); // MapLine
         private readonly ArrayList texts = new ArrayList(); // MapText
 
-        // Color names used by .map files
-        public readonly ColorConverter ColorChart = new ColorConverter();
-
         // Max + Min map coordinates - define the bounds of the zone
         public float minx = -1000;
         public float maxx = 1000;
@@ -104,251 +101,6 @@ namespace myseq
                 maxy = 1000;
                 minz = -1000;
                 maxz = 1000;
-            }
-        }
-
-        public bool loadMapInternal(string filename)
-        {
-            // All Parse Routines MUST be passed this culture info so that they work
-            // correctly when used on an operating system configured to use a different culture.
-            IFormatProvider NumFormat = new CultureInfo("en-US");
-            StreamReader tr;
-            string line = "";
-            int numtexts = 0;
-            int numlines = 0;
-            int curLine = 0;
-            if (!File.Exists(filename))
-            {
-                LogLib.WriteLine("File not found loading " + filename + " in loadMap()", LogLevel.Info);
-                return false;
-            }
-            try { tr = new StreamReader(File.OpenRead(filename)); }
-            catch (System.IO.FileNotFoundException)
-            {
-                LogLib.WriteLine("File not found loading " + filename + " in loadMap()", LogLevel.Info);
-                return false;
-            }
-
-            LogLib.WriteLine("Loading Zone Map (non LoY): " + filename, LogLevel.Info);
-
-            string tok = "";
-
-            // First line is file ID info
-            line = tr.ReadLine();
-            curLine++;
-
-            if (line == null)
-                return false;
-            int lineCount = 1;
-
-            if ((longname = getnexttoken(ref line, ',')) == null)
-                return false;
-
-            if ((shortname = getnexttoken(ref line, ',')) == null)
-                return false;
-
-            // Rest of header is optional.
-            try
-            {
-                // ICK....
-                if ((tok = getnexttoken(ref line, ',')) != null)
-                {
-                    minx = int.Parse(tok, NumFormat);
-                    if ((tok = getnexttoken(ref line, ',')) != null)
-                    {
-                        miny = int.Parse(tok, NumFormat);
-                        if ((tok = getnexttoken(ref line, ',')) != null)
-                        {
-                            minz = int.Parse(tok, NumFormat);
-                            if ((tok = getnexttoken(ref line, ',')) != null)
-                            {
-                                maxx = int.Parse(tok, NumFormat);
-                                if ((tok = getnexttoken(ref line, ',')) != null)
-                                {
-                                    maxy = int.Parse(tok, NumFormat);
-                                    if ((tok = getnexttoken(ref line, ',')) != null)
-                                        maxz = int.Parse(tok, NumFormat);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex) { LogLib.WriteLine("Error in loadMap() Reading Map Header: ", ex); }
-
-            // Now the bulk of the file....
-            // Note A and Z are not implemented as they don't ever seem to be used...
-
-            while ((line = tr.ReadLine()) != null)
-            {
-                curLine++;
-
-                LogLib.WriteLine("> " + line, LogLevel.DebugHeavy);
-                try
-                {
-                    if (line != "")
-                    {
-                        if ((tok = getnexttoken(ref line, ',')) == null)
-                        {
-                            LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invalid format and will be ignored.", curLine, filename), LogLevel.Warning);
-                        }
-                        else
-                        {
-                            if (tok == "Z") { } // Ignore the ZEM one
-                            else if (tok == "M")
-                            {
-                                MapLine work = new MapLine();
-                                int numpoints = 0;
-
-                                bool bOK = true;
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.name = tok;
-                                else
-                                    bOK = false;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new Pen(new SolidBrush(ColorChart.StringToColor(tok)));
-                                else
-                                    bOK = false;
-
-                                if ((tok = getnexttoken(ref line, ',')) != null)
-                                    numpoints = int.Parse(tok, NumFormat);
-                                else
-                                    bOK = false;
-
-                                while (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                {
-                                    MapPoint temp = new MapPoint();
-                                    temp.x = (int)float.Parse(tok, NumFormat);
-                                    if ((tok = getnexttoken(ref line, ',')) != null)
-                                    {
-                                        temp.y = (int)float.Parse(tok, NumFormat);
-                                        if ((tok = getnexttoken(ref line, ',')) != null)
-                                        {
-                                            temp.z = (int)float.Parse(tok, NumFormat) / 10;
-                                            work.aPoints.Add(temp);
-                                        }
-                                    }
-                                }
-                                if (numpoints != work.aPoints.Count)
-                                {
-                                    LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invalid point count. Expected - {2}, Actual {3}. Continuing anyway...", curLine, filename, numpoints, work.aPoints.Count), LogLevel.Warning);
-                                }
-                                work.linePoints = ToLinePoints(work.aPoints);
-                                if (bOK && work.aPoints.Count >= 2)
-                                {
-                                    lines.Add(work);
-                                    numlines++;
-                                }
-                            }
-                            else if (tok == "L")
-                            {
-                                MapLine work = new MapLine();
-                                int numpoints = 0;
-                                bool bOK = true;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.name = tok;
-                                else
-                                    bOK = false;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new Pen(new SolidBrush(ColorChart.StringToColor(tok)));
-                                else
-                                    bOK = false;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    numpoints = int.Parse(tok, NumFormat);
-                                else
-                                    bOK = false;
-
-                                if (bOK)
-                                {
-                                    while ((tok = getnexttoken(ref line, ',')) != null)
-                                    {
-                                        MapPoint temp = new MapPoint();
-
-                                        temp.x = (int)float.Parse(tok, NumFormat);
-                                        if ((tok = getnexttoken(ref line, ',')) != null)
-                                        {
-                                            temp.y = (int)float.Parse(tok, NumFormat);
-                                            work.aPoints.Add(temp);
-                                        }
-                                    }
-
-                                    if (numpoints != work.aPoints.Count)
-                                    {
-                                        LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invalid point count. Expected - {2}, Actual {3}. Continuing anyway...", curLine, filename, numpoints, work.aPoints.Count), LogLevel.Warning);
-                                    }
-                                    work.linePoints = ToLinePoints(work.aPoints);
-                                    if (work.aPoints.Count >= 2)
-                                    {
-                                        lines.Add(work);
-                                        numlines++;
-                                    }
-                                }
-                                else
-                                {
-                                    LogLib.WriteLine(string.Format("Warning - Line {0} of map '{1}' has an invlaid format and will be ignored.", curLine, filename), LogLevel.Warning);
-                                }
-                            }
-                            else if (tok == "P")
-                            {
-                                MapText work = new MapText();
-                                bool bOK = true;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.text = tok;
-                                else
-                                    bOK = false;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.color = new SolidBrush(ColorChart.StringToColor(tok));
-                                else
-                                    bOK = false;
-
-                                if (bOK && (tok = getnexttoken(ref line, ',')) != null)
-                                    work.x = int.Parse(tok, NumFormat);
-                                else
-                                    bOK = false;
-
-                                if ((tok = getnexttoken(ref line, ',')) != null)
-                                    work.y = int.Parse(tok, NumFormat);
-                                else
-                                    bOK = false;
-
-                                if (bOK)
-                                {
-                                    // add a z value if it exists
-                                    if ((tok = getnexttoken(ref line, ',')) != null)
-                                        work.z = int.Parse(tok, NumFormat);
-                                    else
-                                        work.z = -99999;
-                                    texts.Add(work);
-                                    numtexts++;
-                                }
-                            }
-                        }
-                    }
-                }
-                catch (Exception ex) { LogLib.WriteLine(string.Format("Error in loadMap() Line: {0} Reading the rest of Map:", curLine), ex); }
-            }
-
-            LogLib.WriteLine(curLine + " lines processed.", LogLevel.Debug);
-            LogLib.WriteLine("Loaded " + lines.Count + " lines", LogLevel.Debug);
-
-            tr.Close();
-
-            if (numtexts > 0 || lineCount > 0)
-            {
-                calcExtents();
-                return true;
-            }
-            else
-            {
-                longname = "";
-                shortname = "";
-                return false;
             }
         }
 
@@ -446,7 +198,7 @@ namespace myseq
 
                                 if (bOK)
                                 {
-                                    work.color = new Pen(new SolidBrush(Color.FromArgb(r, g, b)));
+                                    work.color = Color.FromArgb(r, g, b);
                                     work.aPoints.Add(point1);
                                     work.aPoints.Add(point2);
                                     work.linePoints = new PointF[2];
@@ -496,7 +248,7 @@ namespace myseq
                                 else
                                     bOK = false;
 
-                                work.color = new SolidBrush(Color.FromArgb(r, g, b));
+                                work.color = Color.FromArgb(r, g, b);
 
                                 if ((tok = getnexttoken(ref line, ',')) != null)
                                 {
@@ -550,17 +302,6 @@ namespace myseq
                 return false;
         }
 
-        private static PointF[] ToLinePoints(ArrayList points)
-        {
-            PointF[] result = new PointF[points.Count];
-            for (int i = 0; i < points.Count; i++)
-            {
-                MapPoint p = (MapPoint)points[i];
-                result[i] = new PointF(p.x, p.y);
-            }
-            return result;
-        }
-
         public static string getnexttoken(ref string s, char seperator)
         {
             int c = 0;
@@ -594,8 +335,6 @@ namespace myseq
             if (lines == null)
                 return;
             ArrayList linesToRemove = new ArrayList();
-            Pen thisColor = null;
-            Pen lastColor = null;
             MapLine thisline = null;
             MapLine lastline = null;
             MapPoint thisprev = null;
@@ -617,13 +356,10 @@ namespace myseq
                     thiscount = thisline.aPoints.Count;
                     thispoint = (MapPoint)thisline.aPoints[0];
                     thisnext = (MapPoint)thisline.aPoints[1];
-                    thisColor = thisline.color;
                     lastcount = lastline.aPoints.Count;
                     lastpoint = (MapPoint)lastline.aPoints[lastcount - 1];
                     lastprev = (MapPoint)lastline.aPoints[lastcount - 2];
-                    lastColor = lastline.color;
-
-                    if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisColor.Color == lastColor.Color)
+                    if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisline.color.ToArgb() == lastline.color.ToArgb())
                     {
                         prod = 0f;
                         droppoint = 0;
@@ -668,7 +404,7 @@ namespace myseq
                         thisprev = (MapPoint)thisline.aPoints[thiscount - 2];
                         lastpoint = (MapPoint)lastline.aPoints[0];
                         lastnext = (MapPoint)lastline.aPoints[1];
-                        if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisColor.Color == lastColor.Color)
+                        if (lastpoint.x == thispoint.x && lastpoint.y == thispoint.y && lastpoint.z == thispoint.z && thisline.color.ToArgb() == lastline.color.ToArgb())
                         {
                             prod = CalcDotProduct(thisprev.x, thisprev.y, thisprev.z, thispoint.x, thispoint.y, thispoint.z, lastnext.x, lastnext.y, lastnext.z);
                             if (prod > 0.9999f)
@@ -749,33 +485,20 @@ namespace myseq
             return (float)(lenV3 / (lenV1 + lenV2));
         }
 
-        public void CalculateMapLinePens()
+        /// <summary>Works out the colors to draw with, which must be easy to see on the background.</summary>
+        public void CalculateMapColors()
         {
             if (lines == null)
                 return;
-            Pen darkpen = new Pen(Color.Black);
+
             foreach (MapLine line in lines)
             {
-                if (settings.ForceDistinct)
-                {
-                    line.draw_color = MapColors.GetDistinctColor(darkpen, settings.BackColor);
-                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
-                }
-                else
-                {
-                    line.draw_color = MapColors.GetDistinctColor(new Pen(line.color.Color), settings.BackColor);
-                    line.fade_color = new Pen(Color.FromArgb((int)(settings.FadedLines * 255 / 100), line.draw_color.Color));
-                }
+                line.draw_color = MapColors.GetDistinctColor(settings.ForceDistinct ? Color.Black : line.color, settings.BackColor);
+                line.fade_color = Color.FromArgb(settings.FadedLines * 255 / 100, line.draw_color);
             }
-            SolidBrush distinctbrush = new SolidBrush(Color.Black);
+
             foreach (MapText t in texts)
-            {
-                if (settings.ForceDistinctText)
-                    t.draw_color = MapColors.GetDistinctColor(distinctbrush, settings.BackColor);
-                else
-                    t.draw_color = MapColors.GetDistinctColor(t.color, settings.BackColor);
-                t.draw_pen = new Pen(t.draw_color.Color);
-            }
+                t.draw_color = MapColors.GetDistinctColor(settings.ForceDistinctText ? Color.Black : t.color, settings.BackColor);
         }
 
         /// <summary>Grows the bounds to include a position, ignoring ones that are far outside any zone.</summary>

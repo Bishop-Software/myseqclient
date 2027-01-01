@@ -15,7 +15,7 @@ namespace myseq
         public const char Connect = '\uE768', Disconnect = '\uE71A', ZoomIn = '\uE8A3', ZoomOut = '\uE71F',
             DepthFilter = '\uE81E', Up = '\uE70E', Down = '\uE70D', Undo = '\uE7A7', Email = '\uE715',
             Chat = '\uE8F2', Options = '\uE713', Save = '\uE74E', OpenFolder = '\uE838', Refresh = '\uE72C',
-            Grid = '\uE80A', Search = '\uE721';
+            Grid = '\uE80A', Search = '\uE721', List = '\uE8FD', Download = '\uE896';
 
         private static readonly Lazy<string> font = new Lazy<string>(() =>
         {

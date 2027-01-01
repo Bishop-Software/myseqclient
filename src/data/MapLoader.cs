@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Windows.Forms;
 using Structures;
 
 namespace myseq
@@ -13,6 +12,7 @@ namespace myseq
 
         private string zone;         // the name of the map files, null when nothing was loaded yet
         private string openedFolder; // only set for a map that the user opened
+        private bool toldAboutOldMap;
 
         private readonly Settings settings;
 
@@ -22,6 +22,9 @@ namespace myseq
             this.map = map;
             this.eq = eq;
         }
+
+        /// <summary>A map file could not be loaded. Gives the message for the user.</summary>
+        public event Action<string> LoadFailed;
 
         /// <summary>The map file that new labels are added to, or empty when there is none.</summary>
         public string LabelFile { get; private set; } = "";
@@ -48,8 +51,23 @@ namespace myseq
             openedFolder = Path.GetDirectoryName(filename);
             LabelFile = "";
 
-            LoadFile(filename);
+            if (filename.EndsWith(".map", StringComparison.OrdinalIgnoreCase))
+                TellAboutOldMap(filename, false);
+            else
+                LoadFile(filename);
             return zone;
+        }
+
+        // Older versions also read .map files. One message is enough while zoning, as there may be many such zones.
+        private void TellAboutOldMap(string filename, bool onlyLog)
+        {
+            string msg = String.Format("MySEQ no longer reads .map files, so {0} is not shown. Put a .txt map for the zone in the maps folder instead.", Path.GetFileName(filename));
+            LogLib.WriteLine(msg, LogLevel.Warning);
+            if (onlyLog)
+                return;
+
+            toldAboutOldMap = true;
+            LoadFailed?.Invoke(msg);
         }
 
         /// <summary>Loads the same map again, after the choice of layers changed.</summary>
@@ -81,14 +99,6 @@ namespace myseq
 
                 string path = (openedFolder ?? settings.MapDir) + "\\" + zone;
 
-                // Try it as a SEQ map first
-                if (LoadFile(path + ".map"))
-                {
-                    LabelFile = path + ".map";
-                    return;
-                }
-
-                // If that didn't work, try an SOE map
                 bool found = LoadFile(path + ".txt");
                 if (settings.ShowLayer1)
                     found |= LoadFile(path + "_1.txt");
@@ -105,6 +115,8 @@ namespace myseq
                 {
                     LogLib.WriteLine("No map found for zone: " + zone, LogLevel.Warning);
                     map.loadDummyMap(zone);
+                    if (File.Exists(path + ".map"))
+                        TellAboutOldMap(path + ".map", toldAboutOldMap);
                 }
             }
             catch (Exception ex)
@@ -119,9 +131,6 @@ namespace myseq
         {
             try
             {
-                if (filename.EndsWith(".map"))
-                    return map.loadMap(filename);
-
                 bool layer = filename.EndsWith("_1.txt") || filename.EndsWith("_2.txt") || filename.EndsWith("_3.txt");
                 return filename.EndsWith(".txt") && map.loadLoYMap(filename, !layer);
             }
@@ -129,7 +138,7 @@ namespace myseq
             {
                 string msg = String.Format("Failed to load map {0}: {1}", filename, ex.Message);
                 LogLib.WriteLine(msg);
-                MessageBox.Show(msg);
+                LoadFailed?.Invoke(msg);
                 return false;
             }
         }

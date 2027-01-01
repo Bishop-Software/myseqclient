@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Collections;
 using System.Drawing;
@@ -33,7 +34,6 @@ namespace MySEQ.Tests
         private Filters filters;
         private ListViewPanel spawnList;
         private ListViewPanel groundItemList;
-        private ToolStripTextBox[] searchBoxes;
 
         [SetUp]
         public void SetUp()
@@ -59,14 +59,7 @@ namespace MySEQ.Tests
             SetPrivate(main, "settings", Settings.Instance);
             FieldInfo levelBox = typeof(frmMain).GetField("toolStripLevel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             levelBox.SetValue(main, Activator.CreateInstance(levelBox.FieldType));
-            searchBoxes = Enumerable.Range(0, 6).Select(i => new ToolStripTextBox()).ToArray();
-            main.toolStripLookupBox = searchBoxes[0];
-            main.toolStripLookupBox1 = searchBoxes[1];
-            main.toolStripLookupBox2 = searchBoxes[2];
-            main.toolStripLookupBox3 = searchBoxes[3];
-            main.toolStripLookupBox4 = searchBoxes[4];
-            main.toolStripLookupBox5 = searchBoxes[5];
-            eq.fillConColors(main);
+            eq.fillConColors();
 
             filters = new Filters(Settings.Instance);
             spawnList = new ListViewPanel(0, Settings.Instance);
@@ -79,8 +72,6 @@ namespace MySEQ.Tests
         {
             spawnList.Dispose();
             groundItemList.Dispose();
-            foreach (ToolStripTextBox box in searchBoxes)
-                box.Dispose();
             settings.Dispose();
             folder.Dispose();
         }
@@ -101,7 +92,7 @@ namespace MySEQ.Tests
         }
 
         private void Send(SPAWNINFO si, bool updateHidden = false) =>
-            eq.spawnProcessor.ProcessSpawns(si, main, spawnList, filters, null, new RegexHelper(), updateHidden);
+            eq.spawnProcessor.ProcessSpawns(si, spawnList, filters, new RegexHelper(), updateHidden);
 
         /// <summary>Sends a change to a known mob. Most details are only looked at every tenth time or so.</summary>
         private void SendChange(SPAWNINFO si)
@@ -112,7 +103,9 @@ namespace MySEQ.Tests
 
         private SPAWNINFO Mob(uint id) => (SPAWNINFO)eq.GetMobsReadonly()[id];
 
-        private string Column(uint id, int column) => Mob(id).listitem.SubItems[column].Text;
+        private ListViewItem Row(uint id) => (ListViewItem)Mob(id).row;
+
+        private string Column(uint id, int column) => Row(id).SubItems[column].Text;
 
         private string[] Listed() => spawnList.listView.Items.Cast<ListViewItem>().Select(i => i.SubItems[SpawnId].Text).ToArray();
 
@@ -300,7 +293,7 @@ namespace MySEQ.Tests
             EndOfReply();
 
             Assert.That(Listed(), Is.EqualTo(new[] { "7" }));
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo("a large rat00"));
+            Assert.That(Row(7).Text, Is.EqualTo("a large rat00"));
             Assert.That(Column(7, Level), Is.EqualTo("12"));
             Assert.That(Column(7, Class), Is.EqualTo("Cleric"));
             Assert.That(Column(7, Primary), Is.EqualTo("Fiery Sword"));
@@ -373,7 +366,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, name, level: (byte)level, @class: (byte)@class, race: InvisibleMan));
             Assert.That(Mob(7).isEventController, Is.True);
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.DarkOrchid));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.DarkOrchid));
         }
 
         [Test]
@@ -381,7 +374,7 @@ namespace MySEQ.Tests
         {
             Send(Spawn(7, "a_chest00", @class: 62));
             Assert.That(Mob(7).isLDONObject, Is.True);
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Gray));
         }
 
         [Test]
@@ -427,7 +420,7 @@ namespace MySEQ.Tests
         public void The_row_has_the_con_colour(int level, string colour)
         {
             Send(Spawn(7, "a_rat00", level: (byte)level));
-            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+            Assert.That(Row(7).ForeColor.Name, Is.EqualTo(colour));
         }
 
         [TestCase(50, "Black")]
@@ -436,7 +429,7 @@ namespace MySEQ.Tests
         {
             spawnList.listView.BackColor = Color.White;
             Send(Spawn(7, "a_rat00", level: (byte)level));
-            Assert.That(Mob(7).listitem.ForeColor.Name, Is.EqualTo(colour));
+            Assert.That(Row(7).ForeColor.Name, Is.EqualTo(colour));
         }
 
         #endregion
@@ -508,11 +501,11 @@ namespace MySEQ.Tests
 
             foreach (string other in new[] { "isHunt", "isCaution", "isDanger", "isAlert" })
                 Assert.That(Flag(Mob(7), other), Is.EqualTo(other == flag), other);
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo($" {mark} a large rat00  {mark}"));
-            Assert.That(Mob(7).listitem.Font.Bold, Is.True);
+            Assert.That(Row(7).Text, Is.EqualTo($" {mark} a large rat00  {mark}"));
+            Assert.That(Row(7).Font.Bold, Is.True);
 
             Assert.That(Flag(Mob(8), flag), Is.False);
-            Assert.That(Mob(8).listitem.Text, Is.EqualTo("a snake00"));
+            Assert.That(Row(8).Text, Is.EqualTo("a snake00"));
         }
 
         [Test]
@@ -663,40 +656,13 @@ namespace MySEQ.Tests
 
         #endregion
 
-        #region Mob search
-
-        [Test]
-        public void A_search_box_marks_matching_spawns([Range(0, 5)] int box)
-        {
-            searchBoxes[box].Text = "LARGE";
-            Send(Spawn(7, "a_large_rat00"));
-            Send(Spawn(8, "a_snake00"));
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_search_finds_a_new_spawn_with_punctuation_in_its_name()
-        {
-            searchBoxes[0].Text = "Bo`bark";
-            Send(Spawn(7, "Bo`bark00"));
-            Assert.That(Mob(7).isLookup, Is.True);
-        }
-
-        [Test]
-        public void The_search_box_hint_is_not_a_search()
-        {
-            foreach (ToolStripTextBox box in searchBoxes)
-                box.Text = "Mob Search";
-            Send(Spawn(7, "Mob_Search00"));
-            Assert.That(Mob(7).isLookup, Is.False);
-        }
+        #region Invalid patterns
 
         [Test]
         public void A_search_that_is_not_a_valid_pattern_does_not_lose_spawns()
         {
-            searchBoxes[0].Text = "(";
+            Settings.Instance.MobSearches = new List<MobSearch>();
+            eq.mobSearches.AddText("(");
             Send(Spawn(7, "a_rat00"));
             Assert.That(Mob(7), Is.Not.Null);
         }
@@ -710,75 +676,6 @@ namespace MySEQ.Tests
             Send(Spawn(8, "a_snake00"));
             Assert.That(Mob(7).isHunt, Is.False);
             Assert.That(Mob(8).isHunt, Is.True);
-        }
-
-        [Test]
-        public void A_search_marks_spawns_already_on_the_map([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_large_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":LARGE_RAT");
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(7).lookupNumber, Is.EqualTo((box + 1).ToString()));
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void An_invalid_pattern_is_searched_as_plain_text([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat_(large)00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":(LARGE");
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_level_search_marks_only_that_level([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat00", level: 50));
-            Send(Spawn(8, "a_snake00", level: 5));
-            eq.MarkLookups(box + ":l:50");
-
-            Assert.That(Mob(7).isLookup, Is.True);
-            Assert.That(Mob(8).isLookup, Is.False);
-        }
-
-        [Test]
-        public void A_filter_search_hides_the_mobs_it_finds([Range(0, 5)] int box)
-        {
-            Send(Spawn(7, "a_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups(box + ":rat", filterMob: true);
-
-            Assert.That(Mob(7).hidden, Is.True);
-            Assert.That(Mob(8).hidden, Is.False);
-        }
-
-        [Test]
-        public void The_last_search_box_that_matches_wins()
-        {
-            Send(Spawn(7, "a_rat00"));
-            eq.MarkLookups("4:rat");
-            eq.MarkLookups("1:rat", filterMob: true);
-
-            Assert.That(Mob(7).lookupNumber, Is.EqualTo("5"));
-            Assert.That(Mob(7).hidden, Is.False);
-        }
-
-        [Test]
-        public void An_empty_search_clears_only_its_own_box()
-        {
-            Send(Spawn(7, "a_rat00"));
-            Send(Spawn(8, "a_snake00"));
-            eq.MarkLookups("0:rat");
-            eq.MarkLookups("1:snake");
-            eq.MarkLookups("0:");
-
-            Assert.That(Mob(7).isLookup, Is.False);
-            Assert.That(Mob(8).lookupNumber, Is.EqualTo("2"));
         }
 
         #endregion
@@ -796,7 +693,7 @@ namespace MySEQ.Tests
             Assert.That(Column(7, Race), Is.EqualTo("Barbarian"));
             Assert.That(Column(7, Primary), Is.Empty);
             Assert.That(Column(7, Offhand), Is.EqualTo("Round Shield"));
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Red));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Red));
         }
 
         [Test]
@@ -815,7 +712,7 @@ namespace MySEQ.Tests
             Send(Spawn(7, "a_rat00"));
             SendChange(Spawn(7, "a_fat_rat00"));
             Assert.That(Mob(7).Name, Is.EqualTo("a_fat_rat00"));
-            Assert.That(Mob(7).listitem.Text, Is.EqualTo(" [H] a fat rat00  [H]"));
+            Assert.That(Row(7).Text, Is.EqualTo(" [H] a fat rat00  [H]"));
         }
 
         [TestCase(true)]
@@ -829,8 +726,8 @@ namespace MySEQ.Tests
 
             Assert.That(Mob(7).isCorpse, Is.True);
             Assert.That(Mob(7).isHunt, Is.EqualTo(corpseAlerts));
-            Assert.That(Mob(7).listitem.ForeColor, Is.EqualTo(Color.Gray));
-            Assert.That(Mob(7).listitem.Text, Does.Contain("a rat's corpse00"));
+            Assert.That(Row(7).ForeColor, Is.EqualTo(Color.Gray));
+            Assert.That(Row(7).Text, Does.Contain("a rat's corpse00"));
         }
 
         [Test]
@@ -942,10 +839,10 @@ namespace MySEQ.Tests
             Settings.Instance.SoDCon = Settings.Instance.SoFCon = false;
             Settings.Instance.DefaultCon = true;
             Settings.Instance.LevelOverride = level;
-            eq.fillConColors(main);
+            eq.fillConColors();
 
             // The last level below the player with each color, and the last yellow level
-            int Last(Color color) => Array.FindLastIndex(eq.conColors, b => b.Color == color);
+            int Last(Color color) => Array.FindLastIndex(eq.conColors, c => c == color);
             return Last(Color.Gray) + "/" + Last(Color.Lime) + "/" + Last(Color.Aqua) + "/" + Last(Color.Blue) + "/" + Last(Color.Yellow);
         }
 
@@ -1014,16 +911,6 @@ namespace MySEQ.Tests
             Assert.That(new[] { 10400, 10500, 5 }.Select(eq.itemNumToString), Is.EqualTo(new[] { "My Sword", "Round Shield", "New Item" }));
         }
 
-        [Test]
-        public void Colors_of_the_user_are_added()
-        {
-            folder.Write("RGB.txt", "1 2 3\t\tfirst", "4 5 6\t\tsecond");
-            UserFile("RGB.txt", "300 0 0\t\tbad", "7 8 9\t\tfirst");
-            eq.InitLookups();
-            Assert.That(eq.zoneMap.ColorChart.StringToColor("first").ToArgb(), Is.EqualTo(Color.FromArgb(7, 8, 9).ToArgb()));
-            Assert.That(eq.zoneMap.ColorChart.StringToColor("second").ToArgb(), Is.EqualTo(Color.FromArgb(4, 5, 6).ToArgb()));
-        }
-
         [TestCase(80, "50/64/75/79/82")]
         [TestCase(20, "12/14/15/19/22")]
         public void Con_levels_of_the_user_are_used_first(int level, string expected)
@@ -1037,7 +924,6 @@ namespace MySEQ.Tests
         [TestCase("Classes.txt")]
         [TestCase("GroundItems.ini")]
         [TestCase("Zones.ini")]
-        [TestCase("RGB.txt")]
         public void The_files_that_a_new_version_replaces_say_so(string name) =>
             Assert.That(File.ReadLines(Path.Combine(SourceFolder(), "..", "cfg", name)).First(), Does.Contain(@"%APPDATA%\MySEQ\cfg"));
 

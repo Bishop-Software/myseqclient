@@ -1,5 +1,48 @@
 # Changelog
 
+## 3.3.0
+
+1 January 2027
+
+You can download maps for all zones from within MySEQ, and search for as many mobs as you like from one box. The map also draws faster.
+
+### Before you upgrade
+
+- MySEQ now runs as `client.exe`, not as a copy with a random name ending in `.bin`. If you allowed such a name in your firewall or antivirus, allow `client.exe` instead. The first start deletes the copies that older versions left in the folder.
+- MySEQ no longer reads maps in the old `.map` format, only `.txt` maps. A zone that has only a `.map` file shows no map, so get a `.txt` map for it. If a zone has both, the `.txt` map is now used. Labels that you added to a `.map` file are not shown any more. MySEQ does not delete or change your `.map` files.
+- `RGB.txt` was only used for `.map` files and is no longer included. You can delete it from the `cfg` folders.
+
+### Alerts and filters
+
+- The range circle alert now also sounds while MySEQ is minimized or spawns are turned off on the map.
+- The range circle alert no longer repeats for a mob that stays in range when you are far above or below height 0.
+- With the depth filter on, the range circle alert now uses the Z- setting for mobs below you, as the map does. Before, it used Z+ for them too.
+
+### Mob searches
+
+- One search box on the toolbar and a list of searches replace the six boxes and their Reset and L/F buttons. Type a name in the box and press Enter to add it to the list. There is no limit to how many you add.
+- The list is in the new Mob Searches panel. It opens when you add a search, and you can show or hide it with the button next to the search box or in the View menu. Each search can be turned off, changed, moved or removed there, and shows how many mobs it finds.
+- Mark and Hide replace L and F. Each search that marks mobs has its own ring color. If several searches find a mob, the last one in the list counts.
+- A search can also look for a race, class, type or range of levels, for example clerics of level 50 to 55. In the toolbar box, `L:50` finds one level and `L:50-55` a range.
+- Searches are saved, and stay the same in every zone.
+- Hidden mobs can also be left out of the spawn list, with "Also hide in the spawn list". It is off at first. Alerts still work for hidden mobs.
+- Searches now treat mobs that appear later like those that were already there, and always find pets, mercenaries, mounts and familiars.
+- Searches and the View menu no longer undo each other. Mobs are shown on the map only if both allow it.
+
+### Spawn list filters
+
+- You can filter the spawn list by name too. Part of a name is enough.
+- "Save as search" adds the filter to the mob searches, so those mobs stay marked on the map after you clear the filter or change zones.
+- Moving the mouse over the spawn list no longer interrupts you while you type in the filters.
+
+### Map
+
+- **Download Maps** in the File menu downloads [Good's Maps](https://github.com/RedGuides/goodurden-maps) for all zones. MySEQ offers this once at the start if you have no zone maps. Maps of your own are kept, and labels that you added are put into the new version of the map.
+- If you downloaded the maps this way, MySEQ tells you in the menu when there are newer ones. You can turn this off in the options.
+- The map draws faster when spawn names are on. With many spawns, a frame takes about half as long when zoomed in.
+- The map draws mob trails much faster. This helps most after you have collected them for a while.
+- The map no longer copies two frames to the screen each time it draws.
+
 ## 3.2.0
 
 30 December 2026

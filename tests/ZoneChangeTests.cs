@@ -35,7 +35,6 @@ namespace MySEQ.Tests
             folder.Write("Zones.ini", "[Zones]", "QEYNOS=South Qeynos");
             foreach (string layer in new[] { "", "_1", "_2", "_3" })
                 folder.Write("qeynos" + layer + ".txt", "L 0, 0, 0, 100, 100, 0, 0, 0, 0", "P 1, 2, 3, 0, 0, 0, 3, label" + layer);
-            folder.Write("oldzone.map", "Old Zone,oldzone,100,100", "P,oldlabel,Red,10,20,30");
 
             // The real constructor loads the user's settings, so only run the parts that are needed.
             main = (frmMain)RuntimeHelpers.GetUninitializedObject(typeof(frmMain));
@@ -51,14 +50,14 @@ namespace MySEQ.Tests
             main.GroundItemList = new ListViewPanel(2, Settings.Instance);
             Set("settings", Settings.Instance);
             Set("eq", eq = new EQData(Settings.Instance));
-            Set("comm", new EQCommunications(eq, main));
+            Set("comm", new EQCommunications(eq, main, new WindowThread(main)));
             Set("configIni", ConfigIni);
             var map = new EQMap();
             Set("map", map);
             Call("InitializeComponent");
             main.mapCon.SetComponents(main, main.mapPane, eq, map);
-            main.mapPane.SetComponents(main, eq);
-            map.SetComponents(main.mapCon, main.SpawnList, main.SpawnTimerList, main.GroundItemList, main.mapPane, eq);
+            main.mapPane.SetComponents(main);
+            map.SetComponents(main.SpawnList, main.SpawnTimerList, main.GroundItemList, eq);
             eq.mobsTimers.SetComponents(map);
             Call("CreateMapLoader");
             Call("CreateSettingMenu");
@@ -99,7 +98,6 @@ namespace MySEQ.Tests
 
         [TestCase("qeynos", "South Qeynos")]
         [TestCase("qeynos_instance", "South Qeynos")]
-        [TestCase("oldzone", "oldzone")]
         [TestCase("nomap", "nomap")]
         public void Zoning_shows_the_zone_name(string name, string longName)
         {
@@ -141,14 +139,14 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void An_old_map_file_is_used_before_the_txt_files()
+        public void An_old_map_file_is_ignored()
         {
-            folder.Write("oldzone.txt", "P 1, 2, 3, 0, 0, 0, 3, txtlabel");
+            folder.Write("qeynos.map", "Qeynos,qeynos,100,100", "P,oldlabel,Red,10,20,30");
 
-            Zone("oldzone");
+            Zone("qeynos");
 
-            Assert.That(Labels(), Is.EqualTo(new[] { "oldlabel" }));
-            Assert.That(LabelFile(), Is.EqualTo(folder.Path + @"\oldzone.map"));
+            Assert.That(Labels(), Is.EqualTo(QeynosLabels()));
+            Assert.That(LabelFile(), Is.EqualTo(folder.Path + @"\qeynos_3.txt"));
         }
 
         [TestCase("CLZ")]
@@ -274,16 +272,6 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void Changing_a_layer_keeps_an_old_map_file()
-        {
-            Zone("oldzone");
-
-            Click("mnuShowLayer1");
-
-            Assert.That(Labels(), Is.EqualTo(new[] { "oldlabel" }));
-        }
-
-        [Test]
         public void Changing_a_layer_in_a_zone_without_a_map_keeps_its_spawn_timers()
         {
             Zone("nomap");
@@ -315,7 +303,6 @@ namespace MySEQ.Tests
 
         [TestCase("qeynos.txt", "qeynos", "label")]
         [TestCase("qeynos_2.txt", "qeynos", "label_2")]
-        [TestCase("oldzone.map", "oldzone", "oldlabel")]
         public void An_opened_map_is_reloaded_from_its_own_folder(string file, string name, string label)
         {
             string files = folder.Path;
@@ -326,7 +313,7 @@ namespace MySEQ.Tests
             Assert.That(Labels(), Is.EqualTo(new[] { label }));
 
             Click("mnuShowLayer1");
-            Assert.That(Labels(), Is.EqualTo(name == "oldzone" ? new[] { "oldlabel" } : QeynosLabels()));
+            Assert.That(Labels(), Is.EqualTo(QeynosLabels()));
             Assert.That(LabelFile(), Is.Empty, "it may not be the map of the player's zone");
         }
 
@@ -338,34 +325,30 @@ namespace MySEQ.Tests
             Assert.That(Labels(), Is.Empty);
         }
 
-        [TestCase("qeynos_3.txt", "en-US")]
-        [TestCase("qeynos_3.txt", "de-DE")]
-        [TestCase("oldzone.map", "en-US")]
-        [TestCase("oldzone.map", "de-DE")]
-        public void An_added_label_is_there_after_zoning_back(string file, string language)
+        [TestCase("en-US")]
+        [TestCase("de-DE")]
+        public void An_added_label_is_there_after_zoning_back(string language)
         {
             var before = Thread.CurrentThread.CurrentCulture;
             try
             {
                 Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(language);
-                string path = System.IO.Path.Combine(folder.Path, file);
+                string path = System.IO.Path.Combine(folder.Path, "qeynos_3.txt");
                 string text = System.IO.File.ReadAllText(path).TrimEnd();
                 System.IO.File.WriteAllText(path, text); // some map files do not end with a line break
-                string zone = file.Split('_', '.')[0];
-                Zone(zone);
+                Zone("qeynos");
                 string[] labels = Labels();
 
                 for (int i = 1; i <= 2; i++)
-                    MapLabels.AppendLine(LabelFile(), MapLabels.FileLine(LabelFile(), "The Bank" + i, System.Drawing.Color.Red, 2, 12.5f, -20.25f, 3));
+                    MapLabels.AppendLine(LabelFile(), MapLabels.FileLine("The Bank" + i, System.Drawing.Color.Red, 2, 12.5f, -20.25f, 3));
                 Zone("nomap");
-                Zone(zone);
+                Zone("qeynos");
 
-                string space = file.EndsWith(".map") ? " " : "_";
-                Assert.That(Labels(), Is.EqualTo(labels.Concat(new[] { "The" + space + "Bank1", "The" + space + "Bank2" })));
+                Assert.That(Labels(), Is.EqualTo(labels.Concat(new[] { "The_Bank1", "The_Bank2" })));
                 MapText added = eq.zoneMap.GetTextsReadonly().Cast<MapText>().Last();
-                Assert.That(new[] { added.x, added.z }, Is.EqualTo(new[] { file.EndsWith(".map") ? 13 : 12, 3 }));
+                Assert.That(new[] { added.x, added.z }, Is.EqualTo(new[] { 12, 3 }));
                 Assert.That(added.y, Is.EqualTo(-20));
-                Assert.That(added.color.Color.ToArgb(), Is.EqualTo(System.Drawing.Color.Red.ToArgb()));
+                Assert.That(added.color.ToArgb(), Is.EqualTo(System.Drawing.Color.Red.ToArgb()));
             }
             finally
             {

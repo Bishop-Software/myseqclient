@@ -1,7 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
 using Structures;
 
 namespace myseq
@@ -14,13 +14,16 @@ namespace myseq
 
         private readonly Settings settings;
 
+        /// <summary>True while the map is not zoomed. It then grows to show spawns outside of it.</summary>
+        public Func<bool> ShowsWholeMap = () => false;
+
         public SpawnProcessor(EQData eq, Settings settings)
         {
             this.settings = settings;
             this.eq = eq;
         }
 
-        public void ProcessSpawns(SPAWNINFO si, frmMain f1, ListViewPanel SpawnList, Filters filters, MapPane mapPane, RegexHelper reh, bool update_hidden)
+        public void ProcessSpawns(SPAWNINFO si, IRowList SpawnList, Filters filters, RegexHelper reh, bool update_hidden)
         {
             eq.alerts.CorpseAlerts = settings.CorpseAlerts;
 
@@ -34,14 +37,14 @@ namespace myseq
                 // Converted mob collection to a hashtable so we can do
                 // a fast lookup to see if a mob already exists
                 if (eq.mobs.ContainsKey(si.SpawnID))
-                    UpdateSpawn(si, f1, SpawnList, mapPane, update_hidden);
+                    UpdateSpawn(si, SpawnList, update_hidden);
                 else if (si.Name.Length > 0)
-                    AddSpawn(si, f1, SpawnList, filters, mapPane, reh);
+                    AddSpawn(si, SpawnList, filters, reh);
             }
             catch (Exception ex) { LogLib.WriteLine("Error in ProcessSpawns(): ", ex); }
         }
 
-        private void UpdateSpawn(SPAWNINFO si, frmMain f1, ListViewPanel SpawnList, MapPane mapPane, bool update_hidden)
+        private void UpdateSpawn(SPAWNINFO si, IRowList SpawnList, bool update_hidden)
         {
             bool listReAdd = false;
 
@@ -50,7 +53,7 @@ namespace myseq
             if (update_hidden)
                 mob.refresh = 100;
             // keep a reference to the listview item to speed up lookups.
-            ListViewItem li = mob.listitem;
+            IListRow li = mob.row;
             // some of these should not change often, so only check every 10 times through
             if (mob.refresh > 10)
             {
@@ -122,14 +125,16 @@ namespace myseq
                     }
                     mob.hidden = si.hidden;
                 } // end update_hidden
+                bool searchAgain = mob.Type != si.Type || mob.Name != si.Name || mob.Level != si.Level ||
+                    mob.Class != si.Class || mob.Race != si.Race || mob.OwnerID != si.OwnerID;
                 // Update mob types
                 if (mob.Type != si.Type)
                 {
                     mob.Type = si.Type;
-                    li.SubItems[8].Text = eq.typeToString(si.Type);
+                    li[8] = eq.typeToString(si.Type);
                     if (si.Type == 2 || si.Type == 3)
                     {
-                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
+                        li.SetColor(Color.Gray);
                         mob.isCorpse = true;
                         if (!eq.alerts.CorpseAlerts)
                         {
@@ -141,17 +146,17 @@ namespace myseq
                     }
                     else if ((si.Race == 127) && ((si.Name.IndexOf("_") == 0) || (si.Level < 2) || (si.Class == 62))) // Invisible Man Race
                     {
-                        li.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
+                        li.SetColor(Color.DarkOrchid);
                         si.isEventController = true;
                     }
                     else if (si.Class == 62)
                     {
-                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
+                        li.SetColor(Color.Gray);
                         si.isLDONObject = true;
                     }
                     else
                     {
-                        li.ForeColor = Theme.ListText(eq.conColors[si.Level].Color, SpawnList.listView.BackColor);
+                        li.SetColor(eq.conColors[si.Level]);
                     }
                 }
                 // check if the mob name has changed - eg when a mob dies.
@@ -160,7 +165,7 @@ namespace myseq
                     string newname = EQData.FixMobName(si.Name);
                     string oldname = EQData.FixMobName(mob.Name);
                     // use replace so that we dont loose the alert prefixes.
-                    li.Text = li.Text.Replace(oldname, newname);
+                    li[0] = li[0].Replace(oldname, newname);
                     if (!si.IsPlayer())
                     {
                         if ((si.Type == 2 || si.Type == 3))
@@ -181,53 +186,53 @@ namespace myseq
                 if (mob.Level != si.Level)
                 {
                     mob.Level = si.Level;
-                    li.SubItems[1].Text = si.Level.ToString();
+                    li[1] = si.Level.ToString();
                     // update forecolor
                     if (mob.Type == 2 || mob.Type == 3 || mob.isLDONObject)
                     {
-                        li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
+                        li.SetColor(Color.Gray);
                     }
                     else if (mob.isEventController)
                     {
-                        li.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
+                        li.SetColor(Color.DarkOrchid);
                     }
                     else
                     {
-                        li.ForeColor = Theme.ListText(eq.conColors[mob.Level].Color, SpawnList.listView.BackColor);
+                        li.SetColor(eq.conColors[mob.Level]);
                     }
                 }
                 if (mob.Class != si.Class)
                 {
                     mob.Class = si.Class;
-                    li.SubItems[2].Text = eq.classNumToString(si.Class);
+                    li[2] = eq.classNumToString(si.Class);
                 }
                 if (mob.Primary != si.Primary)
                 {
                     mob.Primary = si.Primary;
                     if (si.Primary > 0)
-                        li.SubItems[3].Text = eq.itemNumToString(si.Primary);
+                        li[3] = eq.itemNumToString(si.Primary);
                     else
-                        li.SubItems[3].Text = "";
+                        li[3] = "";
                 }
                 if (mob.Offhand != si.Offhand)
                 {
                     mob.Offhand = si.Offhand;
                     if (si.Offhand > 0)
-                        li.SubItems[4].Text = eq.itemNumToString(si.Offhand);
+                        li[4] = eq.itemNumToString(si.Offhand);
                     else
-                        li.SubItems[4].Text = "";
+                        li[4] = "";
                 }
                 if (mob.Race != si.Race)
                 {
                     mob.Race = si.Race;
-                    li.SubItems[5].Text = eq.raceNumtoString(si.Race);
+                    li[5] = eq.raceNumtoString(si.Race);
                 }
                 if (mob.OwnerID != si.OwnerID)
                 {
                     mob.OwnerID = si.OwnerID;
                     if (mob.OwnerID == 0)
                     {
-                        li.SubItems[6].Text = "";
+                        li[6] = "";
                         mob.isPet = false;
                     }
                     else if (eq.mobs.ContainsKey(mob.OwnerID))
@@ -236,26 +241,28 @@ namespace myseq
                         if (owner.IsPlayer())
                         {
                             mob.isPet = true;
-                            li.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
+                            li.SetColor(Color.Gray);
                         }
                         else
                         {
                             mob.isPet = false;
                         }
-                        li.SubItems[6].Text = EQData.FixMobName(owner.Name);
+                        li[6] = EQData.FixMobName(owner.Name);
                     }
                     else
                     {
-                        li.SubItems[6].Text = mob.OwnerID.ToString();
+                        li[6] = mob.OwnerID.ToString();
                         mob.isPet = false;
                     }
                 }
                 if (mob.Hide != si.Hide)
                 {
                     mob.Hide = si.Hide;
-                    li.SubItems[9].Text = eq.hideNumToString(si.Hide);
+                    li[9] = eq.hideNumToString(si.Hide);
                 }
-                bool filteredOut = !eq.spawnFilter.Matches(mob);
+                if (searchAgain)
+                    eq.mobSearches.Apply(mob);
+                bool filteredOut = eq.IsLeftOut(mob);
                 if (filteredOut != mob.filteredOut)
                 {
                     mob.filteredOut = filteredOut;
@@ -269,7 +276,7 @@ namespace myseq
                         listReAdd = false;
                         mob.rowHeldBack = true;
                     }
-                    else if (li.ListView != null && !mob.delFromList)
+                    else if (li.InList && !mob.delFromList)
                         mob.rowHeldBack = mob.delFromList = true;
                 }
 
@@ -282,7 +289,7 @@ namespace myseq
                 if (mob.X != si.X)
                 {
                     // ensure that map is big enough to show all spawns.
-                    if (mapPane != null && mapPane.scale.Value == 100M)
+                    if (ShowsWholeMap())
                         CheckMapMinMax(si);
                     mob.X = si.X;
                     if (mob.Y != si.Y)
@@ -303,40 +310,40 @@ namespace myseq
             // Only the selected mob shows every change. The others change with their
             // details above (refresh is then 1), so the list is not redrawn all the time.
             string speed = si.SpeedRun.ToString("g7");
-            if ((eq.selectedID == (int)mob.SpawnID || mob.refresh == 1) && li.SubItems[10].Text != speed)
-                li.SubItems[10].Text = speed;
+            if ((eq.selectedID == (int)mob.SpawnID || mob.refresh == 1) && li[10] != speed)
+                li[10] = speed;
 
             if ((mob.X != si.X) || (mob.Y != si.Y) || (mob.Z != si.Z))
             {
                 // this should be the selected id
                 // ensure that map is big enough to show all spawns.
-                if (mapPane != null && mapPane.scale.Value == 100M)
+                if (ShowsWholeMap())
                     CheckMapMinMax(si);
                 mob.X = si.X;
-                li.SubItems[14].Text = si.Y.ToString("g7");
+                li[14] = si.Y.ToString("g7");
 
                 mob.Y = si.Y;
-                li.SubItems[13].Text = si.X.ToString("g7");
+                li[13] = si.X.ToString("g7");
 
                 mob.Z = si.Z;
-                li.SubItems[15].Text = si.Z.ToString("g7");
+                li[15] = si.Z.ToString("g7");
                 float sd = (float)Math.Sqrt(((si.X - eq.playerinfo.X) * ((si.X - eq.playerinfo.X))) +
                     ((si.Y - eq.playerinfo.Y) * (si.Y - eq.playerinfo.Y)) +
                     ((si.Z - eq.playerinfo.Z) * (si.Z - eq.playerinfo.Z)));
 
                 if (settings.FollowOption == FollowOption.Target)
-                    f1.ReAdjust();
-                li.SubItems[16].Text = sd.ToString("#.000");
+                    eq.OnFollowedSpawnMoved();
+                li[16] = sd.ToString("#.000");
             }
             if (listReAdd) eq.newSpawns.Add(li);
         }
 
-        private void AddSpawn(SPAWNINFO si, frmMain f1, ListViewPanel SpawnList, Filters filters, MapPane mapPane, RegexHelper reh)
+        private void AddSpawn(SPAWNINFO si, IRowList SpawnList, Filters filters, RegexHelper reh)
         {
             // LogLib.WriteLine(String.Format("Spawninfo Name: {0} Type: {1} Class {2} Race {3}",si.Name,si.Type,si.Class,si.Race), LogLevel.Info);
             bool alert = false;
             // ensure that map is big enough to show all spawns.
-            if (mapPane != null && mapPane.scale.Value == 100M)
+            if (ShowsWholeMap())
                 CheckMapMinMax(si);
             // Set mob type info
             if (si.Type == 0)
@@ -459,84 +466,76 @@ namespace myseq
                 if (!si.isLDONObject && !si.isEventController && !si.isFamiliar && !si.isMount && !si.isMerc && si.OwnerID == 0)
                 {
                     alert = eq.alerts.CheckSpawn(si, filters, matchmobname, fullmobname, primaryName, offhandName, ref mobnameWithInfo);
-
-                    si.isLookup = false;
-                    foreach (ToolStripTextBox box in new[] { f1.toolStripLookupBox, f1.toolStripLookupBox1, f1.toolStripLookupBox2,
-                        f1.toolStripLookupBox3, f1.toolStripLookupBox4, f1.toolStripLookupBox5 })
-                    {
-                        if (box.Text.Length > 0 && box.Text != "Mob Search" &&
-                            (Alerts.isSubstring(matchmobname, box.Text) || Alerts.isSubstring(fullmobname, box.Text)))
-                            si.isLookup = true;
-                    }
                 }
+                eq.mobSearches.Apply(si);
 
-                ListViewItem item1 = new ListViewItem(mobnameWithInfo);
-                item1.SubItems.Add(si.Level.ToString());
-                item1.SubItems.Add(eq.classNumToString(si.Class));
+                var columns = new List<string> { mobnameWithInfo };
+                columns.Add(si.Level.ToString());
+                columns.Add(eq.classNumToString(si.Class));
                 if (si.Primary > 0)
-                    item1.SubItems.Add(eq.itemNumToString(si.Primary));
+                    columns.Add(eq.itemNumToString(si.Primary));
                 else
-                    item1.SubItems.Add("");
+                    columns.Add("");
                 if (si.Offhand > 0)
-                    item1.SubItems.Add(eq.itemNumToString(si.Offhand));
+                    columns.Add(eq.itemNumToString(si.Offhand));
                 else
-                    item1.SubItems.Add("");
-                item1.SubItems.Add(eq.raceNumtoString(si.Race));
+                    columns.Add("");
+                columns.Add(eq.raceNumtoString(si.Race));
                 if (si.OwnerID > 0)
                 {
                     if (eq.mobs.ContainsKey(si.OwnerID))
                     {
                         SPAWNINFO owner = (SPAWNINFO)eq.mobs[si.OwnerID];
-                        item1.SubItems.Add(EQData.FixMobName(owner.Name));
+                        columns.Add(EQData.FixMobName(owner.Name));
                     }
                     else
                     {
-                        item1.SubItems.Add(si.OwnerID.ToString());
+                        columns.Add(si.OwnerID.ToString());
                     }
                 }
                 else
                 {
-                    item1.SubItems.Add("");
+                    columns.Add("");
                 }
-                item1.SubItems.Add(si.Lastname);
-                item1.SubItems.Add(eq.typeToString(si.Type));
-                item1.SubItems.Add(eq.hideNumToString(si.Hide));
-                item1.SubItems.Add(si.SpeedRun.ToString("g7"));
-                item1.SubItems.Add(si.SpawnID.ToString());
-                item1.SubItems.Add(DateTime.Now.ToLongTimeString());
-                item1.SubItems.Add(si.X.ToString("#.000"));
-                item1.SubItems.Add(si.Y.ToString("#.000"));
-                item1.SubItems.Add(si.Z.ToString("#.000"));
+                columns.Add(si.Lastname);
+                columns.Add(eq.typeToString(si.Type));
+                columns.Add(eq.hideNumToString(si.Hide));
+                columns.Add(si.SpeedRun.ToString("g7"));
+                columns.Add(si.SpawnID.ToString());
+                columns.Add(DateTime.Now.ToLongTimeString());
+                columns.Add(si.X.ToString("#.000"));
+                columns.Add(si.Y.ToString("#.000"));
+                columns.Add(si.Z.ToString("#.000"));
 
                 float sd = (float)Math.Sqrt((si.X - eq.playerinfo.X) * (si.X - eq.playerinfo.X) +
                     (si.Y - eq.playerinfo.Y) * (si.Y - eq.playerinfo.Y) +
                     (si.Z - eq.playerinfo.Z) * (si.Z - eq.playerinfo.Z));
 
-                item1.SubItems.Add(sd.ToString("#.000"));
-                item1.SubItems.Add(EQData.FixMobName(si.Name));
+                columns.Add(sd.ToString("#.000"));
+                columns.Add(EQData.FixMobName(si.Name));
 
+                Color rowColor;
                 if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
-                    item1.ForeColor = Theme.ListText(Color.Gray, SpawnList.listView.BackColor);
+                    rowColor = Color.Gray;
                 else if (si.isEventController)
-                    item1.ForeColor = Theme.ListText(Color.DarkOrchid, SpawnList.listView.BackColor);
+                    rowColor = Color.DarkOrchid;
                 else
                 {
-                    item1.ForeColor = Theme.ListText(eq.conColors[si.Level].Color, SpawnList.listView.BackColor);
+                    rowColor = eq.conColors[si.Level];
                 }
 
-                if (alert)
-                    item1.Font = new Font(settings.ListFontName, settings.ListFontSize, FontStyle.Bold);
+                IListRow item1 = SpawnList.CreateRow(columns, rowColor, alert);
 
                 //si.lvi = item1;
                 si.gone = 0;
 
                 si.refresh = rnd.Next(0, 10);
-                si.listitem = item1;
+                si.row = item1;
                 try { eq.mobs.Add(si.SpawnID, si); }
                 catch (Exception ex) { LogLib.WriteLine("Error adding " + si.Name + " to mobs hashtable: ", ex); }
 
                 // Add it to the spawn list if it's not supposed to be hidden
-                si.filteredOut = !eq.spawnFilter.Matches(si);
+                si.filteredOut = eq.IsLeftOut(si);
                 si.rowHeldBack = si.filteredOut && !si.hidden;
                 if (!si.hidden && !si.filteredOut) eq.newSpawns.Add(item1);
             }

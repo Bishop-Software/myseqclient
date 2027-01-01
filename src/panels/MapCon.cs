@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 using System.IO;
@@ -33,7 +34,6 @@ using Structures;
 
 namespace myseq {
 
-    public enum FollowOption{None, Player, Target};
 
 
 
@@ -103,7 +103,6 @@ namespace myseq {
 
         private Pen gPen;
 
-        private Pen cPen = new Pen(new SolidBrush(Color.White));
 
         private Pen drawPen;
 
@@ -211,6 +210,7 @@ namespace myseq {
         private Pen blue2Pen = new Pen(new SolidBrush(Color.Blue), 2 * Dpi.Scale);
 
         private Pen whitePen = new Pen(new SolidBrush(Color.White));
+        private readonly Pen spotLinePen = new Pen(Color.White) { DashPattern = new float[] { 8, 4 } };
         private Pen white2Pen = new Pen(new SolidBrush(Color.White),2 * Dpi.Scale);
 
         private Pen greenPen = new Pen(new SolidBrush(Color.Green));
@@ -244,10 +244,6 @@ namespace myseq {
 
         private Pen PCBorder = new Pen(new SolidBrush(Color.Fuchsia));
 
-        private SolidBrush distinctBrush = new SolidBrush(Color.Black);
-
-        private SolidBrush darkBrush = new SolidBrush(Color.Black);
-
         private SolidBrush whiteBrush = new SolidBrush(Color.White);
 
         private SolidBrush purpleBrush = new SolidBrush(Color.Purple);
@@ -278,6 +274,8 @@ namespace myseq {
        
 
         private frmMain f1 = null;          // Caution: this may be null
+
+        private readonly DrawingTools tools = new DrawingTools();
 
         private MapPane mapPane = null;     // Caution: this may be null
 
@@ -361,6 +359,8 @@ namespace myseq {
             this.eq = eq;
 
             map.EnterMap += new EQMap.EnterMapHandler(MapChanged);
+            map.ExitMap += ResetMobInfo;
+            map.MapCleared += SetDistinctPens;
 
             Invalidate();
 
@@ -376,7 +376,8 @@ namespace myseq {
 
                 gfxManager.MaximumBuffer = new Size(this.Width + 1, this.Height + 1);
 
-                bkgBuffer = gfxManager.Allocate(this.CreateGraphics(), new Rectangle(0, 0, this.Width + 1, this.Height + 1));
+                using (Graphics screen = CreateGraphics())
+                    bkgBuffer = gfxManager.Allocate(screen, new Rectangle(0, 0, this.Width + 1, this.Height + 1));
 
                 bkgBuffer.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
 
@@ -402,9 +403,7 @@ namespace myseq {
 
                 return;
 
-            bkgBuffer.Render(e.Graphics);
-
-            base.OnPaint(e);
+            base.OnPaint(e); // MapCon_Paint draws the map
 
             
 
@@ -441,6 +440,12 @@ namespace myseq {
             if( disposing && components != null) 
 
                 components.Dispose();
+
+            if (disposing)
+            {
+                bkgBuffer?.Dispose();
+                bkgBuffer = null;
+            }
 
 
 
@@ -977,10 +982,9 @@ namespace myseq {
                     {
                         eq.SetSelectedID((int)st.SpawnID);
                         SPAWNTIMER spt = eq.FindTimer(1.0f, st.X, st.Y);
-                        if (spt != null && spt.itmSpawnTimerList != null)
+                        if (spt != null && spt.row != null)
                         {
-                            spt.itmSpawnTimerList.Selected = true;
-                            spt.itmSpawnTimerList.EnsureVisible();
+                            spt.row.Show();
                         }
 
                         eq.SpawnX = st.X;
@@ -1652,19 +1656,39 @@ namespace myseq {
 
         
 
+        private Font measuredFont;
+        private float nameHeight; // Font.GetHeight takes too long to ask for each name
+
         private void DrawSpawnNames(Brush dBrush, String tName, float x1, float y1) {
+            try
+            {
+                if (measuredFont != drawFont)
+                {
+                    nameHeight = drawFont.GetHeight();
+                    measuredFont = drawFont;
+                }
+                float x = CalcScreenCoordX(x1), y = CalcScreenCoordY(y1) - SpawnSize - nameHeight;
+                if (!CanSeeName(tName, nameHeight, x, y, Size))
+                    return;
 
-            float xoffset;
-
-            xoffset = bkgBuffer.Graphics.MeasureString(tName, drawFont).Width * 0.5f;
-
-            try { bkgBuffer.Graphics.DrawString(tName, drawFont, dBrush, CalcScreenCoordX(x1) - xoffset, CalcScreenCoordY(y1) - SpawnSize - drawFont.GetHeight()); }
-
+                float xoffset = bkgBuffer.Graphics.MeasureString(tName, drawFont).Width * 0.5f;
+                bkgBuffer.Graphics.DrawString(tName, drawFont, dBrush, x - xoffset, y);
+            }
             catch (Exception ex) {LogLib.WriteLine(String.Format("Error with DrawSpawnNames({0}, {1}, {2}): ", tName, x1, y1 ), ex);}
+        }
 
-        }            
-
-
+        /// <summary>
+        /// False if no part of the name can be in view. Measuring a name takes long too,
+        /// so this takes every character to be as wide as the line is high, which is more than they are.
+        /// </summary>
+        /// <param name="height">The height of a line of text.</param>
+        /// <param name="x">The middle of the name.</param>
+        /// <param name="y">The top of the name.</param>
+        public static bool CanSeeName(string name, float height, float x, float y, Size view)
+        {
+            float halfWidth = height * (name.Length + 1) / 2;
+            return !(x + halfWidth < 0 || x - halfWidth > view.Width || y + 2 * height < 0 || y - height > view.Height);
+        }
 
         private void DrawRectangle(Pen pen, float x1, float y1, float width, float height) {
 
@@ -2395,9 +2419,11 @@ namespace myseq {
 
         private void MapCon_Paint(object sender, System.Windows.Forms.PaintEventArgs pe) {
 
-        
-
-            if (mapPane == null || f1 == null) return;
+            if (mapPane == null || f1 == null)
+            {
+                bkgBuffer.Render(pe.Graphics);
+                return;
+            }
 
 
 
@@ -2413,10 +2439,6 @@ namespace myseq {
                     
 
                     // Setup GDI Drawing        
-
-                    Graphics sg = pe.Graphics;
-
-
 
                     // Clear Map
 
@@ -2538,25 +2560,19 @@ namespace myseq {
 
                     {
 
-                        Pen myPen = new Pen(new SolidBrush(Color.White));
-
-                        myPen.DashStyle = DashStyle.Dash;
-
-                        myPen.DashPattern = new float[] {8, 4};
-
-                        DrawLine(myPen, playerx,  playery, CalcScreenCoordX(selectedX), CalcScreenCoordY(selectedY));
+                        DrawLine(spotLinePen, playerx,  playery, CalcScreenCoordX(selectedX), CalcScreenCoordY(selectedY));
 
                     }
 
                     f1.toolStripFPS.Text = String.Format("FPS: {0}", fpsValue);
-
-                    bkgBuffer.Render(sg);
 
                 }
 
             }
 
             catch (Exception ex) {LogLib.WriteLine("Error in MapCon_Paint(): ", ex);}
+
+            bkgBuffer.Render(pe.Graphics); // also after an error, or the map would be blank
 
         }
 
@@ -2594,8 +2610,6 @@ namespace myseq {
                 if (sp.isCorpse && !eq.IsHiddenOnMap(sp))
 
                 {
-
-                    sp.proxAlert = false;
 
                     // Draw Corpses
 
@@ -2658,8 +2672,6 @@ namespace myseq {
 
             uint playerSpawnID = eq.playerinfo.SpawnID;
 
-            int RangeCircle = settings.RangeCircle;
-
             bool ShowTargetInfo = settings.ShowTargetInfo;
 
             bool NPCDepthFilter = settings.DepthFilter && settings.FilterNPCs;
@@ -2710,112 +2722,7 @@ namespace myseq {
 
                     }
 
-                    sp.proxAlert = false;
-
                 }
-
-                else if (settings.ColorRangeCircle && RangeCircle > 0)
-                {
-
-                    // do checks for proximity alert
-
-                    if ((sp.alertMob) && (sp.Type != 2))
-                    {
-
-                        // if alertmob - use to identify mobs that are ok to do alerts
-
-                        int minlevel = settings.MinAlertLevel;
-
-                        if (minlevel == -1)
-
-                            minlevel = (int)eq.playerinfo.Level + eq.greyRange;
-
-                        if (sp.Level >= minlevel)
-                        {
-
-                            float rRange = settings.RangeCircle;
-
-                            float rsRange = rRange * 1.1f;
-
-                            float maxZ = pZ + rRange;
-
-                            float minZ = pZ - rRange;
-
-                            if (NPCDepthFilter)
-                            {
-
-                                maxZ = pZ + filterpos;
-
-                                minZ = pZ - filterpos;
-
-                            }
-
-                            if (!sp.proxAlert)
-                            {
-
-                                if ((sp.Z > minZ) && (sp.Z < maxZ))
-                                {
-
-                                    float sd = (pX - sp.X) * (pX - sp.X) + (pY - sp.Y) * (pY - sp.Y);
-
-                                    if (sd < (rRange * rRange))
-                                    {
-
-                                        sp.proxAlert = true;
-
-                                        eq.alerts.PlayAlertSound();
-
-                                    }
-
-                                }
-
-                            }
-
-                            else
-                            {
-
-                                if ((sp.Z < (1.2f * minZ)) || (sp.Z > (1.2f * maxZ)))
-                                {
-
-                                    sp.proxAlert = false;
-
-                                }
-
-                                else
-                                {
-
-                                    float sd = (pX - sp.X) * (pX - sp.X) + (pY - sp.Y) * (pY - sp.Y);
-
-                                    if (sd > (1.4 * rRange * rRange))
-                                    {
-
-                                        sp.proxAlert = false;
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                        else
-
-                            sp.proxAlert = false;
-
-                    }
-
-                    else
-
-                        sp.proxAlert = false;
-
-                }
-
-                else
-
-                    sp.proxAlert = false;
-
-
 
                 // Draw All Other Spawns
 
@@ -2881,7 +2788,7 @@ namespace myseq {
                             if (!PCDepthFilter || ((sp.Z > pZ - filterneg) && (sp.Z < pZ + filterpos)))
                             {
                                 sp.filtered = false;
-                                if (eq.conColors[sp.Level] != null)
+                                if (!eq.conColors[sp.Level].IsEmpty)
                                 {
 
                                     if ((DrawOpts & DrawOptions.DirectionLines) != DrawOptions.DrawNone)
@@ -2895,7 +2802,7 @@ namespace myseq {
                                     if ((settings.ShowPVP) && ((Math.Abs(eq.playerinfo.Level - sp.Level) <= settings.PVPLevels) || (settings.PVPLevels == -1)))
                                     {
 
-                                        FillTriangle(eq.conColors[sp.Level], x, y, SelectSizeOffset);
+                                        FillTriangle(tools.Brush(eq.conColors[sp.Level]), x, y, SelectSizeOffset);
 
                                         DrawTriangle(PCBorder, x, y, SelectSizeOffset);
 
@@ -2918,9 +2825,7 @@ namespace myseq {
                                         if (flash)
                                         {
 
-                                            cPen = new Pen(MapColors.GetDistinctColor(Color.White, settings.BackColor));
-
-                                            DrawEllipse(cPen, x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
+                                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(Color.White, settings.BackColor)), x - SelectSizeOffset, y - SelectSizeOffset, SelectSize, SelectSize);
 
                                         }
 
@@ -2929,7 +2834,7 @@ namespace myseq {
                                     else
                                     {
 
-                                        FillRectangle(eq.conColors[sp.Level], x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
+                                        FillRectangle(tools.Brush(eq.conColors[sp.Level]), x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
 
                                         DrawRectangle(PCBorder, x - SpawnPlusSizeOffset + 0.5f, y - SpawnPlusSizeOffset + 0.5f, SpawnPlusSize, SpawnPlusSize);
 
@@ -3006,9 +2911,9 @@ namespace myseq {
                                 {
                                     FillEllipse(grayBrush, x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
                                 }
-                                else if (eq.conColors[sp.Level] != null)
+                                else if (!eq.conColors[sp.Level].IsEmpty)
                                 {
-                                    FillEllipse(eq.conColors[sp.Level], x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
+                                    FillEllipse(tools.Brush(eq.conColors[sp.Level]), x - SpawnSizeOffset, y - SpawnSizeOffset, SpawnSize, SpawnSize);
                                 }
 
 
@@ -3062,7 +2967,7 @@ namespace myseq {
                                 SetLookupValues();
                             }
 
-                            DrawEllipse(whitePen, x - LookupRingOffset, y - LookupRingOffset, LookupRingSize, LookupRingSize);
+                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(sp.lookupColor, settings.BackColor)), x - LookupRingOffset, y - LookupRingOffset, LookupRingSize, LookupRingSize);
 
                             if (settings.ShowLookupText)
                             {
@@ -3166,12 +3071,10 @@ namespace myseq {
             // the goal is to create as few pens as possible at runtime for performance reasons
 
             // Always set up distinct colors.  But will only use map colors if not going with the few.
-            darkPen = MapColors.GetDistinctColor(new Pen(Color.Black), settings.BackColor);
-            lightPen = MapColors.GetDistinctColor(new Pen(Color.FromArgb(32, darkPen.Color)), settings.BackColor);
+            darkPen = new Pen(MapColors.GetDistinctColor(Color.Black, settings.BackColor));
+            lightPen = new Pen(MapColors.GetDistinctColor(Color.FromArgb(32, darkPen.Color), settings.BackColor));
 
             drawPen = darkPen;
-
-            darkBrush = MapColors.GetDistinctColor(distinctBrush, settings.BackColor);
 
         }
 
@@ -3194,7 +3097,7 @@ namespace myseq {
                     // No depth filtering
                     {
                             foreach (MapLine l in eq.zoneMap.GetLinesReadonly())
-                                DrawLines(l.draw_color, l.linePoints);
+                                DrawLines(tools.Pen(l.draw_color), l.linePoints);
                     } 
                     
                     else
@@ -3210,11 +3113,11 @@ namespace myseq {
                             // All the points in this set of lines are good
                             if (l.maxZ < maxZ && l.minZ > minZ)
                             {
-                                DrawLines(l.draw_color, l.linePoints);
+                                DrawLines(tools.Pen(l.draw_color), l.linePoints);
                             }
                             else if (l.maxZ < minZ || l.minZ > maxZ)
                             {
-                                DrawLines(l.fade_color, l.linePoints);
+                                DrawLines(tools.Pen(l.fade_color), l.linePoints);
                             }
                             else
                             {
@@ -3251,14 +3154,14 @@ namespace myseq {
                                     {
                                         if (settings.UseDynamicAlpha)
                                         {
-                                            DrawLine(l.fade_color, lastX, lastY, curX, curY);
+                                            DrawLine(tools.Pen(l.fade_color), lastX, lastY, curX, curY);
                                         }
                                     }
 
                                     else
                                     {
 
-                                        DrawLine(l.draw_color, lastX, lastY, curX, curY);
+                                        DrawLine(tools.Pen(l.draw_color), lastX, lastY, curX, curY);
 
                                     }
 
@@ -3385,18 +3288,18 @@ namespace myseq {
 
                         foreach (MapText t in eq.zoneMap.GetTextsReadonly())
                         {
-                            if (t.z != -99999 && t.z > minZ && t.z < maxZ)
+                            if (t.z > minZ && t.z < maxZ)
                             {
                                 int x_cord = (int)CalcScreenCoordX(t.x);
                                 int y_cord = (int)CalcScreenCoordY(t.y);
                                 if (t.size == 2)
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont, t.draw_color, x_cord, y_cord - t.offset);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                                 else if (t.size == 1)
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont1, t.draw_color, x_cord, y_cord - t.offset);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont1, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                                 else
-                                    bkgBuffer.Graphics.DrawString(t.text, drawFont3, t.draw_color, x_cord, y_cord - t.offset);
-                                DrawIntLine(t.draw_pen, x_cord - 1, y_cord, x_cord + 1, y_cord);
-                                DrawIntLine(t.draw_pen, x_cord, y_cord - 1, x_cord, y_cord + 1);
+                                    bkgBuffer.Graphics.DrawString(t.text, drawFont3, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
+                                DrawIntLine(tools.Pen(t.draw_color), x_cord - 1, y_cord, x_cord + 1, y_cord);
+                                DrawIntLine(tools.Pen(t.draw_color), x_cord, y_cord - 1, x_cord, y_cord + 1);
                             }
                         }
 
@@ -3408,13 +3311,13 @@ namespace myseq {
                             int x_cord = (int)CalcScreenCoordX(t.x);
                             int y_cord = (int)CalcScreenCoordY(t.y);
                             if (t.size == 2)
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont, t.draw_color, x_cord, y_cord - t.offset);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                             else if (t.size == 1)
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont1, t.draw_color, x_cord, y_cord - t.offset);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont1, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
                             else
-                                bkgBuffer.Graphics.DrawString(t.text, drawFont3, t.draw_color, x_cord, y_cord - t.offset);
-                            DrawIntLine(t.draw_pen, x_cord - 1, y_cord, x_cord + 1, y_cord);
-                            DrawIntLine(t.draw_pen, x_cord, y_cord - 1, x_cord, y_cord + 1);
+                                bkgBuffer.Graphics.DrawString(t.text, drawFont3, tools.Brush(t.draw_color), x_cord, y_cord - t.offset);
+                            DrawIntLine(tools.Pen(t.draw_color), x_cord - 1, y_cord, x_cord + 1, y_cord);
+                            DrawIntLine(tools.Pen(t.draw_color), x_cord, y_cord - 1, x_cord, y_cord + 1);
                         }
 
                     }
@@ -3545,13 +3448,13 @@ namespace myseq {
 
                         if (flash)
 
-                            DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                            DrawEllipse(tools.Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                     }
 
                     else
 
-                        DrawEllipse(MapColors.GetDistinctColor(new Pen(settings.RangeCircleColor), settings.BackColor), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
+                        DrawEllipse(tools.Pen(MapColors.GetDistinctColor(settings.RangeCircleColor, settings.BackColor)), playerx - rCircleRadius, playery - rCircleRadius, (rCircleRadius * 2), (rCircleRadius * 2));
 
                 }
 
@@ -3877,22 +3780,25 @@ namespace myseq {
 
         #region DrawSpawnTrails
 
-        public void DrawSpawnTrails() {
+        private readonly List<RectangleF> trailDots = new List<RectangleF>(); // kept, because it can be large
 
-            try 
-
+        public void DrawSpawnTrails()
+        {
+            const float dot = 1.6f;
+            try
             {
-
-                // Draw Mob Trails
-
-                foreach (Point mtp in eq.mobTrails.Points) 
-
-                    FillEllipse(whiteBrush, CalcScreenCoordX(mtp.X)-2, CalcScreenCoordY(mtp.Y)-2, 2,2);
-
+                trailDots.Clear();
+                foreach (Point place in eq.mobTrails.Points)
+                {
+                    float x = CalcScreenCoordX(place.X) - 1.8f, y = CalcScreenCoordY(place.Y) - 1.8f;
+                    if (x > -dot && y > -dot && x < Width && y < Height)
+                        trailDots.Add(new RectangleF(x, y, dot, dot));
+                }
+                // Together, because drawing them one at a time takes about ten times as long
+                if (trailDots.Count > 0)
+                    bkgBuffer.Graphics.FillRectangles(whiteBrush, CollectionsMarshal.AsSpan(trailDots));
             }
-
             catch (Exception ex) {LogLib.WriteLine("Error in DrawSpawnTrails(): ", ex);}
-
         }
 
         #endregion
@@ -3962,6 +3868,13 @@ namespace myseq {
         public float GetYAadjust()
         {
             return y_adjust;
+        }
+
+        private void ResetMobInfo(EQMap map)
+        {
+            lblMobInfo.Text = "Spawn Information Window";
+            lblMobInfo.BackColor = Theme.InfoBackground;
+            lblMobInfo.Visible = true;
         }
 
         private void MapChanged(EQMap map)
@@ -4240,90 +4153,4 @@ namespace myseq {
         }
 
     }
-
-
-
-    #region Map Structures
-
-    public class MapPoint 
-
-    {
-
-        public int x = 0;
-
-        public int y = 0;
-
-        public int z = 0;
-
-    }       
-
-
-
-
-
-    public class MapLine 
-
-    {
-
-        public MapLine() {aPoints = new ArrayList();}
-
-        public int maxZ;
-
-        public int minZ;
-
-        public string name = "";
-
-        public Pen color = null;
-
-        public Pen draw_color = null;
-
-        public Pen fade_color = null;
-
-        public ArrayList aPoints;
-
-        public PointF[] linePoints;
-
-        public MapPoint Point(int index)
-
-        {
-
-            return (MapPoint) aPoints[index];
-
-        }
-
-
-
-    }
-
-
-
-
-
-    public class MapText {
-
-        public string text = "";
-
-        public int offset = 0;
-
-        public SolidBrush color = null;
-
-        public SolidBrush draw_color = null;
-
-        public Pen draw_pen = null;
-
-        public int x = 0;
-
-        public int y = 0;
-
-        public int z = 0;
-
-        public int size = 2;
-
-    }
-
-    #endregion
-
 }
-
-
-

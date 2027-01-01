@@ -70,9 +70,9 @@ namespace MySEQ.Tests
             Application.DoEvents();
 
             main.ProcessMap(new SPAWNINFO { Name = zone });
-            main.gconLevel = 50;
+            eq.SetConLevel(50);
             eq.playerinfo.Level = 50;
-            eq.fillConColors(main);
+            eq.fillConColors();
             AddSpawns();
             Application.DoEvents();
         }
@@ -90,7 +90,7 @@ namespace MySEQ.Tests
                     SpawnID = id, Name = "a_test_spawn" + id, Type = (byte)(id % 10 == 0 ? 2 : 1), Level = (byte)(id % 80 + 1), Class = 1, Race = 1,
                     X = Between(eq.zoneMap.minx, eq.zoneMap.maxx), Y = Between(eq.zoneMap.miny, eq.zoneMap.maxy)
                 };
-                eq.spawnProcessor.ProcessSpawns(si, main, main.SpawnList, filters, null, regex, false);
+                eq.spawnProcessor.ProcessSpawns(si, main.SpawnList, filters, regex, false);
                 if (id <= TimerCount)
                     eq.mobsTimers.mobsTimer2["test" + id] = new SPAWNTIMER(si, DateTime.Now) { zone = eq.zoneMap.shortname };
             }
@@ -151,11 +151,23 @@ namespace MySEQ.Tests
             Report("everything, with names and depth filter", Frame(all));
             s.DepthFilter = false;
 
+            foreach (int zoom in new[] { 400, 1000 })
+            {
+                main.mapPane.scale.Value = zoom;
+                Report($"everything, with names, zoomed to {zoom}%", Frame(all));
+            }
+            main.mapPane.scale.Value = 100;
+
             foreach (int count in new[] { 1000, 10000, 1000000 })
             {
                 AddTrails(count);
                 Report($"+ only trails, {count} collected, {eq.mobTrails.Points.Count} kept", Frame(DrawOptions.SpawnTrails) - empty);
             }
+            main.mapPane.scale.Value = 400;
+            empty = Frame(DrawOptions.DrawNone);
+            Report("+ only trails, with the most points, zoomed to 400%", Frame(DrawOptions.SpawnTrails) - empty);
+            main.mapPane.scale.Value = 100;
+
             long start = Stopwatch.GetTimestamp();
             typeof(MapCon).GetMethod("CollectMobTrails", Any).Invoke(map, null);
             Report("collect trails once, with the most points", Stopwatch.GetElapsedTime(start).TotalMilliseconds);

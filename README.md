@@ -15,9 +15,7 @@ You need 64-bit Windows 10 or 11 with the **.NET 11 Desktop Runtime (x64)**. Win
 5. Choose **File > Options** and enter the server's address and port. The defaults are `127.0.0.1` and `5555`.
 6. Choose **File > Connect**.
 
-`client.exe` starts a copy of itself with a random name ending in `.bin`, then closes. This is normal, and the `.bin` process is the running client. Some antivirus programs may flag it.
-
-The download has only a default map. Put your own zone maps in the `maps` folder, named `<zone>.txt`, with optional layers `<zone>_1.txt`, `<zone>_2.txt` and `<zone>_3.txt`.
+The download has only a default map. **File > Download Maps** gets [Good's Maps](https://github.com/RedGuides/goodurden-maps) for all zones, and later updates them without changing maps of your own or losing labels that you added. You can also put your own zone maps in the `maps` folder, named `<zone>.txt`, with optional layers `<zone>_1.txt`, `<zone>_2.txt` and `<zone>_3.txt`.
 
 When it starts, the client asks GitHub whether there is a newer version. If there is, the main menu shows its version, with a link to the download page. The client does not download or install it, and sends nothing about you or your settings. To turn this off, clear **Look for a new version when MySEQ starts** under **File > Options**.
 
@@ -47,7 +45,6 @@ Do not edit the files in the `cfg` folder next to `client.exe`, because a new ve
 | `GroundItems.ini` | `IT1_ACTORDEF=My sword` |
 | `Races.ini` | `12=Gnome`, with the number of the race |
 | `Classes.ini` | `2=Cleric`, with the number of the class |
-| `RGB.txt` | `255 250 250`, two tabs, then `mycolor`. You can add colors, but not change standard ones such as red |
 | `ConLevels.ini` | See below |
 
 An unknown race is shown with its number, for example "1008: Unknown".
@@ -61,6 +58,21 @@ To use your own con colors, create `ConLevels.ini`. Levels that are not listed g
 ; Levels above you that are yellow
 0=3
 ```
+
+## Mob searches
+
+Type part of a name in the Mob Search box on the toolbar and press Enter. The search is added to the Mob Searches panel, and the mobs it finds get a ring on the map. `L:50` finds a level and `L:50-55` a range of levels.
+
+In the panel:
+
+- Click Add or Edit, or double-click a search, to also choose a race, class, type and ring color.
+- Click Mark or Hide to switch between them. Hide removes the mobs from the map, and with "Also hide in the spawn list" from the list too. Alerts still work for them.
+- Untick a search to turn it off, and press Delete to remove it.
+- Drag a search, or press Alt+Up or Alt+Down, to move it. If several find the same mob, the last one counts.
+
+"Save as search" in the filters above the spawn list adds the current filter as a search.
+
+Searches are saved and are the same in every zone. The button next to the search box and View > Mob Searches show or hide the panel.
 
 ## Build
 

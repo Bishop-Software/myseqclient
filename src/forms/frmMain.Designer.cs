@@ -30,6 +30,7 @@ namespace myseq
             this.mnuSavePrefs = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuOpenMap = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuDownloadMaps = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuSaveMobs = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuConnect = new System.Windows.Forms.ToolStripMenuItem();
@@ -86,6 +87,7 @@ namespace myseq
             this.mnuShowSpawnList = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowSpawnListTimer = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowGroundItemList = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuShowMobSearches = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator7 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuShowListGridLines = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowListSearchBox = new System.Windows.Forms.ToolStripMenuItem();
@@ -250,23 +252,7 @@ namespace myseq
             this.toolStripSeparator19 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripLabel1 = new System.Windows.Forms.ToolStripLabel();
             this.toolStripLookupBox = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripResetLookup = new System.Windows.Forms.ToolStripButton();
-            this.toolStripLookupBox1 = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripResetLookup1 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripLookupBox2 = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripResetLookup2 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripLookupBox3 = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripResetLookup3 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripLookupBox4 = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripResetLookup4 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripLookupBox5 = new System.Windows.Forms.ToolStripTextBox();
-            this.toolStripCheckLookup = new System.Windows.Forms.ToolStripButton();
-            this.toolStripCheckLookup1 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripCheckLookup2 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripCheckLookup3 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripCheckLookup4 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripCheckLookup5 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripResetLookup5 = new System.Windows.Forms.ToolStripButton();
+            this.toolStripMobSearches = new System.Windows.Forms.ToolStripButton();
             this.toolStripOptions = new System.Windows.Forms.ToolStripButton();
             this.dockPanel = new WeifenLuo.WinFormsUI.Docking.DockPanel();
             this.toolStripDiscordAlerts = new System.Windows.Forms.ToolStripButton();
@@ -301,6 +287,7 @@ namespace myseq
             this.mnuSavePrefs,
             this.toolStripSeparator2,
             this.mnuOpenMap,
+            this.mnuDownloadMaps,
             this.mnuSaveMobs,
             this.toolStripSeparator1,
             this.mnuConnect,
@@ -345,6 +332,13 @@ namespace myseq
             this.mnuOpenMap.Size = new System.Drawing.Size(177, 22);
             this.mnuOpenMap.Text = "&Open Map";
             this.mnuOpenMap.Click += new System.EventHandler(this.mnuOpenMap_Click);
+            //
+            // mnuDownloadMaps
+            //
+            this.mnuDownloadMaps.Name = "mnuDownloadMaps";
+            this.mnuDownloadMaps.Size = new System.Drawing.Size(177, 22);
+            this.mnuDownloadMaps.Text = "&Download Maps...";
+            this.mnuDownloadMaps.Click += new System.EventHandler(this.mnuDownloadMaps_Click);
             //
             // mnuSaveMobs
             //
@@ -737,6 +731,7 @@ namespace myseq
             this.mnuShowSpawnList,
             this.mnuShowSpawnListTimer,
             this.mnuShowGroundItemList,
+            this.mnuShowMobSearches,
             this.toolStripSeparator7,
             this.mnuShowListGridLines,
             this.mnuShowListSearchBox,
@@ -812,6 +807,12 @@ namespace myseq
             this.mnuShowGroundItemList.Name = "mnuShowGroundItemList";
             this.mnuShowGroundItemList.Size = new System.Drawing.Size(172, 22);
             this.mnuShowGroundItemList.Text = "Ground &Item List";
+            //
+            // mnuShowMobSearches
+            //
+            this.mnuShowMobSearches.Name = "mnuShowMobSearches";
+            this.mnuShowMobSearches.Size = new System.Drawing.Size(172, 22);
+            this.mnuShowMobSearches.Text = "Mob Searches";
             //
             // toolStripSeparator7
             //
@@ -1878,23 +1879,7 @@ namespace myseq
             this.toolStripSeparator19,
             this.toolStripLabel1,
             this.toolStripLookupBox,
-            this.toolStripCheckLookup,
-            this.toolStripResetLookup,
-            this.toolStripLookupBox1,
-            this.toolStripCheckLookup1,
-            this.toolStripResetLookup1,
-            this.toolStripLookupBox2,
-            this.toolStripCheckLookup2,
-            this.toolStripResetLookup2,
-            this.toolStripLookupBox3,
-            this.toolStripCheckLookup3,
-            this.toolStripResetLookup3,
-            this.toolStripLookupBox4,
-            this.toolStripCheckLookup4,
-            this.toolStripResetLookup4,
-            this.toolStripLookupBox5,
-            this.toolStripCheckLookup5,
-            this.toolStripResetLookup5,
+            this.toolStripMobSearches,
             this.toolStripOptions});
             this.toolBarStrip.Location = new System.Drawing.Point(0, 24);
             this.toolBarStrip.Name = "toolBarStrip";
@@ -2247,181 +2232,21 @@ namespace myseq
             this.toolStripLabel1.Name = "toolStripLabel1";
             this.toolStripLabel1.Size = new System.Drawing.Size(58, 22);
             this.toolStripLabel1.Text = "Find Mob";
-            this.toolStripLabel1.ToolTipText = "Find and temporarily mark mobs on map.";
+            this.toolStripLabel1.ToolTipText = "Mark or hide mobs on the map.";
             //
             // toolStripLookupBox
             //
-            this.toolStripLookupBox.ForeColor = System.Drawing.SystemColors.GrayText;
             this.toolStripLookupBox.Name = "toolStripLookupBox";
             this.toolStripLookupBox.Size = new System.Drawing.Size(100, 25);
-            this.toolStripLookupBox.Text = "Mob Search";
-            this.toolStripLookupBox.ToolTipText = "Type in mob name and press Enter.";
+            this.toolStripLookupBox.ToolTipText = "Type part of a name, or L: and a level such as L:50 or L:50-55, and press Enter to add it to the mob searches.";
             //
-            // toolStripResetLookup
+            // toolStripMobSearches
             //
-            this.toolStripResetLookup.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup.Name = "toolStripResetLookup";
-            this.toolStripResetLookup.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup.Text = "Reset";
-            this.toolStripResetLookup.ToolTipText = "Reset Find Mob Search String";
-            //
-            // toolStripLookupBox1
-            //
-            this.toolStripLookupBox1.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.toolStripLookupBox1.Name = "toolStripLookupBox1";
-            this.toolStripLookupBox1.Size = new System.Drawing.Size(100, 23);
-            this.toolStripLookupBox1.Text = "Mob Search";
-            this.toolStripLookupBox1.ToolTipText = "Type in mob name and press Enter.";
-            //
-            // toolStripResetLookup1
-            //
-            this.toolStripResetLookup1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup1.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup1.Name = "toolStripResetLookup1";
-            this.toolStripResetLookup1.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup1.Text = "Reset";
-            this.toolStripResetLookup1.ToolTipText = "Reset Find Mob Search String";
-            //
-            // toolStripLookupBox2
-            //
-            this.toolStripLookupBox2.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.toolStripLookupBox2.Name = "toolStripLookupBox2";
-            this.toolStripLookupBox2.Size = new System.Drawing.Size(132, 23);
-            this.toolStripLookupBox2.Text = "Mob Search";
-            this.toolStripLookupBox2.ToolTipText = "Type in mob name and press Enter.";
-            //
-            // toolStripResetLookup2
-            //
-            this.toolStripResetLookup2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup2.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup2.Name = "toolStripResetLookup2";
-            this.toolStripResetLookup2.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup2.Text = "Reset";
-            this.toolStripResetLookup2.ToolTipText = "Reset Find Mob Search String";
-            //
-            // toolStripLookupBox3
-            //
-            this.toolStripLookupBox3.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.toolStripLookupBox3.Name = "toolStripLookupBox3";
-            this.toolStripLookupBox3.Size = new System.Drawing.Size(132, 23);
-            this.toolStripLookupBox3.Text = "Mob Search";
-            this.toolStripLookupBox3.ToolTipText = "Type in mob name and press Enter.";
-            //
-            // toolStripResetLookup3
-            //
-            this.toolStripResetLookup3.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup3.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup3.Name = "toolStripResetLookup3";
-            this.toolStripResetLookup3.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup3.Text = "Reset";
-            this.toolStripResetLookup3.ToolTipText = "Reset Find Mob Search String";
-            //
-            // toolStripLookupBox4
-            //
-            this.toolStripLookupBox4.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.toolStripLookupBox4.Name = "toolStripLookupBox4";
-            this.toolStripLookupBox4.Size = new System.Drawing.Size(132, 23);
-            this.toolStripLookupBox4.Text = "Mob Search";
-            this.toolStripLookupBox4.ToolTipText = "Type in mob name and press Enter.";
-            //
-            // toolStripResetLookup4
-            //
-            this.toolStripResetLookup4.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup4.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup4.Name = "toolStripResetLookup4";
-            this.toolStripResetLookup4.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup4.Text = "Reset";
-            this.toolStripResetLookup4.ToolTipText = "Reset Find Mob Search String";
-            //
-            // toolStripLookupBox5
-            //
-            this.toolStripLookupBox5.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.toolStripLookupBox5.Name = "toolStripLookupBox5";
-            this.toolStripLookupBox5.Size = new System.Drawing.Size(132, 23);
-            this.toolStripLookupBox5.Text = "Mob Search";
-            this.toolStripLookupBox5.ToolTipText = "Type in mob name and press Enter.";
-            //
-            // toolStripCheckLookup
-            //
-            this.toolStripCheckLookup.CheckOnClick = true;
-            this.toolStripCheckLookup.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup.Name = "toolStripCheckLookup";
-            this.toolStripCheckLookup.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup.Text = "L";
-            this.toolStripCheckLookup.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup.Checked = true;
-            this.toolStripCheckLookup.BackColor = Color.Gray;
-            //
-            // toolStripCheckLookup1
-            //
-            this.toolStripCheckLookup1.CheckOnClick = true;
-            this.toolStripCheckLookup1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup1.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup1.Name = "toolStripCheckLookup1";
-            this.toolStripCheckLookup1.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup1.Text = "L";
-            this.toolStripCheckLookup1.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup1.Checked = true;
-            this.toolStripCheckLookup1.BackColor = Color.Gray;
-            //
-            // toolStripCheckLookup2
-            //
-            this.toolStripCheckLookup2.CheckOnClick = true;
-            this.toolStripCheckLookup2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup2.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup2.Name = "toolStripCheckLookup2";
-            this.toolStripCheckLookup2.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup2.Text = "L";
-            this.toolStripCheckLookup2.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup2.Checked = true;
-            this.toolStripCheckLookup2.BackColor = Color.Gray;
-            //
-            // toolStripCheckLookup3
-            //
-            this.toolStripCheckLookup3.CheckOnClick = true;
-            this.toolStripCheckLookup3.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup3.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup3.Name = "toolStripCheckLookup3";
-            this.toolStripCheckLookup3.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup3.Text = "L";
-            this.toolStripCheckLookup3.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup3.Checked = true;
-            this.toolStripCheckLookup3.BackColor = Color.Gray;
-            //
-            // toolStripCheckLookup4
-            //
-            this.toolStripCheckLookup4.CheckOnClick = true;
-            this.toolStripCheckLookup4.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup4.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup4.Name = "toolStripCheckLookup4";
-            this.toolStripCheckLookup4.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup4.Text = "L";
-            this.toolStripCheckLookup4.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup4.Checked = true;
-            this.toolStripCheckLookup4.BackColor = Color.Gray;
-            //
-            // toolStripCheckLookup5
-            //
-            this.toolStripCheckLookup5.CheckOnClick = true;
-            this.toolStripCheckLookup5.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
-            this.toolStripCheckLookup5.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripCheckLookup5.Name = "toolStripCheckLookup5";
-            this.toolStripCheckLookup5.Size = new System.Drawing.Size(51, 19);
-            this.toolStripCheckLookup5.Text = "L";
-            this.toolStripCheckLookup5.ToolTipText = "Lookup or Filter";
-            this.toolStripCheckLookup5.Checked = true;
-            this.toolStripCheckLookup5.BackColor = Color.Gray;
-            //
-            // toolStripResetLookup5
-            //
-            this.toolStripResetLookup5.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.toolStripResetLookup5.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripResetLookup5.Name = "toolStripResetLookup5";
-            this.toolStripResetLookup5.Size = new System.Drawing.Size(39, 19);
-            this.toolStripResetLookup5.Text = "Reset";
-            this.toolStripResetLookup5.ToolTipText = "Reset Find Mob Search String";
+            this.toolStripMobSearches.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripMobSearches.Name = "toolStripMobSearches";
+            this.toolStripMobSearches.Size = new System.Drawing.Size(23, 20);
+            this.toolStripMobSearches.Text = "Mob Searches";
+            this.toolStripMobSearches.ToolTipText = "Show or hide the list of mob searches";
             //
             // toolStripOptions
             //
@@ -2517,6 +2342,7 @@ namespace myseq
         private ToolStripMenuItem mnuConnect;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem mnuOpenMap;
+        private ToolStripMenuItem mnuDownloadMaps;
         private ToolStripMenuItem mnuSaveMobs;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem mnuSavePrefs;
@@ -2615,6 +2441,7 @@ namespace myseq
         private ToolStripSeparator mnuSepAddFilter;
         private ToolStripButton toolStripZPosDown;
         private ToolStripButton toolStripDepthFilterButton;
+        private ToolStripButton toolStripMobSearches;
         private ToolStripButton toolStripOptions;
         private ToolStripMenuItem mnuOptions;
         private ToolStripMenuItem mnuDepthFilter2;
@@ -2702,29 +2529,13 @@ namespace myseq
         private ToolStripMenuItem mnuShowFamiliars;
         private ToolStripMenuItem mnuShowPets;
         private ToolStripMenuItem mnuShowLookupText;
+        private ToolStripMenuItem mnuShowMobSearches;
         private ToolStripMenuItem mnuShowLookupNumber;
         private ToolStripMenuItem mnuAlwaysOnTop;
         private ToolStripSeparator toolStripSeparator8;
         private ToolStripSeparator toolStripSeparator9;
         private ToolStripLabel toolStripLabel1;
         public ToolStripTextBox toolStripLookupBox;
-        public ToolStripTextBox toolStripLookupBox1;
-        public ToolStripTextBox toolStripLookupBox2;
-        public ToolStripTextBox toolStripLookupBox3;
-        public ToolStripTextBox toolStripLookupBox4;
-        public ToolStripTextBox toolStripLookupBox5;
-        private ToolStripButton toolStripResetLookup;
-        private ToolStripButton toolStripResetLookup1;
-        private ToolStripButton toolStripResetLookup2;
-        private ToolStripButton toolStripResetLookup3;
-        private ToolStripButton toolStripResetLookup4;
-        private ToolStripButton toolStripResetLookup5;
-        private ToolStripButton toolStripCheckLookup;
-        private ToolStripButton toolStripCheckLookup1;
-        private ToolStripButton toolStripCheckLookup2;
-        private ToolStripButton toolStripCheckLookup3;
-        private ToolStripButton toolStripCheckLookup4;
-        private ToolStripButton toolStripCheckLookup5;
         private ToolStripSeparator toolStripSepAddMapLabel;
         private ToolStripMenuItem toolbarsToolStripMenuItem;
         private ToolStripMenuItem mnuViewMenuBar;

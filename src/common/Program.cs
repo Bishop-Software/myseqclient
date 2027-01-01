@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Structures;
 
@@ -13,13 +13,7 @@ namespace myseq
         [STAThread]
         private static void Main(string[] args)
         {
-            // The client runs as a copy with a random name
-            string program = Environment.ProcessPath;
-            if (!IsCopy(program))
-            {
-                StartCopy(program, args);
-                Environment.Exit(0);
-            }
+            DeleteOldCopies(AppContext.BaseDirectory);
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -32,12 +26,17 @@ namespace myseq
                 if (ServerToConnect(args) is int server)
                     main.ConnectTo(server);
                 // Only here, so that tests that start the form do not go online
-                main.Shown += (sender, e) => _ = main.LookForUpdate(UpdateCheck.LatestRelease);
+                main.Shown += (sender, e) =>
+                {
+                    _ = main.LookForUpdate(UpdateCheck.LatestRelease);
+                    _ = main.LookForNewMaps();
+                    main.OfferMaps();
+                };
                 Application.Run(main);
 
                 // The settings are saved and the server is free again, so the next one can start
                 if (main.RestartArguments != null)
-                    StartCopy(program, main.RestartArguments);
+                    Start(main.RestartArguments);
             }
             catch (Exception e)
             {
@@ -61,9 +60,9 @@ namespace myseq
             return null;
         }
 
-        private static void StartCopy(string program, string[] args)
+        private static void Start(string[] args)
         {
-            var start = new ProcessStartInfo(CreateCopy(AppContext.BaseDirectory, Path.GetFileName(program))) { UseShellExecute = false };
+            var start = new ProcessStartInfo(Environment.ProcessPath) { UseShellExecute = false };
             foreach (string arg in args)
                 start.ArgumentList.Add(arg);
             Process.Start(start);
@@ -71,31 +70,18 @@ namespace myseq
 
         public static Font DefaultFont => new Font("Segoe UI", 9f);
 
-        /// <summary>
-        /// Whether this is the copy. AppDomain.FriendlyName does not tell: it is "client" whatever the file is called.
-        /// </summary>
-        public static bool IsCopy(string program) => program.EndsWith(".bin", StringComparison.Ordinal);
-
-        /// <summary>Copies the program to a randomly named .bin file in the same folder, and deletes older copies.</summary>
-        public static string CreateCopy(string folder, string exeName)
+        /// <summary>Up to version 3.2.0, the client ran as a randomly named .bin copy of itself. This deletes what is left of them.</summary>
+        public static void DeleteOldCopies(string folder)
         {
-            foreach (string oldCopy in Directory.GetFiles(folder, "*.bin"))
+            foreach (string copy in Directory.GetFiles(folder, "*.bin"))
             {
+                if (!Regex.IsMatch(Path.GetFileName(copy), "^[a-zA-Z0-9]{4,15}[.]bin$"))
+                    continue;
                 // A copy that is still running can't be deleted, so leave it.
-                try { File.Delete(oldCopy); }
+                try { File.Delete(copy); }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
-
-            const string letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            Random random = new Random();
-            StringBuilder name = new StringBuilder();
-            for (int length = random.Next(4, 16); length > 0; length--)
-                name.Append(letters[random.Next(letters.Length)]);
-
-            string copy = Path.Combine(folder, name + ".bin");
-            File.Copy(Path.Combine(folder, exeName), copy);
-            return copy;
         }
     }
 }

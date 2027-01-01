@@ -149,7 +149,6 @@ namespace MySEQ.Tests
                 Set("eq", new EQData(Settings.Instance));
                 Set("map", new EQMap());
                 Set("timDelayAlerts", delay);
-                Set("mobSearchBoxes", new MobSearchBox[0]);
 
                 typing.Tick += (s, e) =>
                 {

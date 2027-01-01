@@ -3,7 +3,6 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Drawing;
-using System.Windows.Forms;
 using System.Runtime.InteropServices;
 
 namespace Structures

@@ -28,7 +28,7 @@ namespace myseq
 
 {
 
-    public class ListViewPanel : DockContent
+    public class ListViewPanel : DockContent, IRowList
     {
 
         public bool curDescend = false;
@@ -180,6 +180,12 @@ namespace myseq
             FiltersChanged();
         }
 
+        private void SaveFilter()
+        {
+            eq.mobSearches.AddFilter(eq.spawnFilter);
+            f1.ShowMobSearches();
+        }
+
         private void FiltersChanged()
         {
             eq.ApplySpawnFilter(this);
@@ -195,10 +201,56 @@ namespace myseq
             PlaceControls(); // the status can need another line
         }
 
+        public IListRow CreateRow(IEnumerable<string> columns, Color? color = null, bool bold = false)
+        {
+            var row = new ListRow(listView, columns);
+            if (color != null)
+                row.SetColor(color.Value);
+            if (bold)
+                row.Font = new Font(settings.ListFontName, settings.ListFontSize, FontStyle.Bold);
+            return row;
+        }
+
+        public void AddRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
+        {
+            if (pauseDrawing)
+                listView.BeginUpdate();
+            try { listView.Items.AddRange(rows.Cast<ListViewItem>().ToArray()); }
+            catch (Exception ex) { LogLib.WriteLine("Error adding rows to a list: ", ex); }
+            finally
+            {
+                if (pauseDrawing)
+                    listView.EndUpdate();
+            }
+        }
+
+        public void RemoveRows(IReadOnlyCollection<IListRow> rows, bool pauseDrawing)
+        {
+            if (pauseDrawing)
+                listView.BeginUpdate();
+            try
+            {
+                foreach (ListRow row in rows)
+                    listView.Items.Remove(row);
+            }
+            finally
+            {
+                if (pauseDrawing)
+                    listView.EndUpdate();
+            }
+        }
+
+        public void Clear()
+        {
+            listView.BeginUpdate();
+            listView.Items.Clear();
+            listView.EndUpdate();
+        }
+
         // Selects a row again without moving the focus, for example out of a level box.
         private bool changingRows;
 
-        public void ChangeRows(List<ListViewItem> removed, List<ListViewItem> added)
+        public void ChangeRows(IReadOnlyCollection<IListRow> removed, IReadOnlyCollection<IListRow> added)
         {
             if (removed.Count == 0 && added.Count == 0)
                 return;
@@ -211,9 +263,9 @@ namespace myseq
                     Refill(removed, added);
                 else
                 {
-                    foreach (ListViewItem row in removed)
+                    foreach (ListRow row in removed)
                         listView.Items.Remove(row);
-                    listView.Items.AddRange(added.ToArray());
+                    listView.Items.AddRange(added.Cast<ListViewItem>().ToArray());
                 }
             }
             finally
@@ -226,15 +278,15 @@ namespace myseq
         private const int MostSingleRemovals = 20;
 
         // Removing rows one at a time takes seconds in a busy zone, so put the others back in an empty list.
-        private void Refill(List<ListViewItem> removed, List<ListViewItem> added)
+        private void Refill(IEnumerable<IListRow> removed, IEnumerable<IListRow> added)
         {
-            var gone = new HashSet<ListViewItem>(removed);
+            var gone = new HashSet<ListViewItem>(removed.Cast<ListViewItem>());
             ListViewItem[] kept = listView.Items.Cast<ListViewItem>().Where(row => !gone.Contains(row)).ToArray();
             ListViewItem selected = listView.SelectedItems.Cast<ListViewItem>().FirstOrDefault(row => !gone.Contains(row));
             ListViewItem top = listView.IsHandleCreated ? listView.TopItem : null;
 
             listView.Items.Clear();
-            listView.Items.AddRange(kept.Concat(added).ToArray());
+            listView.Items.AddRange(kept.Concat(added.Cast<ListViewItem>()).ToArray());
             if (selected != null)
                 selected.Selected = true;
             if (top != null && !gone.Contains(top))
@@ -270,7 +322,7 @@ namespace myseq
 
             if (ListType == 0 && eq != null)
             {
-                filterBar = new SpawnFilterBar(eq.spawnFilter, settings, FiltersChanged) { Visible = false };
+                filterBar = new SpawnFilterBar(eq.spawnFilter, settings, FiltersChanged, SaveFilter) { Visible = false };
                 Controls.Add(filterBar);
             }
         }
@@ -683,7 +735,7 @@ namespace myseq
                     f1.alertY = float.Parse(listView.Items[sel[0]].SubItems[5].Text);
                     f1.alertZ = float.Parse(listView.Items[sel[0]].SubItems[6].Text);
                     // search for a better name to use for this spawn point
-                    SPAWNTIMER st = eq.FindListViewTimer(listView.Items[sel[0]]);
+                    SPAWNTIMER st = eq.FindListViewTimer((IListRow)listView.Items[sel[0]]);
                     //SPAWNTIMER st = eq.FindTimer(1.0f, float.Parse(listView.Items[sel[0]].SubItems[4].Text), float.Parse(listView.Items[sel[0]].SubItems[5].Text));
                     if (st != null)
                     {
@@ -830,7 +882,7 @@ namespace myseq
 
         private void listView_MouseEnter(object sender, System.EventArgs e) {
 
-            try  { if (!f1.IsTypingOnToolbar())
+            try  { if (!f1.IsTypingOnToolbar() && filterBar?.IsTyping != true)
                 listView.Focus();}
 
             catch (Exception ex) {LogLib.WriteLine("Error in ListViewPanel.listView_MouseEnter: ", ex);}
@@ -1178,7 +1230,7 @@ namespace myseq
                 if (ListType == 1)
                 {
                     // This returns mobsTimer2
-                    SPAWNTIMER st = eq.FindListViewTimer(listView.Items[sel[0]]);
+                    SPAWNTIMER st = eq.FindListViewTimer((IListRow)listView.Items[sel[0]]);
                     if (st != null)
                     {
                         this.mnuStickyTimer.Checked = st.sticky;
@@ -1191,9 +1243,7 @@ namespace myseq
         private void toolStriConcolor_Click(object sender, EventArgs e)
         {
             //mobname;
-            settings.LevelOverride = moblevel;
-            f1.gconLevel = moblevel;
-            f1.gConBaseName = mobname;
+            eq.SetConLevel(moblevel, mobname);
         }
     }
 

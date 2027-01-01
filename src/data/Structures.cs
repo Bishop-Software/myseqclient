@@ -1,4 +1,5 @@
 using System;
+using myseq;
 
 using System.IO;
 
@@ -8,7 +9,6 @@ using System.Text.RegularExpressions;
 
 using System.Drawing;
 
-using System.Windows.Forms;
 
 using System.Runtime.InteropServices;
 
@@ -179,15 +179,21 @@ namespace Structures
 
         public string lookupNumber = "";
 
+        // The color of its ring
+        public Color lookupColor;
+
+        // The mob searches that find it, or null
+        public System.Collections.Generic.List<myseq.MobSearch> foundBy;
+
+        // The View menu hides it
         public bool hidden = false;
+
+        // A mob search hides it on the map
+        public bool hiddenBySearch = false;
 
         public bool filtered = false;
 
-        public ListViewItem listitem = null;
-
-        public Pen DrawPen = null;
-
-        public Brush DrawBrush = null;
+        public IListRow row = null;
 
         public bool m_isPlayer = false;
 
@@ -201,6 +207,7 @@ namespace Structures
         // Its row would be in the spawn list without the filters
         public bool rowHeldBack = false;
 
+        // It is within the range circle and has alerted
         public bool proxAlert = false;
 
         public bool alertMob = false;
@@ -239,7 +246,7 @@ namespace Structures
 
         public string Desc = "";
 
-        public ListViewItem listitem = null;
+        public IListRow row = null;
 
         public int gone = 0;
 

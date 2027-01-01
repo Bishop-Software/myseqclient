@@ -65,7 +65,7 @@ namespace MySEQ.Tests
                 int messages = way == "Enter" ? PressEnter(main.toolStripLevel) : Raise(main.toolStripLevel, "OnLeave", EventArgs.Empty);
 
                 Assert.That(Settings.Instance.LevelOverride, Is.EqualTo(expected), way);
-                Assert.That(main.gconLevel, Is.EqualTo(expected), way);
+                Assert.That(Eq.ConLevel, Is.EqualTo(expected), way);
                 Assert.That(messages, Is.Zero, way);
             }
         }
@@ -82,7 +82,7 @@ namespace MySEQ.Tests
 
             Assert.That(messages, Is.EqualTo(1));
             Assert.That(Settings.Instance.LevelOverride, Is.EqualTo(20));
-            Assert.That(main.gconLevel, Is.EqualTo(20));
+            Assert.That(Eq.ConLevel, Is.EqualTo(20));
             Assert.That(main.toolStripLevel.Text, Is.EqualTo("20"));
         }
 
@@ -90,11 +90,11 @@ namespace MySEQ.Tests
         public void Leaving_the_box_without_a_change_keeps_following_the_mob()
         {
             SetLevel(20);
-            main.gConBaseName = "a rat";
+            Eq.SetConLevel(20, "a rat");
 
             Raise(main.toolStripLevel, "OnLeave", EventArgs.Empty);
 
-            Assert.That(main.gConBaseName, Is.EqualTo("a rat"));
+            Assert.That(Eq.ConLevelMob, Is.EqualTo("a rat"));
         }
 
         [TestCase("Auto", -1)]
@@ -109,7 +109,7 @@ namespace MySEQ.Tests
             Raise(main.toolStripLevel, "OnDropDownClosed", EventArgs.Empty);
 
             Assert.That(Settings.Instance.LevelOverride, Is.EqualTo(expected));
-            Assert.That(main.gconLevel, Is.EqualTo(expected));
+            Assert.That(Eq.ConLevel, Is.EqualTo(expected));
         }
 
         [TestCase("toolStripLevel")]
@@ -184,9 +184,11 @@ namespace MySEQ.Tests
 
         private object Get(string field) => typeof(frmMain).GetField(field, Any).GetValue(main);
 
+        private EQData Eq => (EQData)Get("eq");
+
         private void SetLevel(int level)
         {
-            Settings.Instance.LevelOverride = main.gconLevel = level;
+            Eq.SetConLevel(level);
             main.toolStripLevel.Text = level.ToString();
         }
 

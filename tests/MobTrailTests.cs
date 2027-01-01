@@ -72,5 +72,43 @@ namespace MySEQ.Tests
             eq.Clear();
             Assert.That(eq.mobTrails.Points, Is.Empty);
         }
+
+        [Test]
+        public void Trails_are_drawn_where_they_are_in_view()
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var eq = new EQData(Settings.Instance);
+            using (var pane = new MapPane(Settings.Instance))
+            using (var picture = new Bitmap(100, 80))
+            using (Graphics graphics = Graphics.FromImage(picture))
+            using (BufferedGraphics buffer = BufferedGraphicsManager.Current.Allocate(graphics, new Rectangle(0, 0, 100, 80)))
+            {
+                MapCon map = pane.mapCon;
+                map.Dock = System.Windows.Forms.DockStyle.None;
+                map.Size = picture.Size;
+                void Set(string field, object value) => typeof(MapCon).GetField(field, any).SetValue(map, value);
+                Set("eq", eq);
+                Set("m_ratio", 1f);
+
+                int Lit(params (float x, float y)[] screen)
+                {
+                    eq.mobTrails.Clear();
+                    foreach ((float x, float y) in screen)
+                        eq.mobTrails.Add(Point.Round(new PointF(map.CalcScreenCoordX(0) - x, map.CalcScreenCoordY(0) - y)));
+                    Set("bkgBuffer", buffer);
+                    buffer.Graphics.Clear(Color.Black);
+                    map.DrawSpawnTrails();
+                    buffer.Render(graphics);
+                    Set("bkgBuffer", null); // the test disposes it
+                    return Enumerable.Range(0, 100 * 80).Count(i => picture.GetPixel(i % 100, i / 100).R > 0);
+                }
+
+                Assert.That(Lit(), Is.Zero);
+                Assert.That(Lit((50, 40)), Is.InRange(1, 4));
+                Assert.That(picture.GetPixel(49, 39).R + picture.GetPixel(48, 38).R, Is.Positive, "just before its place");
+                Assert.That(Lit((50, 40), (20, 20), (100, 80), (1, 1)), Is.InRange(4, 16), "also at the edges");
+                Assert.That(Lit((-5, 40), (106, 40), (50, -5), (50, 86)), Is.Zero);
+            }
+        }
     }
 }

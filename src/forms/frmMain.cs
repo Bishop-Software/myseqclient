@@ -44,7 +44,7 @@ namespace myseq
 
 {
 
-    public partial class frmMain : System.Windows.Forms.Form
+    public partial class frmMain : System.Windows.Forms.Form, IServerEvents
 
     {
 
@@ -69,6 +69,8 @@ namespace myseq
         public myseq.ListViewPanel SpawnTimerList;
 
         public myseq.ListViewPanel GroundItemList;
+
+        public MobSearchPanel SearchPanel;
 
         private EQData eq;
 
@@ -98,15 +100,11 @@ namespace myseq
         private readonly Settings settings;
 
         private WindowLayout layout;
-        public int gLastconLevel = -1;
-        public int gconLevel = -1;
-        public string gConBaseName = "";
 
         private ConnectionState connection;
 
         /// <summary>True while connected to the server.</summary>
         private bool bIsRunning => connection == ConnectionState.Connected;
-        private MobSearchBox[] mobSearchBoxes;
         private CharacterMenu characterMenu;
         private ServerMenu serverMenu;
         private SettingMenu settingMenu;
@@ -127,6 +125,32 @@ namespace myseq
 
             ShowConnection(ConnectionState.Stopped, "");
         }
+
+        #region IServerEvents
+        void IServerEvents.ReplyStarted() => StartNewPackets();
+
+        void IServerEvents.RecordReceived(SPAWNINFO record, bool updateHidden) => ProcessPacket(record, updateHidden);
+
+        void IServerEvents.ReadFinished()
+        {
+            ProcessSpawnList();
+            ProcessGroundItemList();
+        }
+
+        void IServerEvents.ReplyFinished()
+        {
+            checkMobs();
+            eq.CheckRangeAlerts(mapCon.filterpos, mapCon.filterneg);
+            mapCon.Invalidate();
+        }
+
+        void IServerEvents.ConnectionLost(string message)
+        {
+            StopListening();
+            if (message != null)
+                MessageBox.Show(this, message, "Server Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        #endregion
 
         /// <summary>Connects to the chosen server and starts asking it for the zone.</summary>
         private void Connect(bool showError)
@@ -199,15 +223,18 @@ namespace myseq
             Control.CheckForIllegalCrossThreadCalls = false;
 
             eq = new EQData(settings);
+            eq.alerts.Sounds = new AlertSounds();
             eq.cfg.UserFolder = Path.Combine(prefsFolder, "cfg");
 
-            comm = new EQCommunications(eq,this);
+            comm = new EQCommunications(eq, this, new WindowThread(this));
 
             map = new EQMap();
 
             InitializeComponent();
-            CreateMobSearchBoxes();
+            CreateMobSearchBox();
+            eq.spawnProcessor.ShowsWholeMap = () => mapPane.scale.Value == 100M;
             CreateCharacterMenu();
+            ShowPlayerChanges();
             serverMenu = new ServerMenu(settings, Restart, mnuIPAddress1, mnuIPAddress2, mnuIPAddress3, mnuIPAddress4, mnuIPAddress5);
             CreateMapLoader();
             CreateSettingMenu();
@@ -217,6 +244,8 @@ namespace myseq
             layout = new WindowLayout(this, dockPanel, settings);
 
             LogLib.maxLogLevel = LogLevel.DefaultMaxLevel;
+
+            SearchPanel = new MobSearchPanel(eq, settings);
 
             LoadPrefs();
 
@@ -267,7 +296,7 @@ namespace myseq
 
             mapCon.SetComponents(this,mapPane,eq,map);
 
-            mapPane.SetComponents(this,eq);
+            mapPane.SetComponents(this);
 
             SpawnList.SetComponents(eq,mapCon,mapPane,filters,this);
             SpawnList.ShowFilters(settings.ShowSpawnFilters);
@@ -276,7 +305,11 @@ namespace myseq
 
             GroundItemList.SetComponents(eq, mapCon, mapPane, filters, this);
 
-            map.SetComponents(mapCon,SpawnList,SpawnTimerList,GroundItemList,mapPane,eq);
+            map.SetComponents(SpawnList, SpawnTimerList, GroundItemList, eq);
+
+            SearchPanel.DockStateChanged += SearchPanel_DockStateChanged;
+            eq.mobSearches.Changed += MobSearchesChanged;
+            map.MapCleared += SearchPanel.ShowFound;
 
             eq.mobsTimers.SetComponents(map);
 
@@ -286,6 +319,7 @@ namespace myseq
             layout.LoadPanels(
                 Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "positions.xml"),
                 Path.Combine(prefsFolder, "positions.xml"));
+            SearchPanel_DockStateChanged(null, null); // the layout may not have the panel
 
             if (settings.AlwaysOnTop)
             {
@@ -344,6 +378,58 @@ namespace myseq
             link.Click += (sender, e) => WebLink.Open(UpdateCheck.ReleasePage(newer));
             mnuMainMenu.ShowItemToolTips = true;
             mnuMainMenu.Items.Add(link);
+        }
+
+        /// <summary>Downloads the maps. Tests use a server of their own.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public MapPack MapPack { get; set; } = new MapPack();
+
+        /// <summary>Adds an item to the main menu when there are newer maps than those the user downloaded.</summary>
+        public async Task LookForNewMaps()
+        {
+            if (!settings.CheckForNewMaps)
+                return;
+
+            string folder = settings.MapDir;
+            string newer = await Task.Run(() => MapPack.FindNewer(folder));
+            if (newer == null || IsDisposed || folder != settings.MapDir || MapPack.InstalledVersion(folder) == newer)
+                return;
+
+            var link = new ToolStripMenuItem("New maps are available") { Name = "mnuNewMaps", ToolTipText = "Download the latest maps" };
+            link.Click += mnuDownloadMaps_Click;
+            mnuMainMenu.ShowItemToolTips = true;
+            mnuMainMenu.Items.Add(link);
+        }
+
+        /// <summary>Asks once whether to download maps, if there are none.</summary>
+        public void OfferMaps()
+        {
+            if (!settings.OfferMaps || MapPack.HasZoneMaps(settings.MapDir))
+                return;
+
+            if (MessageBox.Show(this, "You have no zone maps yet. Do you want to download Good's Maps for all zones?" + Environment.NewLine + Environment.NewLine +
+                "You can also do this later with File, Download Maps.", "Download maps?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                mnuDownloadMaps_Click(this, EventArgs.Empty);
+            else
+                settings.OfferMaps = false;
+        }
+
+        private void mnuDownloadMaps_Click(object sender, EventArgs e)
+        {
+            using (var window = new MapDownloadWindow(MapPack, settings.MapDir))
+            {
+                window.ShowDialog(this);
+                if (window.Installed)
+                    UseNewMaps(window.Folder);
+            }
+        }
+
+        /// <summary>Shows the map of the zone again, after maps were downloaded to the folder.</summary>
+        public void UseNewMaps(string folder)
+        {
+            settings.MapDir = folder;
+            mnuMainMenu.Items.RemoveByKey("mnuNewMaps");
+            ReloadMap();
         }
 
         /// <summary>The path of a settings file from before 3.0.0. Even older versions kept these next to the program.</summary>
@@ -463,6 +549,7 @@ namespace myseq
             SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
             GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+            SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             LogLib.maxLogLevel = settings.MaxLogLevel;
 
@@ -530,6 +617,7 @@ namespace myseq
             {
                 foreach (ListViewPanel list in new[] { SpawnList, SpawnTimerList, GroundItemList })
                     list.listView.Font = new Font(s.ListFontName, s.ListFontSize, s.ListFontStyle);
+                SearchPanel.list.Font = SpawnList.listView.Font;
             }
             catch (Exception ex) { LogLib.WriteLine("Error setting list font: ", ex); }
 
@@ -613,6 +701,7 @@ namespace myseq
             Icons.Set(mnuConnect, Icons.Connect);
             Icons.Set(toolStripStartStop, Icons.Connect);
             Icons.Set(mnuOpenMap, Icons.OpenFolder);
+            Icons.Set(mnuDownloadMaps, Icons.Download);
             Icons.Set(mnuSavePrefs, Icons.Save);
             Icons.Set(mnuOptions, Icons.Options);
             Icons.Set(mnuReloadAlerts, Icons.Refresh);
@@ -628,6 +717,7 @@ namespace myseq
             Icons.Set(toolStripResetDepthFilter, Icons.Undo);
             Icons.Set(toolStripEmailAlerts, Icons.Email);
             Icons.Set(toolStripDiscordAlerts, Icons.Chat);
+            Icons.Set(toolStripMobSearches, Icons.List);
             Icons.Set(toolStripOptions, Icons.Options);
         }
 
@@ -700,6 +790,8 @@ namespace myseq
             settingMenu.Add(nameof(Settings.ShowMobList), () => ShowPanel(SpawnList, settings.ShowMobList), mnuShowSpawnList);
             settingMenu.Add(nameof(Settings.ShowMobListTimer), () => ShowPanel(SpawnTimerList, settings.ShowMobListTimer), mnuShowSpawnListTimer);
             settingMenu.Add(nameof(Settings.ShowGroundItemList), () => ShowPanel(GroundItemList, settings.ShowGroundItemList), mnuShowGroundItemList);
+            settingMenu.Add(nameof(Settings.ShowMobSearches), () => ShowPanel(SearchPanel, settings.ShowMobSearches), mnuShowMobSearches);
+            toolStripMobSearches.Click += (sender, e) => mnuShowMobSearches.PerformClick();
             settingMenu.Add(nameof(Settings.ShowListGridLines), ShowListGridLines, mnuShowListGridLines);
             settingMenu.Add(nameof(Settings.ShowListSearchBox), ShowListSearchBoxes, mnuShowListSearchBox);
             settingMenu.Add(nameof(Settings.ShowSpawnFilters), () => SpawnList.ShowFilters(settings.ShowSpawnFilters), mnuShowSpawnFilters);
@@ -764,7 +856,7 @@ namespace myseq
             settingMenu.Add(nameof(Settings.AutoConnect), null, mnuAutoConnect);
         }
 
-        private void ShowPanel(ListViewPanel panel, bool show)
+        private void ShowPanel(DockContent panel, bool show)
         {
             if (show)
                 panel.Show(dockPanel);
@@ -807,6 +899,9 @@ namespace myseq
         private void CreateMapLoader()
         {
             maps = new MapLoader(map, eq, settings);
+            // Later, because a message box lets the next packet in while this one is still being handled
+            var thread = new WindowThread(this);
+            maps.LoadFailed += message => thread.Post(() => MessageBox.Show(this, message));
             mapLabels = new MapLabels(eq, maps, settings);
         }
 
@@ -839,7 +934,7 @@ namespace myseq
 
             }
 
-            settings.WindowState = this.WindowState;
+            settings.WindowState = (SavedWindowState)WindowState;
 
             if (mapCon != null)
                 mapCon.ReAdjust();
@@ -853,6 +948,7 @@ namespace myseq
             eq.checkMobs(SpawnList, GroundItemList);
             if (eq.spawnFilter.IsOn)
                 SpawnList.ShowFilterStatus();
+            SearchPanel.ShowFound();
 
         }
 
@@ -901,6 +997,11 @@ namespace myseq
 
             this.mnuShowSpawnListTimer.Checked = SpawnTimerList.Visible;
 
+        }
+
+        private void SearchPanel_DockStateChanged(object sender, System.EventArgs e)
+        {
+            settings.ShowMobSearches = mnuShowMobSearches.Checked = toolStripMobSearches.Checked = SearchPanel.IsShown;
         }
 
         private void GroundItemList_VisibleChanged(object sender, System.EventArgs e)
@@ -1202,7 +1303,7 @@ namespace myseq
 
             openFileDialog.InitialDirectory = settings.MapDir;
 
-            openFileDialog.Filter = "Map Files (*.map;*.txt)|*.map;*.txt|All Files (*.*)|*.*";
+            openFileDialog.Filter = "Map Files (*.txt)|*.txt|All Files (*.*)|*.*";
 
             openFileDialog.FilterIndex = 1;
 
@@ -1298,6 +1399,7 @@ namespace myseq
             SpawnList.listView.BackColor = Theme.ListBackground(settings);
             SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
             GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+            SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             if (settings.TitleBar.ToString().Length > 0)
                 BaseTitle = settings.TitleBar;
@@ -1573,6 +1675,7 @@ namespace myseq
                 SpawnTimerList.listView.BackColor = Theme.ListBackground(settings);
 
                 GroundItemList.listView.BackColor = Theme.ListBackground(settings);
+                SearchPanel.SetBackColor(Theme.ListBackground(settings));
 
             }
 
@@ -1637,6 +1740,20 @@ namespace myseq
                 mapCon.ReAdjust();
         }
 
+        /// <summary>Keeps the title, menu, map and level box up to date with the player.</summary>
+        private void ShowPlayerChanges()
+        {
+            eq.PlayerRenamed += () =>
+            {
+                SetCharSelection(eq.playerinfo.Name);
+                SetTitle();
+            };
+            eq.FollowedSpawnMoved += ReAdjust;
+            eq.ConColorsChanged += () => toolStripLevel.Text = ConLevelText;
+        }
+
+        private string ConLevelText => settings.LevelOverride == -1 ? "Auto" : settings.LevelOverride.ToString();
+
         private void CreateCharacterMenu()
         {
             characterMenu = new CharacterMenu(comm, mnuChar1, mnuChar2, mnuChar3, mnuChar4, mnuChar5, mnuChar6,
@@ -1649,18 +1766,29 @@ namespace myseq
             return toolBarStrip.Items.OfType<ToolStripControlHost>().Any(box => box.Focused);
         }
 
-        private void CreateMobSearchBoxes()
+        private void CreateMobSearchBox()
         {
-            Action focusMap = () => mapCon?.Focus();
-            mobSearchBoxes = new[]
+            new MobSearchBox(toolStripLookupBox, eq, () =>
             {
-                new MobSearchBox(0, toolStripLookupBox, toolStripResetLookup, toolStripCheckLookup, eq, focusMap),
-                new MobSearchBox(1, toolStripLookupBox1, toolStripResetLookup1, toolStripCheckLookup1, eq, focusMap),
-                new MobSearchBox(2, toolStripLookupBox2, toolStripResetLookup2, toolStripCheckLookup2, eq, focusMap),
-                new MobSearchBox(3, toolStripLookupBox3, toolStripResetLookup3, toolStripCheckLookup3, eq, focusMap),
-                new MobSearchBox(4, toolStripLookupBox4, toolStripResetLookup4, toolStripCheckLookup4, eq, focusMap),
-                new MobSearchBox(5, toolStripLookupBox5, toolStripResetLookup5, toolStripCheckLookup5, eq, focusMap)
-            };
+                ShowMobSearches();
+                mapCon?.Focus();
+            });
+        }
+
+        /// <summary>Opens the list after a search was added, because it can only be changed or removed there.</summary>
+        public void ShowMobSearches()
+        {
+            if (SearchPanel?.IsShown == false)
+                SearchPanel.Show(dockPanel);
+        }
+
+        /// <summary>Called after the mob searches changed.</summary>
+        private void MobSearchesChanged()
+        {
+            eq.ApplySpawnFilter(SpawnList);
+            if (eq.spawnFilter.IsOn)
+                SpawnList.ShowFilterStatus();
+            mapCon.Invalidate();
         }
 
         public void reloadAlertFiles()
@@ -1680,14 +1808,11 @@ namespace myseq
             map.ClearMap();
 
             eq.mobsTimers.LoadTimers();
-
-            foreach (MobSearchBox box in mobSearchBoxes)
-                box.SearchAgain();
         }
 
         public void resetMapPens()
         {
-            eq.zoneMap.CalculateMapLinePens();
+            eq.zoneMap.CalculateMapColors();
 
             if (mapCon != null)
 
@@ -1729,7 +1854,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Player:
 
-                    eq.ProcessPlayer(si, this);
+                    eq.ProcessPlayer(si);
 
                     break;
 
@@ -1753,7 +1878,7 @@ namespace myseq
 
                 case SPAWNINFO.PacketType.Spawn:
 
-                    eq.spawnProcessor.ProcessSpawns(si,this,SpawnList,filters,mapPane,reHelper, update_hidden);
+                    eq.spawnProcessor.ProcessSpawns(si, SpawnList, filters, reHelper, update_hidden);
 
                     break;
 
@@ -1920,7 +2045,7 @@ namespace myseq
             settings.DefaultCon = sender == mnuConDefault;
             UpdateConMenu();
 
-            eq.fillConColors(this);
+            eq.fillConColors();
             eq.UpdateMobListColors();
         }
 
@@ -2498,7 +2623,7 @@ namespace myseq
 
         private void toolStripLevel_Leave(object sender, EventArgs e)
         {
-            string current = settings.LevelOverride == -1 ? "Auto" : settings.LevelOverride.ToString();
+            string current = ConLevelText;
             string text = toolStripLevel.Text.Trim();
 
             if (text == current || SetConLevel(text))
@@ -2517,9 +2642,7 @@ namespace myseq
                 && !(int.TryParse(text, out level) && level >= 1 && level <= EQData.MaxLevel))
                 return false;
 
-            gConBaseName = "";
-            gconLevel = level; // the next reply from the server updates the colors
-            settings.LevelOverride = level;
+            eq.SetConLevel(level);
             return true;
         }
 

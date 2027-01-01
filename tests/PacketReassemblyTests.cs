@@ -17,6 +17,7 @@ namespace MySEQ.Tests
     {
         private EQData eq;
         private MapCon mapCon;
+        private ListViewPanel groundItemList;
         private EQCommunications comm;
 
         [SetUp]
@@ -33,13 +34,19 @@ namespace MySEQ.Tests
             Set(main, "eq", eq);
             Set(main, "characterMenu", new CharacterMenu(null));
             Set(main, "mapCon", mapCon);
+            Set(main, "GroundItemList", groundItemList = new ListViewPanel(2, Settings.Instance));
             Set(main, "filters", new Filters(Settings.Instance));
+            Set(main, "SearchPanel", new MobSearchPanel(eq, Settings.Instance));
 
-            comm = new EQCommunications(eq, main);
+            comm = new EQCommunications(eq, main, new WindowThread(main));
         }
 
         [TearDown]
-        public void TearDown() => mapCon.Dispose();
+        public void TearDown()
+        {
+            groundItemList.Dispose();
+            mapCon.Dispose();
+        }
 
         private static void Set(frmMain main, string field, object value) =>
             typeof(frmMain).GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(main, value);
@@ -95,7 +102,7 @@ namespace MySEQ.Tests
                 Receive(reply, Chunks(reply.Length, size));
                 AssertItems(5);
                 Assert.That(comm.RequestPending, Is.False);
-                mapCon.Dispose();
+                TearDown();
             }
         }
 

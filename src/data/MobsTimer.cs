@@ -11,13 +11,11 @@ using System.Drawing;
 
 using System.Collections;
 
+using System.Collections.Generic;
+
 using System.Globalization;
 
-using System.Windows.Forms;
-
 using System.ComponentModel;
-
-using System.Drawing.Drawing2D;
 
 using System.Text.RegularExpressions;
 
@@ -715,107 +713,48 @@ namespace myseq {
 
         
 
-        public ListViewItem GetListItem()
-
+        /// <summary>Updates the row in the timer list. Returns true if it was made now and still has to be added.</summary>
+        public bool UpdateRow(IRowList list)
         {
-
-            bool isInList = true;
-
-        
-
-            if (itmSpawnTimerList == null)
-
+            bool isNew = row == null;
+            if (isNew)
             {
-
-                itmSpawnTimerList = new ListViewItem(EQData.FixMobName(this.LastSpawnName));
-
-                isInList = false;
-
-                listNeedsUpdate = true;               
-
-                
-
-                for (int t=0; t<10; t++)
-
-                {
-
-                    itmSpawnTimerList.SubItems.Add("");
-
-                }
-
+                row = list.CreateRow(new[] { EQData.FixMobName(LastSpawnName), "", "", "", "", "", "", "", "", "", "" });
+                listNeedsUpdate = true;
             }
 
             SpawnTimeRemaining = SecondsUntilSpawn(DateTime.Now);
 
             if (SpawnTimeRemaining < 1 || SpawnTimeRemaining > 120)
-
-                itmSpawnTimerList.ForeColor = Theme.TextOn(itmSpawnTimerList.ListView?.BackColor ?? Color.White);
-
+                row.SetPlainColor();
             else if (SpawnTimeRemaining < 30)
-
-                itmSpawnTimerList.ForeColor = Color.Red;
-
+                row.SetColor(Color.Red);
             else if (SpawnTimeRemaining < 60)
-
-                itmSpawnTimerList.ForeColor = Color.IndianRed;
-
+                row.SetColor(Color.IndianRed);
             else if (SpawnTimeRemaining < 90)
-
-                itmSpawnTimerList.ForeColor = Color.Orange;
-
+                row.SetColor(Color.Orange);
             else
+                row.SetColor(Color.Goldenrod);
 
-                itmSpawnTimerList.ForeColor = Color.Goldenrod;
-
+            string remaining = SpawnTimeRemaining.ToString();
             if (listNeedsUpdate)
             {
-
                 listNeedsUpdate = false;
-
-                itmSpawnTimerList.SubItems[1].Text = this.SpawnTimeRemaining.ToString();
-
-                itmSpawnTimerList.SubItems[2].Text = this.SpawnTimer.ToString();
-
-                itmSpawnTimerList.SubItems[3].Text = this.zone.ToString();
-
-                itmSpawnTimerList.SubItems[4].Text = this.X.ToString("g7");
-
-                itmSpawnTimerList.SubItems[5].Text = this.Y.ToString("g7");
-
-                itmSpawnTimerList.SubItems[6].Text = this.Z.ToString("g7");
-
-                itmSpawnTimerList.SubItems[7].Text = this.SpawnCount.ToString();
-
-                itmSpawnTimerList.SubItems[8].Text = this.SpawnTimeStr;
-
-                itmSpawnTimerList.SubItems[9].Text = this.KillTimeStr;
-
-                itmSpawnTimerList.SubItems[10].Text = this.NextSpawnStr;
-
+                row[1] = remaining;
+                row[2] = SpawnTimer.ToString();
+                row[3] = zone;
+                row[4] = X.ToString("g7");
+                row[5] = Y.ToString("g7");
+                row[6] = Z.ToString("g7");
+                row[7] = SpawnCount.ToString();
+                row[8] = SpawnTimeStr;
+                row[9] = KillTimeStr;
+                row[10] = NextSpawnStr;
             }
-            else
-            {
-                if (this.SpawnTimeRemaining.ToString() != itmSpawnTimerList.SubItems[1].Text.ToString())
-                    itmSpawnTimerList.SubItems[1].Text = this.SpawnTimeRemaining.ToString();
-            }
+            else if (row[1] != remaining)
+                row[1] = remaining;
 
-
-            if (!isInList)
-
-            {
-
-                return itmSpawnTimerList;
-
-            }
-
-            else
-
-            {
-
-                return null; // it already is in the list - don't add it again
-
-            }
-
+            return isNew;
         }
 
         public string ZoneSpawnLoc;
@@ -854,7 +793,7 @@ namespace myseq {
 
         public string LastSpawnName = "";   // Updated on each spawn
 
-        public ListViewItem itmSpawnTimerList = null;
+        public IListRow row = null;
 
         private bool listNeedsUpdate = false;
 
@@ -1256,7 +1195,7 @@ namespace myseq {
 
         // Also misused to save the spawn list occasionally
 
-        public void UpdateList(ListViewPanel SpawnTimerList) {        
+        public void UpdateList(IRowList SpawnTimerList) {        
 
             LogLib.WriteLine("Entering UpdateList()", LogLevel.Trace);
             DateTime now = DateTime.Now;
@@ -1264,33 +1203,13 @@ namespace myseq {
 
             {                
 
-                foreach (SPAWNTIMER st in mobsTimer2.Values) 
+                var added = new List<IListRow>();
+                foreach (SPAWNTIMER st in mobsTimer2.Values)
+                    if (st.UpdateRow(SpawnTimerList))
+                        added.Add(st.row);
 
-                {
-
-                    ListViewItem itmSpawnTimerList = st.GetListItem();
-
-
-                    if (itmSpawnTimerList != null)
-
-                    {
-
-                        st.itmSpawnTimerList = itmSpawnTimerList;
-
-                        try 
-
-                        {
-
-                            SpawnTimerList.listView.Items.Add(itmSpawnTimerList);
-
-                        }
-
-                        catch (Exception ex) {LogLib.WriteLine("Error in ProcessSpawnTimer() List Add: " + itmSpawnTimerList + " - ", ex);}                        
-
-                    }
-
-                }
-
+                if (added.Count > 0)
+                    SpawnTimerList.AddRows(added, false);
             }
 
             catch (Exception ex) {LogLib.WriteLine("Error in ProcessSpawnTimer(): ", ex);}          

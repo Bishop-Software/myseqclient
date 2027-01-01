@@ -36,8 +36,8 @@ namespace MySEQ.Tests
             Settings s = Settings.Instance;
             s.MapDir = s.CfgDir = s.FilterDir = s.LogDir = s.TimerDir = folder.Path;
             s.AutoConnect = s.saveSpawnTimers = s.AlwaysOnTop = false;
-            s.WindowState = FormWindowState.Normal;
-            s.WindowsPosition = FormStartPosition.Manual;
+            s.WindowState = SavedWindowState.Normal;
+            s.WindowsPosition = SavedStartPosition.Manual;
             s.WindowsLocation = OnScreen(30, 40);
             s.WindowsSize = new Size(700, 500);
             s.TitleBar = "Test title";
@@ -137,6 +137,56 @@ namespace MySEQ.Tests
         }
 
         [Test]
+        public void The_toolbar_button_shows_and_hides_the_mob_searches()
+        {
+            Settings.Instance.ShowMobSearches = true; // but the layout does not have the panel
+            using (frmMain main = Start())
+            {
+                object Item(string name) => typeof(frmMain).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(main);
+                var button = (ToolStripButton)Item("toolStripMobSearches");
+                var menu = (ToolStripMenuItem)Item("mnuShowMobSearches");
+                void Check(bool shown) => Assert.That(new[] { main.SearchPanel.IsShown, button.Checked, menu.Checked, Settings.Instance.ShowMobSearches }, Is.All.EqualTo(shown));
+
+                main.Show();
+                Check(false);
+                button.PerformClick();
+                Check(true);
+                button.PerformClick();
+                Check(false);
+                menu.PerformClick();
+                Check(true);
+                main.SearchPanel.Close();
+                Check(false);
+            }
+        }
+
+        [Test]
+        public void Mob_searches_and_their_panel_are_kept_after_a_restart()
+        {
+            Settings.Instance.MobSearches = new System.Collections.Generic.List<MobSearch>();
+            using (frmMain main = Start())
+            {
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.Unknown), "not shown until it is used");
+                main.Show();
+                main.toolStripLookupBox.Text = "rat";
+                typeof(ToolStripControlHost).GetMethod("OnKeyPress", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(main.toolStripLookupBox, new object[] { new KeyPressEventArgs('\r') });
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.DockRight));
+                Assert.That(Settings.Instance.ShowMobSearches, Is.True);
+                main.SearchPanel.DockState = DockState.DockBottom;
+                main.savePrefs();
+            }
+            Settings.Instance.MobSearches = null;
+
+            using (frmMain main = Start())
+            {
+                Assert.That(Layout(main), Is.EqualTo(DefaultLayout));
+                Assert.That(main.SearchPanel.DockState, Is.EqualTo(DockState.DockBottom));
+                Assert.That(main.SearchPanel.list.Items.Cast<ListViewItem>().Select(row => row.SubItems[1].Text), Is.EqualTo(new[] { "rat" }));
+            }
+        }
+
+        [Test]
         public void Settings_from_an_older_version_are_used_and_the_old_files_are_kept()
         {
             string[] names = { "prefs.xml", "myseq.xml", "discord.xml" };
@@ -181,7 +231,7 @@ namespace MySEQ.Tests
         [Test]
         public void A_maximized_window_is_maximized_after_a_restart()
         {
-            Settings.Instance.WindowState = FormWindowState.Maximized;
+            Settings.Instance.WindowState = SavedWindowState.Maximized;
             for (int start = 1; start <= 2; start++)
             {
                 using (frmMain main = Start())
@@ -281,30 +331,17 @@ namespace MySEQ.Tests
         }
 
         [Test]
-        public void Program_runs_as_a_randomly_named_copy()
+        public void Copies_of_older_versions_are_deleted()
         {
-            folder.Write("client.exe", "the program");
-            folder.Write("Old1.bin", "an old copy");
+            folder.Write("aB3x.bin", "an old copy");
             string running = folder.Write("Old2.bin", "a copy that is still running");
-            string first, second;
+            string program = folder.Write("client.exe", "the program");
+            string other = folder.Write("my-notes.bin", "not a name that the client made");
             using (File.OpenRead(running))
-            {
-                first = Program.CreateCopy(folder.Path, "client.exe");
-                Assert.That(Directory.GetFiles(folder.Path, "*.bin"), Is.EquivalentTo(new[] { running, first }));
-                Thread.Sleep(50); // the names depend on the time
-                second = Program.CreateCopy(folder.Path, "client.exe");
-            }
+                Program.DeleteOldCopies(folder.Path);
 
-            Assert.That(Path.GetFileName(first), Does.Match("^[a-zA-Z0-9]{4,15}[.]bin$"));
-            Assert.That(second, Is.Not.EqualTo(first));
-            Assert.That(File.ReadAllText(second), Is.EqualTo(File.ReadAllText(Path.Combine(folder.Path, "client.exe"))));
-            Assert.That(File.Exists(first), Is.False);
+            Assert.That(Directory.GetFiles(folder.Path), Is.EquivalentTo(new[] { running, program, other }));
         }
-
-        [TestCase(@"C:\MySEQ\client.exe", false)]
-        [TestCase(@"C:\MySEQ\aB3x.bin", true)]
-        public void Only_the_copy_runs_without_making_another(string program, bool isCopy) =>
-            Assert.That(Program.IsCopy(program), Is.EqualTo(isCopy));
 
         [Test]
         public void Links_open_in_the_browser() =>

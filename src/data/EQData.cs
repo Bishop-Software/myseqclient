@@ -6,8 +6,6 @@ using System.Data;
 
 using System.Text;
 
-using System.Media;
-
 using System.Drawing;
 
 using System.Threading;
@@ -19,10 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 
 using System.Globalization;
-
-using System.Windows.Forms;
-
-using System.Drawing.Drawing2D;
 
 using System.Text.RegularExpressions;
 
@@ -80,9 +74,9 @@ namespace myseq
 
         // Mobs / UI Lists        
 
-        public ArrayList newSpawns = new ArrayList();
+        public List<IListRow> newSpawns = new List<IListRow>();
 
-        public ArrayList newGroundItems = new ArrayList();
+        public List<IListRow> newGroundItems = new List<IListRow>();
 
         // Items List by ID and Description loaded from file
 
@@ -109,7 +103,7 @@ namespace myseq
 
         // Blech, some UI stuff... but at least it's shareable between several users
 
-        public SolidBrush[] conColors = new SolidBrush[1000];
+        public Color[] conColors = new Color[1000];
 
         public int greenRange = 0;
 
@@ -131,10 +125,6 @@ namespace myseq
 
 
 
-        // The text and hide setting of each mob search box
-        private readonly string[] searches = { "", "", "", "", "", "" };
-        private readonly bool[] hideMatches = new bool[6];
-
         private readonly Settings settings;
 
         public EQData(Settings settings)
@@ -146,90 +136,57 @@ namespace myseq
             mobsTimers = new MobsTimers(settings);
             spawnProcessor = new SpawnProcessor(this, settings);
             spawnFilter = new SpawnFilter(this);
+            mobSearches = new MobSearches(this, settings);
         }
 
         public readonly SpawnFilter spawnFilter;
 
-        public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || (sp.filteredOut && settings.HideFilteredOnMap);
+        public readonly MobSearches mobSearches;
 
-        /// <summary>How many spawns are not in the list only because of the filters.</summary>
+        public bool IsHiddenOnMap(SPAWNINFO sp) => sp.hidden || sp.hiddenBySearch || (sp.filteredOut && settings.HideFilteredOnMap);
+
+        /// <summary>True if the filter or a search keeps it out of the spawn list.</summary>
+        public bool IsLeftOut(SPAWNINFO sp) => !spawnFilter.Matches(sp) || (sp.hiddenBySearch && settings.HideSearchedInList);
+
+        /// <summary>How many spawns are not in the list only because of the filter and the searches.</summary>
         public int HeldBackCount() => mobs.Values.Cast<SPAWNINFO>().Count(sp => sp.rowHeldBack);
 
-        /// <summary>Adds and removes the rows of the spawn list after the filter changed.</summary>
-        public void ApplySpawnFilter(ListViewPanel SpawnList)
+        /// <summary>Adds and removes the rows of the spawn list after the filter or a search changed.</summary>
+        public void ApplySpawnFilter(IRowList SpawnList)
         {
-            var removed = new List<ListViewItem>();
-            var added = new List<ListViewItem>();
+            var removed = new List<IListRow>();
+            var added = new List<IListRow>();
             foreach (SPAWNINFO sp in mobs.Values)
             {
-                bool filteredOut = !spawnFilter.Matches(sp);
-                if (sp.listitem == null || filteredOut == sp.filteredOut)
+                bool filteredOut = IsLeftOut(sp);
+                if (sp.row == null || filteredOut == sp.filteredOut)
                     continue;
 
                 sp.filteredOut = filteredOut;
                 if (filteredOut)
                 {
                     // A row that is not in the list, or is about to go, is hidden for another reason.
-                    if (sp.listitem.ListView != null && !sp.delFromList)
+                    if (sp.row.InList && !sp.delFromList)
                     {
                         sp.rowHeldBack = true;
-                        removed.Add(sp.listitem);
+                        removed.Add(sp.row);
                     }
                 }
                 else if (sp.rowHeldBack)
                 {
                     sp.rowHeldBack = false;
-                    if (sp.listitem.ListView != null)
+                    if (sp.row.InList)
                         sp.delFromList = false; // not removed yet
                     else
                     {
                         // Another spawn may have been selected since it was removed.
-                        sp.listitem.Selected = sp.SpawnID == selectedID;
-                        added.Add(sp.listitem);
+                        sp.row.Select(sp.SpawnID == selectedID);
+                        added.Add(sp.row);
                     }
                 }
             }
             SpawnList.ChangeRows(removed, added);
         }
-
-        public void MarkLookups(string name, bool filterMob = false)
-        {
-            if (name.Length > 2 && name.Substring(2) == "Mob_Search") { name = name.Substring(0, 2); }
-            int box = name[1] == ':' ? name[0] - '0' : -1;
-            if (box >= 0 && box < searches.Length)
-            {
-                searches[box] = name.Substring(2);
-                if (name.Length > 2)
-                    hideMatches[box] = filterMob;
-            }
-
-            foreach (SPAWNINFO sp in mobs.Values)
-            {
-                sp.isLookup = false;
-                sp.lookupNumber = "";
-                // When several boxes match, the last one wins.
-                for (int i = 0; i < searches.Length; i++)
-                {
-                    if (searches[i].Length > 0 && MatchesSearch(sp, searches[i]))
-                    {
-                        sp.isLookup = true;
-                        sp.lookupNumber = (i + 1).ToString();
-                        sp.hidden = hideMatches[i];
-                    }
-                }
-            }
-        }
-
-        // "L:50" finds level 50 mobs, as well as names that contain that text.
-        private static bool MatchesSearch(SPAWNINFO sp, string search)
-        {
-            if (search.Length > 2 && search.Substring(0, 2).ToUpper() == "L:"
-                && int.TryParse(search.Substring(2), out int level) && level != 0 && sp.Level == level)
-                return true;
-            return Alerts.isSubstring(sp.Name, search);
-        }
-
-
 
         // TODO: make sure it is not changed... 
 
@@ -266,10 +223,9 @@ namespace myseq
 
             if ((st != null))
             {
-                if (settings.AutoSelectSpawnList && st.itmSpawnTimerList != null)
+                if (settings.AutoSelectSpawnList && st.row != null)
                 {
-                    st.itmSpawnTimerList.EnsureVisible();
-                    st.itmSpawnTimerList.Selected = true;
+                    st.row.Show();
                 }
                 SPAWNINFO sp = FindMobTimer(st.SpawnLoc);
 
@@ -314,9 +270,7 @@ namespace myseq
                 if (settings.AutoSelectSpawnList)
                 {
 
-                    gi.listitem.EnsureVisible();
-
-                    gi.listitem.Selected = true;
+                    gi.row.Show();
 
                 }
 
@@ -357,9 +311,7 @@ namespace myseq
                 if (settings.AutoSelectSpawnList)
                 {
 
-                    sp.listitem.EnsureVisible();
-
-                    sp.listitem.Selected = true;
+                    sp.row.Show();
 
                 }
 
@@ -567,14 +519,14 @@ namespace myseq
 
         }
 
-        public SPAWNTIMER FindListViewTimer(ListViewItem listItem)
+        public SPAWNTIMER FindListViewTimer(IListRow listItem)
         {
             try
             {
                 // This returns mobsTimer2
                 foreach (SPAWNTIMER st in mobsTimers.GetRespawned().Values)
                 {
-                    if (st.itmSpawnTimerList == listItem)
+                    if (st.row == listItem)
                         return st;
                 }
                 return null;
@@ -723,8 +675,6 @@ namespace myseq
                 LogLib.WriteLine("GroundItems.ini file not found", LogLevel.Warning);
             foreach (string file in itemFiles)
                 ReadItemList(file);
-
-            zoneMap.ColorChart.Initialise(cfg.Find("RGB.txt"));
 
         }
 
@@ -904,7 +854,11 @@ namespace myseq
 
         }
 
-        public void checkMobs(ListViewPanel SpawnList, ListViewPanel GroundItemList)
+        /// <summary>Plays the alert sound for mobs that have come within the range circle.</summary>
+        public void CheckRangeAlerts(int depthAbove, int depthBelow) =>
+            alerts.CheckRange(mobs.Values, playerinfo, selectedID, greyRange, depthAbove, depthBelow);
+
+        public void checkMobs(IRowList SpawnList, IRowList GroundItemList)
         {
 
             ArrayList deletedItems = new ArrayList();
@@ -927,23 +881,14 @@ namespace myseq
             // Remove any that have been marked for deletion
             if (deletedItems.Count > 0)
             {
-                if (zoning || deletedItems.Count > 5)
-                    GroundItemList.listView.BeginUpdate();
-
+                var rows = new List<IListRow>();
                 foreach (GroundItem gi in deletedItems)
                 {
-
-                    GroundItemList.listView.Items.Remove(gi.listitem);
-
-                    gi.listitem = null;
-
+                    rows.Add(gi.row);
+                    gi.row = null;
                     items.Remove(gi);
-
                 }
-
-                if (zoning || deletedItems.Count > 5)
-
-                    GroundItemList.listView.EndUpdate();
+                GroundItemList.RemoveRows(rows, zoning || rows.Count > 5);
 
             }
 
@@ -977,29 +922,17 @@ namespace myseq
 
             if (deletedItems.Count > 0 || delListItems.Count > 0)
             {
-                if (zoning || deletedItems.Count > 5 || delListItems.Count > 5)
-                    SpawnList.listView.BeginUpdate();
-
+                var rows = new List<IListRow>();
                 foreach (SPAWNINFO sp in deletedItems)
                 {
-
-                    SpawnList.listView.Items.Remove(sp.listitem);
-
-                    sp.listitem = null;
-
+                    rows.Add(sp.row);
+                    sp.row = null;
                     mobs.Remove(sp.SpawnID);
-
                 }
-
                 foreach (SPAWNINFO sp in delListItems)
-                {
+                    rows.Add(sp.row);
 
-                    SpawnList.listView.Items.Remove(sp.listitem);
-
-                }
-
-                if (zoning || deletedItems.Count > 5 || delListItems.Count > 5)
-                    SpawnList.listView.EndUpdate();
+                SpawnList.RemoveRows(rows, zoning || rows.Count > 5);
 
                 delListItems.Clear();
 
@@ -1011,7 +944,7 @@ namespace myseq
 
 
 
-        public void ProcessGroundItems(SPAWNINFO si, Filters filters, ListViewPanel GroundItemList)
+        public void ProcessGroundItems(SPAWNINFO si, Filters filters, IRowList GroundItemList)
         {
 
             LogLib.WriteLine("Entering ProcessGroundItems()", LogLevel.Trace);
@@ -1059,27 +992,21 @@ namespace myseq
 
 
 
-                    ListViewItem item1 = new ListViewItem(gi.Desc);
-
-                    item1.SubItems.Add(si.Name);
-
-                    DateTime dt = DateTime.Now;
-
-                    item1.SubItems.Add(dt.ToLongTimeString());
-
-                    item1.SubItems.Add(si.X.ToString("#.000"));
-
-                    item1.SubItems.Add(si.Y.ToString("#.000"));
-
-                    item1.SubItems.Add(si.Z.ToString("#.000"));
-
-                    gi.listitem = item1;
+                    gi.row = GroundItemList.CreateRow(new[]
+                    {
+                        gi.Desc,
+                        si.Name,
+                        DateTime.Now.ToLongTimeString(),
+                        si.X.ToString("#.000"),
+                        si.Y.ToString("#.000"),
+                        si.Z.ToString("#.000")
+                    });
 
                     items.Add(gi);
 
 
                     // Add it to the ground item list
-                    newGroundItems.Add(item1);
+                    newGroundItems.Add(gi.row);
 
                 }
 
@@ -1128,9 +1055,7 @@ namespace myseq
                                 if (settings.AutoSelectSpawnList)
                                 {
 
-                                    sp.listitem.EnsureVisible();
-
-                                    sp.listitem.Selected = true;
+                                    sp.row.Show();
 
                                 }
 
@@ -1189,32 +1114,17 @@ namespace myseq
                 foreach (SPAWNINFO si in mobs.Values)
                 {
 
-                    ListViewItem li = si.listitem;
+                    if (si.row == null)
+                        continue;
 
-                    if (li != null)
-                    {
-
-                        if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
-
-                            li.ForeColor = Theme.ListText(Color.Gray, Theme.ListBackground(settings));
-
-                        else if (si.isEventController)
-
-                            li.ForeColor = Theme.ListText(Color.DarkOrchid, Theme.ListBackground(settings));
-
-                        else
-                        {
-
-                            li.ForeColor = Theme.ListText(conColors[si.Level].Color, Theme.ListBackground(settings));
-
-                        }
-
-                    }
-
+                    if (si.Type == 2 || si.Type == 3 || si.isLDONObject)
+                        si.row.SetColor(Color.Gray);
+                    else if (si.isEventController)
+                        si.row.SetColor(Color.DarkOrchid);
+                    else
+                        si.row.SetColor(conColors[si.Level]);
                 }
-
             }
-
         }
 
         public void SaveMobs()
@@ -1384,6 +1294,15 @@ namespace myseq
         }
 
 
+        /// <summary>The names of all races, for a list to choose from.</summary>
+        public string[] RaceNames() => Names(Races, userRaces, raceNumtoString);
+
+        public string[] ClassNames() => Names(Classes, userClasses, classNumToString);
+
+        private static string[] Names(string[] all, Dictionary<int, string> users, Func<int, string> name) =>
+            Enumerable.Range(0, all?.Length ?? 0).Union(users.Keys).Select(name)
+                .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().OrderBy(n => n, StringComparer.CurrentCulture).ToArray();
+
         public string typeToString(byte num)
         {
 
@@ -1408,7 +1327,7 @@ namespace myseq
 
         }
 
-        public void ProcessSpawnList(ListViewPanel SpawnList)
+        public void ProcessSpawnList(IRowList SpawnList)
         {
 
             LogLib.WriteLine("Entering ProcessSpawnList()", LogLevel.Trace);
@@ -1418,24 +1337,8 @@ namespace myseq
 
                 if (newSpawns.Count > 0)
                 {
-                    if (zoning)
-                        SpawnList.listView.BeginUpdate();
-                    ListViewItem[] items = new ListViewItem[newSpawns.Count];
-
-                    int d = 0;
-
-                    foreach (ListViewItem i in newSpawns) items[d++] = i;
-
-                    try
-                    {
-                        SpawnList.listView.Items.AddRange(items);
-                    }
-
-                    catch (Exception ex) { LogLib.WriteLine("Error Loading SpawnList: ", ex); }
-
+                    SpawnList.AddRows(newSpawns, zoning);
                     newSpawns.Clear();
-                    if (zoning)
-                        SpawnList.listView.EndUpdate();
                 }
 
             }
@@ -1446,7 +1349,7 @@ namespace myseq
 
         }
 
-        public void ProcessGroundItemList(ListViewPanel GroundItemList)
+        public void ProcessGroundItemList(IRowList GroundItemList)
         {
 
             LogLib.WriteLine("Entering ProcessGroundItemList()", LogLevel.Trace);
@@ -1456,22 +1359,7 @@ namespace myseq
 
                 if (newGroundItems.Count > 0)
                 {
-
-                    ListViewItem[] items = new ListViewItem[newGroundItems.Count];
-
-                    int d = 0;
-
-                    foreach (ListViewItem i in newGroundItems) items[d++] = i;
-
-                    try
-                    {
-
-                        GroundItemList.listView.Items.AddRange(items);
-
-                    }
-
-                    catch (Exception ex) { LogLib.WriteLine("Error Loading GroundItem: ", ex); }
-
+                    GroundItemList.AddRows(newGroundItems, false);
                     newGroundItems.Clear();
 
                 }
@@ -1513,9 +1401,40 @@ namespace myseq
 
 
 
+        #region Con level
+
+        /// <summary>The level that the con colors are for, or -1 for the player's own level.</summary>
+        public int ConLevel { get; private set; } = -1;
+
+        /// <summary>The mob that the con level was taken from, or empty. The level then changes along with the player's.</summary>
+        public string ConLevelMob { get; private set; } = "";
+
+        private int lastConLevel = -1;
+
+        /// <summary>Changes the con level. The next reply from the server updates the colors.</summary>
+        public void SetConLevel(int level, string mob = "")
+        {
+            ConLevel = level;
+            ConLevelMob = mob ?? "";
+            settings.LevelOverride = level;
+        }
+
+        #endregion
+
+        /// <summary>The name of the player is new, for example after a switch to another character.</summary>
+        public event Action PlayerRenamed;
+
+        /// <summary>The player or target that the map follows moved.</summary>
+        public event Action FollowedSpawnMoved;
+
+        /// <summary>The con colors were made again, maybe for another level.</summary>
+        public event Action ConColorsChanged;
+
+        internal void OnFollowedSpawnMoved() => FollowedSpawnMoved?.Invoke();
+
         #region ProcessPlayer
 
-        public void ProcessPlayer(SPAWNINFO si, myseq.frmMain f1)
+        public void ProcessPlayer(SPAWNINFO si)
         {
 
             LogLib.WriteLine("Entering ProcessPlayer()", LogLevel.Trace);
@@ -1528,9 +1447,7 @@ namespace myseq
                 if (playerinfo.Name != si.Name || playerinfo.Name.ToString() == string.Empty)
                 {
                     playerinfo.Name = si.Name;
-                    f1.SetCharSelection(playerinfo.Name.ToString());
-                    f1.SetTitle();
-
+                    PlayerRenamed?.Invoke();
                 }
                 else
                 {
@@ -1550,7 +1467,7 @@ namespace myseq
 
                     if (settings.FollowOption == FollowOption.Player)
 
-                        f1.ReAdjust();
+                        OnFollowedSpawnMoved();
 
                 }
 
@@ -1564,41 +1481,27 @@ namespace myseq
 
                 if (playerinfo.Level != si.Level)
                 {
-                    if (f1.gConBaseName.Length > 0)
+                    if (ConLevelMob.Length > 0)
                     {
-                        if (si.Level > playerinfo.Level)
-                        {
-                            int diff = si.Level - playerinfo.Level;
-                            f1.gconLevel += diff;
-                        }
+                        int level = Math.Min(ConLevel + si.Level - playerinfo.Level, MaxLevel);
+                        if (level < 1)
+                            SetConLevel(-1);
                         else
-                        {
-                            int diff = playerinfo.Level - si.Level;
-                            f1.gconLevel -= diff;
-                        }
-                        if (f1.gconLevel > MaxLevel)
-                            f1.gconLevel = MaxLevel;
-                        if (f1.gconLevel < 1)
-                            f1.gconLevel = -1;
-                        if (f1.gconLevel == -1)
-                        {
-                            f1.gConBaseName = "";
-                        }
-                        f1.gLastconLevel = f1.gconLevel;
-                        settings.LevelOverride = f1.gconLevel;
+                            SetConLevel(level, ConLevelMob);
+                        lastConLevel = ConLevel;
                     }
                     playerinfo.Level = si.Level;
-                    fillConColors(f1);
+                    fillConColors();
 
                     // update mob list con colors
 
                     UpdateMobListColors();
 
                 }
-                if (f1.gLastconLevel != f1.gconLevel)
+                if (lastConLevel != ConLevel)
                 {
-                    f1.gLastconLevel = f1.gconLevel;
-                    fillConColors(f1);
+                    lastConLevel = ConLevel;
+                    fillConColors();
                     UpdateMobListColors();
                 }
 
@@ -1626,7 +1529,7 @@ namespace myseq
 
 
 
-        public void fillConColors(frmMain f1)
+        public void fillConColors()
         {
 
             try
@@ -1638,16 +1541,9 @@ namespace myseq
 
 
 
-                if (settings.LevelOverride == -1)
-                {
-                    f1.toolStripLevel.Text = "Auto";
-                    level = playerinfo.Level;
-                }
-                else
-                {
-                    level = settings.LevelOverride;
-                    f1.toolStripLevel.Text = level.ToString();
-                }
+                level = settings.LevelOverride == -1 ? playerinfo.Level : settings.LevelOverride;
+                ConColorsChanged?.Invoke();
+
                 yellowRange = 3;
 
                 cyanRange = -5;
@@ -2182,7 +2078,7 @@ namespace myseq
                 for (c = 0; c < (greyRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Gray);
+                    conColors[c] = Color.Gray;
 
                 }
 
@@ -2191,7 +2087,7 @@ namespace myseq
                 for (; c < (greenRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Lime);
+                    conColors[c] = Color.Lime;
 
                 }
 
@@ -2202,7 +2098,7 @@ namespace myseq
                 for (; c < (cyanRange + level); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Aqua);
+                    conColors[c] = Color.Aqua;
 
                 }
 
@@ -2213,7 +2109,7 @@ namespace myseq
                 for (; c < level; c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Blue);
+                    conColors[c] = Color.Blue;
 
                 }
 
@@ -2221,7 +2117,7 @@ namespace myseq
 
                 // Set the Same Level Con
 
-                conColors[c++] = new SolidBrush(Color.White);
+                conColors[c++] = Color.White;
 
 
 
@@ -2230,7 +2126,7 @@ namespace myseq
                 for (; c < (level + yellowRange + 1); c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Yellow);
+                    conColors[c] = Color.Yellow;
 
                 }
 
@@ -2238,13 +2134,13 @@ namespace myseq
 
                 // 4 levels of bright red
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
-                conColors[c++] = new SolidBrush(Color.Red);
+                conColors[c++] = Color.Red;
 
 
 
@@ -2253,7 +2149,7 @@ namespace myseq
                 for (; c < 1000; c++)
                 {
 
-                    conColors[c] = new SolidBrush(Color.Maroon);
+                    conColors[c] = Color.Maroon;
 
                 }
 

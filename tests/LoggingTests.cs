@@ -45,7 +45,6 @@ namespace MySEQ.Tests
         private void LoadMaps()
         {
             var eq = new EQData(Settings.Instance);
-            Assert.That(eq.zoneMap.loadMapInternal(Path.Combine(folder.Path, "missing.map")), Is.False);
             Assert.That(eq.zoneMap.loadLoYMapInternal(Path.Combine(folder.Path, "missing.txt")), Is.False);
             Assert.That(eq.zoneMap.loadLoYMapInternal(folder.Write("zone.txt", "L 1, 2, 3, 4, 5, 6, 0, 0, 0")), Is.True);
         }
@@ -74,7 +73,7 @@ namespace MySEQ.Tests
         {
             SetLevel(LogLevel.Info);
             LoadMaps();
-            Assert.That(LogText, Does.Contain("[3]").And.Contain("missing.map").And.Contain("missing.txt").And.Contain("zone.txt"));
+            Assert.That(LogText, Does.Contain("[3]").And.Contain("missing.txt").And.Contain("zone.txt"));
         }
 
         [Test]
