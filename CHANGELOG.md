@@ -25,6 +25,12 @@
 - Searches now treat mobs that appear later like those that were already there, and always find pets, mercenaries, mounts and familiars.
 - Searches and the View menu no longer undo each other. Mobs are shown on the map only if both allow it.
 
+### Spawn list filters
+
+- You can filter the spawn list by name too. Part of a name is enough.
+- "Save as search" adds the filter to the mob searches, so those mobs stay marked on the map after you clear the filter or change zones.
+- Moving the mouse over the spawn list no longer interrupts you while you type in the filters.
+
 ## 3.2.0
 
 30 December 2026

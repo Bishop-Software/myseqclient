@@ -6,15 +6,20 @@ using Structures;
 
 namespace myseq
 {
-    /// <summary>The filters above the spawn list: race, class, level and type.</summary>
+    /// <summary>The filters above the spawn list: name, race, class, level and type.</summary>
     public sealed class SpawnFilterBar : FlowLayoutPanel
     {
         private const string AnyRace = "Any race", AnyClass = "Any class", AnyType = "Any type";
 
+        private readonly TextBox name = new TextBox
+        {
+            Name = "name", AccessibleName = "Name", PlaceholderText = "Any name", Width = Dpi.ToScreen(110), Margin = new Padding(0, 0, 3, 2)
+        };
         private readonly ComboBox race = List("Race", AnyRace, 110), @class = List("Class", AnyClass, 100), type = List("Type", AnyType, 85);
         private readonly TextBox lowest = LevelBox("Lowest level"), highest = LevelBox("Highest level");
         private readonly CheckBox onMap = new CheckBox { Name = "onMap", Text = "Also on the map", AutoSize = true, Margin = new Padding(3, 4, 0, 0) };
         private readonly Button clear = new Button { Name = "clear", Text = "Clear", AutoSize = true, Margin = new Padding(3, 0, 0, 0), Enabled = false };
+        private readonly Button save = new Button { Name = "save", Text = "Save as search", AutoSize = true, Margin = new Padding(3, 0, 0, 0), Enabled = false };
         private readonly Label status = new Label
         {
             Name = "status", AutoSize = true, Visible = false, Margin = new Padding(3, 2, 0, 0), Padding = new Padding(3),
@@ -27,7 +32,8 @@ namespace myseq
         private bool updating;
 
         /// <param name="changed">Called after the user changed a filter, or whether it is used on the map.</param>
-        public SpawnFilterBar(SpawnFilter filter, Settings settings, Action changed)
+        /// <param name="saveAsSearch">Adds the filter to the mob searches.</param>
+        public SpawnFilterBar(SpawnFilter filter, Settings settings, Action changed, Action saveAsSearch)
         {
             this.filter = filter;
             this.settings = settings;
@@ -36,7 +42,7 @@ namespace myseq
             Name = "filterBar";
             type.Items.AddRange(Enum.GetNames(typeof(SpawnKind)).Skip(1).ToArray<object>());
             onMap.Checked = settings.HideFilteredOnMap;
-            Controls.AddRange(new Control[] { race, @class, type, Caption("Level"), lowest, Caption("to"), highest, clear, onMap, status });
+            Controls.AddRange(new Control[] { name, race, @class, type, Caption("Level"), lowest, Caption("to"), highest, clear, save, onMap, status });
 
             // The choices are only looked up when they are needed, so that busy zones stay fast.
             race.Enter += (s, e) => FillRaces();
@@ -44,14 +50,19 @@ namespace myseq
             @class.Enter += (s, e) => FillClasses();
             @class.DropDown += (s, e) => FillClasses();
 
+            name.TextChanged += (s, e) => Change();
+            name.KeyPress += (s, e) => e.Handled = e.KeyChar == (char)Keys.Enter; // it would beep
             race.SelectedIndexChanged += (s, e) => Change();
             @class.SelectedIndexChanged += (s, e) => Change();
             type.SelectedIndexChanged += (s, e) => Change();
             lowest.TextChanged += (s, e) => Change();
             highest.TextChanged += (s, e) => Change();
             clear.Click += (s, e) => { ClearFilter(); changed(); };
+            save.Click += (s, e) => saveAsSearch();
             onMap.CheckedChanged += (s, e) => { settings.HideFilteredOnMap = onMap.Checked; changed(); };
         }
+
+        public bool IsTyping => Controls.OfType<TextBox>().Any(box => box.Focused);
 
         private static ComboBox List(string name, string any, int width)
         {
@@ -107,6 +118,7 @@ namespace myseq
                 return;
 
             string oldRace = filter.Race;
+            filter.Name = name.Text.Trim();
             filter.Race = Chosen(race);
             filter.Class = Chosen(@class);
             filter.LowestLevel = Level(lowest);
@@ -128,7 +140,7 @@ namespace myseq
         {
             updating = true;
             race.SelectedIndex = @class.SelectedIndex = type.SelectedIndex = 0;
-            lowest.Text = highest.Text = "";
+            name.Text = lowest.Text = highest.Text = "";
             updating = false;
             filter.Clear();
         }
@@ -136,7 +148,7 @@ namespace myseq
         /// <summary>Shows whether a filter is on, and how many spawns it leaves in the list.</summary>
         public void ShowStatus(int listed, int heldBack)
         {
-            clear.Enabled = filter.IsOn;
+            clear.Enabled = save.Enabled = filter.IsOn;
             status.Text = "Filter on: " + listed + " of " + (listed + heldBack) + " spawns";
             status.Visible = filter.IsOn;
         }

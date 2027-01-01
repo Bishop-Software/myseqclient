@@ -42,13 +42,30 @@ namespace myseq
             if (search.IsEmpty())
                 return;
 
-            MobSearch same = All.FirstOrDefault(s => s.ToString().Equals(search.ToString(), StringComparison.OrdinalIgnoreCase));
+            MobSearch same = All.FirstOrDefault(search.IsSameAs);
             if (same == null)
             {
                 Add(search);
                 return;
             }
             same.On = true;
+            Refresh();
+        }
+
+        /// <summary>Adds a search that marks what the filter shows. If it is in the list already, that one is turned on and marks.</summary>
+        public void AddFilter(SpawnFilter filter)
+        {
+            if (!filter.IsOn)
+                return;
+
+            MobSearch search = MobSearch.FromFilter(filter), same = All.FirstOrDefault(search.IsSameAs);
+            if (same == null)
+            {
+                Add(search);
+                return;
+            }
+            same.On = true;
+            same.Hide = false;
             Refresh();
         }
 

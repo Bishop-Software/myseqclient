@@ -180,6 +180,12 @@ namespace myseq
             FiltersChanged();
         }
 
+        private void SaveFilter()
+        {
+            eq.mobSearches.AddFilter(eq.spawnFilter);
+            f1.ShowMobSearches();
+        }
+
         private void FiltersChanged()
         {
             eq.ApplySpawnFilter(this);
@@ -316,7 +322,7 @@ namespace myseq
 
             if (ListType == 0 && eq != null)
             {
-                filterBar = new SpawnFilterBar(eq.spawnFilter, settings, FiltersChanged) { Visible = false };
+                filterBar = new SpawnFilterBar(eq.spawnFilter, settings, FiltersChanged, SaveFilter) { Visible = false };
                 Controls.Add(filterBar);
             }
         }
@@ -876,7 +882,7 @@ namespace myseq
 
         private void listView_MouseEnter(object sender, System.EventArgs e) {
 
-            try  { if (!f1.IsTypingOnToolbar())
+            try  { if (!f1.IsTypingOnToolbar() && filterBar?.IsTyping != true)
                 listView.Focus();}
 
             catch (Exception ex) {LogLib.WriteLine("Error in ListViewPanel.listView_MouseEnter: ", ex);}

@@ -1717,11 +1717,16 @@ namespace myseq
         {
             new MobSearchBox(toolStripLookupBox, eq, () =>
             {
-                // The search can only be changed or removed there
-                if (SearchPanel?.IsShown == false)
-                    SearchPanel.Show(dockPanel);
+                ShowMobSearches();
                 mapCon?.Focus();
             });
+        }
+
+        /// <summary>Opens the list after a search was added, because it can only be changed or removed there.</summary>
+        public void ShowMobSearches()
+        {
+            if (SearchPanel?.IsShown == false)
+                SearchPanel.Show(dockPanel);
         }
 
         /// <summary>Called after the mob searches changed.</summary>
